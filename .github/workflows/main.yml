@@ -1,0 +1,159 @@
+name: iOS App Store Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_metadata:
+        description: "Upload fastlane metadata to App Store Connect"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+  push:
+    tags:
+      - "ios-v*"
+
+concurrency:
+  group: ios-appstore-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Build and Upload iOS
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    defaults:
+      run:
+        working-directory: vunven-app
+
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APP_BUNDLE_ID: byvanhoang.com.vunven
+      SHARE_BUNDLE_ID: byvanhoang.com.vunven.share
+      APPSTORE_CONNECT_API_KEY_ID: ${{ secrets.APPSTORE_CONNECT_API_KEY_ID }}
+      APPSTORE_CONNECT_API_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_API_ISSUER_ID }}
+      APPSTORE_CONNECT_API_KEY_BASE64: ${{ secrets.APPSTORE_CONNECT_API_KEY_BASE64 }}
+      APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APP_PROVISION_PROFILE_BASE64: ${{ secrets.APP_PROVISION_PROFILE_BASE64 }}
+      SHARE_PROVISION_PROFILE_BASE64: ${{ secrets.SHARE_PROVISION_PROFILE_BASE64 }}
+      MATCH_KEYCHAIN_NAME: vunven-ci-signing.keychain-db
+      MATCH_KEYCHAIN_PASSWORD: ${{ secrets.CI_KEYCHAIN_PASSWORD }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          elif [ -d /Applications/Xcode_16.3.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.3.app/Contents/Developer
+          else
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Validate required secrets
+        run: |
+          set -euo pipefail
+          missing=0
+          for key in \
+            APPLE_TEAM_ID \
+            APPSTORE_CONNECT_API_KEY_ID \
+            APPSTORE_CONNECT_API_ISSUER_ID \
+            APPSTORE_CONNECT_API_KEY_BASE64 \
+            APPLE_CERTIFICATE_P12_BASE64 \
+            APPLE_CERTIFICATE_PASSWORD \
+            APP_PROVISION_PROFILE_BASE64 \
+            SHARE_PROVISION_PROFILE_BASE64 \
+            MATCH_KEYCHAIN_PASSWORD; do
+            if [ -z "${!key:-}" ]; then
+              echo "::error::Missing GitHub secret/env: $key"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Install Ruby dependencies
+        run: bundle install
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: vunven-app/.spm-cache
+          key: ${{ runner.os }}-spm-${{ hashFiles('vunven-app/vunven.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Install signing certificate
+        run: |
+          set -euo pipefail
+          CERT_PATH="$RUNNER_TEMP/vunven_distribution.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/$MATCH_KEYCHAIN_NAME"
+
+          echo "$APPLE_CERTIFICATE_P12_BASE64" | base64 --decode > "$CERT_PATH"
+
+          security create-keychain -p "$MATCH_KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$MATCH_KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed s/\"//g)
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$MATCH_KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+      - name: Install provisioning profiles
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+
+          install_profile() {
+            local encoded="$1"
+            local prefix="$2"
+            local profile_path="$RUNNER_TEMP/${prefix}.mobileprovision"
+            local plist_path="$RUNNER_TEMP/${prefix}.plist"
+
+            echo "$encoded" | base64 --decode > "$profile_path"
+            security cms -D -i "$profile_path" > "$plist_path"
+
+            local uuid
+            local name
+            uuid=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$plist_path")
+            name=$(/usr/libexec/PlistBuddy -c "Print :Name" "$plist_path")
+
+            cp "$profile_path" "$HOME/Library/MobileDevice/Provisioning Profiles/${uuid}.mobileprovision"
+
+            if [ "$prefix" = "app" ]; then
+              echo "APP_PROVISIONING_PROFILE_NAME=$name" >> "$GITHUB_ENV"
+            else
+              echo "SHARE_PROVISIONING_PROFILE_NAME=$name" >> "$GITHUB_ENV"
+            fi
+          }
+
+          install_profile "$APP_PROVISION_PROFILE_BASE64" app
+          install_profile "$SHARE_PROVISION_PROFILE_BASE64" share
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project vunven.xcodeproj \
+            -scheme vunven \
+            -clonedSourcePackagesDirPath .spm-cache
+
+      - name: Build and upload to TestFlight
+        run: bundle exec fastlane ios testflight
+
+      - name: Upload metadata
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_metadata == 'true' }}
+        run: bundle exec fastlane ios metadata
+
+      - name: Upload IPA artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VunVen-ipa
+          path: vunven-app/build/VunVen.ipa
+          if-no-files-found: ignore
