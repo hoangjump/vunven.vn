@@ -1,0 +1,206 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { SmartLink as Link } from '@/components/SmartLink';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAuthStore } from '@/lib/store';
+import { useEffect, useState } from 'react';
+import {
+  Home,
+  Search,
+  User,
+  Percent,
+  MessageCircle,
+  LayoutGrid,
+} from 'lucide-react';
+
+interface NavItem {
+  href: string;
+  icon: React.ReactNode;
+  activeIcon: React.ReactNode;
+  label: string;
+  requireAuth?: boolean;
+}
+
+const navItems: NavItem[] = [
+  {
+    href: '/',
+    icon: <Home className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <Home className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Trang chủ',
+  },
+  {
+    href: '/coupons',
+    icon: <Percent className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <Percent className="h-5 w-5" strokeWidth={2.5} />,
+    label: 'Mã giảm giá',
+  },
+  {
+    href: '/dashboard',
+    icon: <LayoutGrid className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <LayoutGrid className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Dashboard',
+    requireAuth: true,
+  },
+  {
+    href: '/community',
+    icon: <MessageCircle className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <MessageCircle className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Cộng đồng',
+    requireAuth: true,
+  },
+  {
+    href: '/profile',
+    icon: <User className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <User className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Tài khoản',
+    requireAuth: true,
+  },
+];
+
+const guestNavItems: NavItem[] = [
+  {
+    href: '/',
+    icon: <Home className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <Home className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Trang chủ',
+  },
+  {
+    href: '/merchants',
+    icon: <Search className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <Search className="h-5 w-5" strokeWidth={2.5} />,
+    label: 'Tìm kiếm',
+  },
+  {
+    href: '/coupons',
+    icon: <Percent className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <Percent className="h-5 w-5" strokeWidth={2.5} />,
+    label: 'Mã giảm giá',
+  },
+  {
+    href: '/how-it-works',
+    icon: <MessageCircle className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <MessageCircle className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Hướng dẫn',
+  },
+  {
+    href: '/login',
+    icon: <User className="h-5 w-5" strokeWidth={1.5} />,
+    activeIcon: <User className="h-5 w-5" fill="currentColor" strokeWidth={2} />,
+    label: 'Đăng nhập',
+  },
+];
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const { isAuthenticated } = useAuthStore();
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  const items = isAuthenticated ? navItems : guestNavItems;
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDiff = currentScrollY - lastScrollY;
+      if (Math.abs(scrollDiff) > 10) {
+        if (scrollDiff > 0 && currentScrollY > 100) {
+          setIsVisible(false);
+        } else {
+          setIsVisible(true);
+        }
+        setLastScrollY(currentScrollY);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
+
+  const hiddenPaths = ['/login', '/register'];
+  if (hiddenPaths.some(p => pathname.startsWith(p))) {
+    return null;
+  }
+
+  const triggerHaptic = () => {
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.nav 
+        initial={{ y: 0 }}
+        animate={{ y: isVisible ? 0 : 100 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gray-100/80 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+        style={{ WebkitBackfaceVisibility: 'hidden', backfaceVisibility: 'hidden' }}
+      >
+        <div 
+          className="flex items-center justify-around px-1" 
+          style={{ 
+            height: 'calc(56px + env(safe-area-inset-bottom, 0px))',
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)' 
+          }}
+        >
+          {items.map((item) => {
+            const isActive = pathname === item.href || 
+              (item.href !== '/' && pathname.startsWith(item.href));
+            
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={triggerHaptic}
+                className="relative flex flex-col items-center justify-center flex-1 touch-feedback"
+                style={{ 
+                  minHeight: '44px',
+                  minWidth: '44px',
+                  WebkitTapHighlightColor: 'transparent',
+                }}
+              >
+                <motion.div
+                  className={`flex flex-col items-center justify-center gap-0.5 transition-colors duration-200 ${
+                    isActive ? 'text-primary' : 'text-gray-400'
+                  }`}
+                  whileTap={{ scale: 0.85 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                >
+                  <motion.div 
+                    className="relative p-1.5 rounded-xl"
+                    animate={{ backgroundColor: isActive ? 'rgba(234, 88, 12, 0.12)' : 'transparent' }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <motion.div
+                      animate={{ scale: isActive ? 1.1 : 1 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    >
+                      {isActive ? item.activeIcon : item.icon}
+                    </motion.div>
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0, opacity: 0 }}
+                          className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
+                        />
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                  <span className={`text-[10px] leading-tight ${
+                    isActive ? 'font-semibold text-primary' : 'font-medium text-gray-500'
+                  }`}>
+                    {item.label}
+                  </span>
+                </motion.div>
+              </Link>
+            );
+          })}
+        </div>
+      </motion.nav>
+    </AnimatePresence>
+  );
+}
+
+export default MobileBottomNav;

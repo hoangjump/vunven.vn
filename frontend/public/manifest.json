@@ -1,0 +1,62 @@
+{
+  "name": "Vun Vén - Tích hạt gạo mua sắm online",
+  "short_name": "Vun Vén",
+  "description": "Tích hạt gạo thưởng khi mua sắm tại Shopee, Lazada, Tiki và các cửa hàng đối tác. Đơn giản, nhanh chóng và miễn phí!",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "id": "/",
+  "icons": [
+    {
+      "src": "/fav.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "theme_color": "#b76332",
+  "background_color": "#f8efd8",
+  "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["shopping", "lifestyle"],
+  "lang": "vi",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Tạo link tích hạt",
+      "short_name": "Tạo link",
+      "url": "/merchants?source=pwa_shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/dashboard?source=pwa_shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ưu đãi hôm nay",
+      "short_name": "Ưu đãi",
+      "url": "/offers?source=pwa_shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

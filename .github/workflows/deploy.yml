@@ -1,0 +1,142 @@
+# ================================================
+# CD Pipeline — Auto deploy after merge to main
+# Triggers webhook on home server via Cloudflare Tunnel
+# ================================================
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+# Prevent concurrent deploys
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  # ===== Detect what changed =====
+  changes:
+    name: Detect changes
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      admin: ${{ steps.filter.outputs.admin }}
+      staff: ${{ steps.filter.outputs.staff }}
+      events: ${{ steps.filter.outputs.events }}
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+
+      - id: filter
+        shell: bash
+        run: |
+          files="$(git diff --name-only HEAD^ HEAD)"
+          echo "$files"
+
+          match() {
+            local pattern="$1"
+            if echo "$files" | grep -Eq "$pattern"; then
+              echo "true"
+            else
+              echo "false"
+            fi
+          }
+
+          echo "backend=$(match '^(backend/|database/|docker-compose\.yml$|docker-compose\.dev\.yml$|nginx/)')" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(match '^frontend/')" >> "$GITHUB_OUTPUT"
+          echo "admin=$(match '^admin-panel/')" >> "$GITHUB_OUTPUT"
+          echo "staff=$(match '^staff-portal/')" >> "$GITHUB_OUTPUT"
+          echo "events=$(match '^events-portal/')" >> "$GITHUB_OUTPUT"
+          echo "infra=$(match '^(docker-compose\.yml$|docker-compose\.dev\.yml$|nginx/)')" >> "$GITHUB_OUTPUT"
+
+  # ===== Deploy Backend =====
+  deploy-backend:
+    name: Deploy Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy webhook
+        run: |
+          curl -sf -X POST \
+            "${{ secrets.DEPLOY_WEBHOOK_URL }}?secret=${{ secrets.DEPLOY_SECRET }}&service=backend&action=deploy&sha=${{ github.event.workflow_run.head_sha }}&branch=${{ github.event.workflow_run.head_branch }}&actor=${{ github.event.workflow_run.actor.login }}&source=github-actions" \
+            --max-time 300 || echo "Deploy triggered (async)"
+          echo "✅ Backend deploy triggered"
+
+  # ===== Deploy Frontend =====
+  deploy-frontend:
+    name: Deploy Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy webhook
+        run: |
+          curl -sf -X POST \
+            "${{ secrets.DEPLOY_WEBHOOK_URL }}?secret=${{ secrets.DEPLOY_SECRET }}&service=frontend&action=deploy&sha=${{ github.event.workflow_run.head_sha }}&branch=${{ github.event.workflow_run.head_branch }}&actor=${{ github.event.workflow_run.actor.login }}&source=github-actions" \
+            --max-time 300 || echo "Deploy triggered (async)"
+          echo "✅ Frontend deploy triggered"
+
+  # ===== Deploy Admin =====
+  deploy-admin:
+    name: Deploy Admin
+    needs: changes
+    if: needs.changes.outputs.admin == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy webhook
+        run: |
+          curl -sf -X POST \
+            "${{ secrets.DEPLOY_WEBHOOK_URL }}?secret=${{ secrets.DEPLOY_SECRET }}&service=admin&action=deploy&sha=${{ github.event.workflow_run.head_sha }}&branch=${{ github.event.workflow_run.head_branch }}&actor=${{ github.event.workflow_run.actor.login }}&source=github-actions" \
+            --max-time 300 || echo "Deploy triggered (async)"
+          echo "✅ Admin deploy triggered"
+
+  # ===== Deploy Staff =====
+  deploy-staff:
+    name: Deploy Staff
+    needs: changes
+    if: needs.changes.outputs.staff == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy webhook
+        run: |
+          curl -sf -X POST \
+            "${{ secrets.DEPLOY_WEBHOOK_URL }}?secret=${{ secrets.DEPLOY_SECRET }}&service=staff&action=deploy&sha=${{ github.event.workflow_run.head_sha }}&branch=${{ github.event.workflow_run.head_branch }}&actor=${{ github.event.workflow_run.actor.login }}&source=github-actions" \
+            --max-time 300 || echo "Deploy triggered (async)"
+          echo "✅ Staff deploy triggered"
+
+  # ===== Deploy Events =====
+  deploy-events:
+    name: Deploy Events
+    needs: changes
+    if: needs.changes.outputs.events == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy webhook
+        run: |
+          curl -sf -X POST \
+            "${{ secrets.DEPLOY_WEBHOOK_URL }}?secret=${{ secrets.DEPLOY_SECRET }}&service=events&action=deploy&sha=${{ github.event.workflow_run.head_sha }}&branch=${{ github.event.workflow_run.head_branch }}&actor=${{ github.event.workflow_run.actor.login }}&source=github-actions" \
+            --max-time 300 || echo "Deploy triggered (async)"
+          echo "✅ Events deploy triggered"
+
+  # ===== Notify =====
+  notify:
+    name: Notify
+    needs: [deploy-backend, deploy-frontend, deploy-admin, deploy-staff, deploy-events]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summary
+        run: |
+          echo "## Deploy Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit: ${{ github.event.workflow_run.head_sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Branch: ${{ github.event.workflow_run.head_branch }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Triggered by CI run: ${{ github.event.workflow_run.html_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "- By: ${{ github.event.workflow_run.actor.login }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Time: $(date -u '+%Y-%m-%d %H:%M UTC')" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,758 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 42 56% 94%;
+  --foreground: 24 42% 18%;
+  --card: 43 64% 97%;
+  --card-foreground: 24 42% 18%;
+  --popover: 43 64% 97%;
+  --popover-foreground: 24 42% 18%;
+  --primary: 22 58% 45%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 41 54% 88%;
+  --secondary-foreground: 24 42% 18%;
+  --muted: 42 48% 90%;
+  --muted-foreground: 26 22% 43%;
+  --accent: 82 28% 68%;
+  --accent-foreground: 24 42% 18%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 35 36% 78%;
+  --input: 35 36% 78%;
+  --ring: 22 58% 45%;
+  --radius: 0.5rem;
+  --vv-cream: #f8efd8;
+  --vv-rice: #fff9ea;
+  --vv-soil: #5a3823;
+  --vv-brown: #7b4d2c;
+  --vv-clay: #b76332;
+  --vv-orange: #d98545;
+  --vv-sprout: #8ea35f;
+  --vv-straw: #e8c88d;
+  --vv-border: #dec393;
+}
+
+.dark {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 72% 51%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --ring: 0 72% 51%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+.vv-page {
+  background:
+    linear-gradient(180deg, rgba(255, 249, 234, 0.86) 0%, rgba(248, 239, 216, 0.98) 34%, rgba(255, 249, 234, 1) 100%);
+  color: var(--vv-soil);
+}
+
+.vv-page-terrace {
+  background:
+    radial-gradient(circle at top, rgba(236, 245, 236, 0.9), rgba(255, 255, 255, 0) 38%),
+    linear-gradient(180deg, #ffffff 0%, #fbfdf9 38%, #f5f9f3 100%);
+  color: #213427;
+}
+
+.vv-terrace-mist {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(212, 226, 209, 0.36), transparent 26%),
+    radial-gradient(circle at 88% 14%, rgba(223, 235, 220, 0.42), transparent 22%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.72));
+}
+
+.vv-terrace-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      168deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0) 34px,
+      rgba(255, 255, 255, 0.22) 34px,
+      rgba(255, 255, 255, 0.22) 37px
+    );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.vv-field-lines {
+  background-image:
+    linear-gradient(120deg, rgba(123, 77, 44, 0.08) 1px, transparent 1px),
+    linear-gradient(60deg, rgba(142, 163, 95, 0.08) 1px, transparent 1px);
+  background-size: 68px 68px;
+}
+
+.vv-section-band {
+  background: #ffffff;
+}
+
+.vv-soft-panel {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(168, 130, 101, 0.14);
+  box-shadow: 0 24px 70px rgba(90, 56, 35, 0.08);
+}
+
+.vv-rice-paper {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(90deg, rgba(111, 74, 45, 0.02) 1px, transparent 1px),
+    linear-gradient(rgba(111, 74, 45, 0.018) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Hide scrollbar for categories */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Force container centering */
+.container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  max-width: 1280px;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Safe area for iPhone notch/home indicator */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Mobile bottom nav spacing */
+@media (max-width: 767px) {
+  .pb-safe {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 767px) {
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Prevent text size adjustment */
+  body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  
+  /* Improve tap highlight */
+  * {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.05);
+  }
+}
+
+/* Active state for touch */
+@media (hover: none) {
+  button:active, a:active, [role="button"]:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+    transition: all 0.1s ease;
+  }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ====================================
+   MOBILE SAFARI OPTIMIZATIONS
+   ==================================== */
+
+/* Prevent overscroll bounce on iOS */
+html {
+  overscroll-behavior: none;
+}
+
+/* Fix iOS Safari viewport height issue (100vh bug) */
+@supports (-webkit-touch-callout: none) {
+  .min-h-screen {
+    min-height: -webkit-fill-available;
+  }
+  
+  .h-screen {
+    height: -webkit-fill-available;
+  }
+}
+
+/* Touch target helper — opt-in via .touch-target class */
+/* Apple HIG recommends 44px, but applying blanket rules breaks layouts */
+/* Use padding/sizing in components instead */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* iOS input zoom prevention (font-size >= 16px) */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="search"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Smooth momentum scrolling for all scrollable areas */
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fix position:fixed issues on iOS Safari */
+@supports (-webkit-touch-callout: none) {
+  .fixed {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+}
+
+/* Prevent rubber-banding on modals/dialogs */
+[role="dialog"], 
+[role="alertdialog"],
+.modal-content {
+  overscroll-behavior: contain;
+}
+
+/* Mobile card shadows - lighter for better performance */
+@media (max-width: 767px) {
+  .shadow-lg {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Pull to refresh indicator area */
+.pull-to-refresh-container {
+  overscroll-behavior-y: contain;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile sticky header enhancement */
+@media (max-width: 767px) {
+  .sticky {
+    position: -webkit-sticky;
+    position: sticky;
+  }
+}
+
+/* ====================================
+   MOBILE BOTTOM NAV ENHANCEMENTS
+   ==================================== */
+
+/* Enhanced safe area handling for bottom nav */
+.bottom-nav-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+
+/* Bottom nav glass effect for Safari */
+@supports (backdrop-filter: blur(12px)) {
+  .bottom-nav-glass {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
+}
+
+/* Main content spacing for bottom nav */
+@media (max-width: 767px) {
+  .main-content-mobile {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ====================================
+   MOBILE TOUCH INTERACTIONS
+   ==================================== */
+
+/* Haptic-like visual feedback */
+@media (hover: none) and (pointer: coarse) {
+  .touch-feedback:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease-out;
+  }
+  
+  /* Card press effect */
+  .card:active, .touch-card:active {
+    transform: scale(0.98);
+    transition: transform 0.15s ease-out;
+  }
+}
+
+/* Remove 300ms tap delay */
+html {
+  touch-action: manipulation;
+}
+
+/* Prevent text selection on interactive elements */
+button, [role="button"], .no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Allow text selection on content */
+p, span, h1, h2, h3, h4, h5, h6, article, .selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ====================================
+   MOBILE TYPOGRAPHY
+   ==================================== */
+
+@media (max-width: 767px) {
+  /* Slightly larger base font for readability */
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  
+  /* Tighter headings on mobile */
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+  
+  /* Better paragraph spacing */
+  p + p {
+    margin-top: 1rem;
+  }
+}
+
+/* ====================================
+   MOBILE FORM ENHANCEMENTS  
+   ==================================== */
+
+@media (max-width: 767px) {
+  /* Better focus states for mobile */
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+    border-color: hsl(var(--primary));
+  }
+  
+  /* Larger checkbox/radio for touch */
+  input[type="checkbox"], input[type="radio"] {
+    min-width: 20px;
+    min-height: 20px;
+  }
+  
+  /* Better label spacing */
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+}
+
+/* ====================================
+   MOBILE ANIMATIONS (60fps)
+   ==================================== */
+
+/* GPU-accelerated animations */
+.animate-slide-up {
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+  will-change: opacity;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ====================================
+   MOBILE UTILITY CLASSES
+   ==================================== */
+
+/* Full-width mobile only */
+@media (max-width: 767px) {
+  .mobile-full {
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  /* Remove border radius on mobile full-width cards */
+  .mobile-full-card {
+    border-radius: 0;
+    margin-left: -1rem;
+    margin-right: -1rem;
+    width: calc(100% + 2rem);
+  }
+  
+  /* Stack elements vertically on mobile */
+  .mobile-stack {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  /* Hide on mobile */
+  .mobile-hidden {
+    display: none !important;
+  }
+}
+
+/* Show only on mobile */
+@media (min-width: 768px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+/* ====================================
+   LOADING STATES
+   ==================================== */
+
+/* Skeleton loading for mobile */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--muted-foreground) / 0.1) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 35s linear infinite;
+  width: max-content;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  isolation: isolate;
+}
+
+/* ====================================
+   BLOG CONTENT STYLING
+   ==================================== */
+
+/* Images in blog content */
+.blog-content img {
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin: 2rem auto;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.blog-content img:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Step paragraphs (Bước X:) */
+.blog-step {
+  position: relative;
+  background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
+  border-left: 4px solid #f97316;
+  border-radius: 0 12px 12px 0;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.08);
+  transition: box-shadow 0.2s ease;
+}
+
+.blog-step:hover {
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.15);
+}
+
+.blog-step strong:first-child {
+  color: #ea580c;
+  font-weight: 700;
+}
+
+/* Backlink cards (internal links) */
+.blog-backlink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  margin: 0.75rem 0;
+  background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  color: #92400e !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  transition: all 0.25s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.blog-backlink:hover {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+  border-color: #f59e0b;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+  color: #78350f !important;
+}
+
+.blog-backlink::before {
+  content: '📖';
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.blog-backlink::after {
+  content: '→';
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 1.125rem;
+  color: #d97706;
+  transition: transform 0.2s ease;
+}
+
+.blog-backlink:hover::after {
+  transform: translateX(3px);
+}
+
+/* External links in blog */
+.blog-external-link {
+  color: #ea580c !important;
+  text-decoration: underline !important;
+  text-decoration-color: #fdba74 !important;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.blog-external-link:hover {
+  color: #c2410c !important;
+  text-decoration-color: #ea580c !important;
+}
+
+/* Inline links in blog (backlinks & external) */
+.blog-inline-link {
+  color: #ea580c !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(253, 186, 116, 0.6) !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  background-image: linear-gradient(120deg, rgba(255, 237, 213, 0) 0%, rgba(255, 237, 213, 0) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 0;
+  background-position: 0 90%;
+}
+
+.blog-inline-link:hover {
+  color: #c2410c !important;
+  text-decoration-color: #ea580c !important;
+  background-size: 100% 40%;
+  background-image: linear-gradient(120deg, rgba(255, 237, 213, 0.7) 0%, rgba(254, 215, 170, 0.7) 100%);
+}
+
+/* Lists in blog content */
+.blog-content ul {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 12px;
+  padding: 1.25rem 1.25rem 1.25rem 2.5rem;
+  margin: 1.5rem 0;
+  border: 1px solid #e2e8f0;
+}
+
+.blog-content ul li {
+  padding: 0.375rem 0;
+  line-height: 1.7;
+}
+
+.blog-content ul li::marker {
+  color: #f97316;
+  font-weight: bold;
+}
+
+/* Headings in blog content */
+.blog-content h2 {
+  position: relative;
+  padding-bottom: 0.75rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.blog-content h2::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #f97316, #ef4444);
+  border-radius: 2px;
+}
+
+.blog-content h3 {
+  position: relative;
+  padding-left: 1rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.blog-content h3::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 4px;
+  background: linear-gradient(180deg, #f97316, #ef4444);
+  border-radius: 2px;
+}
+
+/* Smooth paragraph spacing */
+.blog-content p {
+  margin-bottom: 1.25rem;
+  line-height: 1.8;
+  color: #374151;
+}
+
+/* CRITICAL: Force link styling inside blog content (overrides prose :where() specificity) */
+.blog-content a {
+  color: #ea580c !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(253, 186, 116, 0.6);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: all 0.2s ease;
+}
+
+.blog-content a:hover {
+  color: #c2410c !important;
+  text-decoration-color: #ea580c;
+  background-image: linear-gradient(120deg, rgba(255, 237, 213, 0.7) 0%, rgba(254, 215, 170, 0.7) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 40%;
+  background-position: 0 90%;
+}
+
+.blog-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* First paragraph after heading - larger */
+.blog-content h2 + p,
+.blog-content h3 + p {
+  font-size: 1.0625rem;
+}

@@ -1,0 +1,47 @@
+<h1 style="color:#1f2937;font-size:22px;margin:0 0 16px;">Báo cáo tuần của bạn 📊</h1>
+
+<p style="color:#374151;font-size:14px;line-height:1.6;">
+  Chào <strong>{{name}}</strong>, đây là tổng kết hoạt động tuần qua trên VunVen Partner:
+</p>
+
+<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin:20px 0;">
+  <table style="width:100%;border-collapse:collapse;">
+    <tr>
+      <td style="padding:16px;text-align:center;width:33%;vertical-align:top;">
+        <p style="color:#9ca3af;font-size:11px;text-transform:uppercase;margin:0 0 4px;">Tìm kiếm</p>
+        <p style="color:#f97316;font-size:24px;font-weight:700;margin:0;">{{searchesThisWeek}}</p>
+      </td>
+      <td style="padding:16px;text-align:center;width:33%;vertical-align:top;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
+        <p style="color:#9ca3af;font-size:11px;text-transform:uppercase;margin:0 0 4px;">Lượt xem trang</p>
+        <p style="color:#3b82f6;font-size:24px;font-weight:700;margin:0;">{{pageViews}}</p>
+      </td>
+      <td style="padding:16px;text-align:center;width:33%;vertical-align:top;">
+        <p style="color:#9ca3af;font-size:11px;text-transform:uppercase;margin:0 0 4px;">API Requests</p>
+        <p style="color:#10b981;font-size:24px;font-weight:700;margin:0;">{{apiRequests}}</p>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<table style="width:100%;border-collapse:collapse;margin:16px 0;">
+  <tr>
+    <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;font-size:13px;">Gói hiện tại</td>
+    <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#f97316;font-size:13px;font-weight:600;text-align:right;">{{tier}}</td>
+  </tr>
+  {{#if daysLeft}}
+  <tr>
+    <td style="padding:10px 0;color:#6b7280;font-size:13px;">Còn lại</td>
+    <td style="padding:10px 0;color:#1f2937;font-size:13px;text-align:right;">{{daysLeft}} ngày</td>
+  </tr>
+  {{/if}}
+</table>
+
+<div style="text-align:center;margin:24px 0;">
+  <a href="https://vunven.vn/partner" style="display:inline-block;padding:12px 32px;background:#f97316;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">
+    Xem chi tiết →
+  </a>
+</div>
+
+<p style="color:#9ca3af;font-size:12px;text-align:center;">
+  Bạn nhận email này hàng tuần. <a href="https://vunven.vn/profile" style="color:#9ca3af;">Tắt thông báo</a>
+</p>

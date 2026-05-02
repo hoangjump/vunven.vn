@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+
+# Build
+dist/
+build/
+.next/
+*.tsbuildinfo
+ios-app/.build/
+*.xcuserstate
+xcuserdata/
+backups/*.sql.gz
+*.zip
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Docker
+docker-compose.override.yml
+docker-compose.dev.yml
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Test
+coverage/

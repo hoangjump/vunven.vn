@@ -1,0 +1,2 @@
+app_identifier("byvanhoang.com.vunven")
+apple_team_id(ENV.fetch("APPLE_TEAM_ID"))

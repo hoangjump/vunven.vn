@@ -1,0 +1,185 @@
+# ================================================
+# CI Pipeline — Runs on every PR to main
+# Build check + type check
+# ================================================
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  relaunch-gate:
+    name: Relaunch Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check legacy brand and public wording
+        run: bash scripts/relaunch-gate.sh
+
+  infra:
+    name: Infra CI
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose config
+        run: docker compose config >/tmp/compose.out
+
+      - name: Render NGINX config for standalone validation
+        run: |
+          perl -0pe 's/backend-web-1:3000/127.0.0.1:3000/g; s/backend-web-2:3000/127.0.0.1:3000/g' nginx/nginx.conf > /tmp/nginx.ci.conf
+
+      - name: Validate NGINX config
+        run: docker run --rm -v /tmp/nginx.ci.conf:/etc/nginx/nginx.conf:ro nginx:1.27-alpine nginx -t
+
+  # ===== Backend CI =====
+  backend:
+    name: Backend CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+      - name: Docker build backend image
+        run: docker build -t cashback-platform-backend-ci .
+
+  # ===== Frontend CI =====
+  frontend:
+    name: Frontend CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Docker build frontend image
+        run: |
+          docker build \
+            -t cashback-platform-frontend-ci \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1 \
+            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=dummy-google-client-id \
+            --build-arg NEXT_PUBLIC_FACEBOOK_APP_ID=dummy-facebook-app-id \
+            --build-arg NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=dummy-turnstile-site-key \
+            --build-arg NEXT_PUBLIC_GA_MEASUREMENT_ID=G-TEST123456 \
+            .
+
+  # ===== Admin Panel CI =====
+  admin:
+    name: Admin Panel CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-panel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Docker build admin image
+        run: |
+          docker build \
+            -t cashback-platform-admin-ci \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1 \
+            --build-arg NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=dummy-turnstile-site-key \
+            .
+
+  # ===== Staff Portal CI =====
+  staff:
+    name: Staff Portal CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: staff-portal
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Docker build staff image
+        run: |
+          docker build \
+            -t cashback-platform-staff-ci \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1 \
+            --build-arg NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=dummy-turnstile-site-key \
+            .
+
+  # ===== Events Portal CI =====
+  events:
+    name: Events Portal CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: events-portal
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Docker build events image
+        run: |
+          docker build \
+            -t cashback-platform-events-ci \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1 \
+            --build-arg NEXT_PUBLIC_MAIN_SITE_URL=http://localhost:3001 \
+            .

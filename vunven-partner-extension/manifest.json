@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Vun Vén Partner — Shopee Research",
+  "version": "1.0.0",
+  "description": "Product research tool for Shopee Affiliate. Search, bulk crawl, analytics, export CSV.",
+
+  "permissions": ["activeTab", "storage", "alarms"],
+
+  "host_permissions": [
+    "https://affiliate.shopee.vn/*",
+    "https://api.vunven.vn/*"
+  ],
+
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://affiliate.shopee.vn/*"],
+      "js": ["content/content.js"],
+      "css": ["styles/dashboard.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://vunven.vn/*", "http://localhost:3001/*"],
+      "js": ["content/vunven-bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+
+  "externally_connectable": {
+    "matches": [
+      "https://vunven.vn/*",
+      "https://*.vunven.vn/*",
+      "http://localhost:*/*"
+    ]
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["https://affiliate.shopee.vn/*"]
+    }
+  ]
+}

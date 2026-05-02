@@ -1,0 +1,785 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02A38937EF8003AD4209CBE4 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 055EB417ECD44EB62AE09EA0 /* AuthManager.swift */; };
+		0A0F76CC3AE3BE42FE78677E /* BankAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD3E85037A4E4C593B58D45 /* BankAccount.swift */; };
+		0A74116304DCFEDB0C9A4E7B /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46A848EE4022A1883546855E /* PrimaryButton.swift */; };
+		0B516206213DF205671517DE /* Container.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F6B95252D8AF5AE2CEB091D /* Container.swift */; };
+		22D959F70E82C36140A1AF11 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4B194B625A06D3EA3A42B2 /* NetworkMonitor.swift */; };
+		258CF10FE85BCBDB890E76AD /* Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11A53F9918B41A7EACB140E /* Notification.swift */; };
+		2824BB2ECAD8A654715E109E /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCF031501A8725EA23D01D98 /* ErrorView.swift */; };
+		298BF765C47631D0D7002157 /* ShortURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABB202C9C66BEC7452A121B /* ShortURL.swift */; };
+		2D169C794800626DDECD9236 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08D6D059487FB7BB34E2E759 /* DashboardView.swift */; };
+		3EC47C92600415C6BD3DBB71 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 781678672A2E0BB1133642E6 /* LoginView.swift */; };
+		405CEE6888A74FEA20E66B5B /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79B70A0633AF6AEB95755349 /* APIError.swift */; };
+		42B89CCAEBB17B606A62C29F /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC104FD298877AF0529A5939 /* APIClient.swift */; };
+		4820BD58735C404E365DBF3D /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9D9D1645740C067141FE45 /* LoginViewModel.swift */; };
+		482DF6B03E3B1649331B90B4 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93106BD5373F32147DD317F /* LoadingView.swift */; };
+		519EEC8853866544DE34F34D /* BottomSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E2BC1EE41862412A4776E48 /* BottomSheet.swift */; };
+		5B5353A96407C71006F709DC /* Validators.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA32FC1D0DFB084E84E6F1B5 /* Validators.swift */; };
+		5E0DF1FC1E871B37C1B6C04B /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26F2DB125F13620C0E568D9F /* User.swift */; };
+		61424E8A4A4FA28871915128 /* String+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9541BD483298F40E8E2E9D6C /* String+Extensions.swift */; };
+		65FB97E2380C29A2C1811A46 /* Rank.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6302670BC7831E67404600 /* Rank.swift */; };
+		7196443FD502445395A87C64 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4874433F26AADDA702F7D984 /* Assets.xcassets */; };
+		7DB92933B6E3B46BDD5A45F3 /* APIEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EFAD64AA5B53069394232C0 /* APIEndpoint.swift */; };
+		7E450323A32BB8111575BE04 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C40A6F952DD312E9A5E000 /* DashboardViewModel.swift */; };
+		8579A948BD3B0CA395617A31 /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41D11352D2AF49E3D4C2353 /* Transaction.swift */; };
+		86168699C6FDCC06792A41CB /* Merchant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A13A715C3BC047A1567C1D4D /* Merchant.swift */; };
+		92E306F9CE453A524BEB7762 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2FF77AE7E55AAFE040DE62 /* Config.swift */; };
+		93C4A5563371878F3EFD3E2B /* Withdrawal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A8BC73DAB1D25471D2BEB7 /* Withdrawal.swift */; };
+		9A8A5B8C1D35ADB4BB619953 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = E488F2C512866E0A21916103 /* Constants.swift */; };
+		9F2B9AA100E7F73F8CF7C383 /* CustomTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF0AF30AB05836F10FCB8AE /* CustomTextField.swift */; };
+		A7A6A3B4B0B0862A6D8A820B /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC7586A183E24E9F2217DCE /* AuthService.swift */; };
+		AD7EA70CC02964A9C6D859A9 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FADCD710204F3ECA5BDC735 /* ProfileView.swift */; };
+		B2079904F4CF452CFB531908 /* View+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C7DF4C56CAAD640552CBC3 /* View+Extensions.swift */; };
+		B98224899130BEAD21FAABF8 /* APIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2A7A71B39FD32BC8DBAF55 /* APIResponse.swift */; };
+		C5293F3165E6F5EDB4B80811 /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FB3200C332212ACA6E9F794 /* Services.swift */; };
+		C97E764375EF9F954F6929B4 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4FB128DB83E734E3C0E28158 /* LaunchScreen.storyboard */; };
+		CD407FF01FA8C83AC4533709 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122875F38793AB3FC303FA61 /* KeychainService.swift */; };
+		CFBAA99DE42F4B3929E293D7 /* BiometricAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411F3C20BB1F282E48AFD866 /* BiometricAuth.swift */; };
+		E594BDE56C6B5CCA7D97F108 /* Date+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F94420BEB39256679F35FB24 /* Date+Extensions.swift */; };
+		EAD87B2A36C86A17246507DF /* CashbackAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6FCCA3BB52A43FEC89E18E /* CashbackAppTests.swift */; };
+		EF3E4CD1BD11F5C773EA9B78 /* CashbackApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B76B2BEC57FF88916582F9 /* CashbackApp.swift */; };
+		F8EF167E35F0E8BDE6EC7A10 /* Decimal+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F96703B4D5142BDDDB3DD1 /* Decimal+Extensions.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		72E5E4AD1E63FE1BC8B1C6B5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0BA1AB3B343F2C0C3720A1E5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 69D876EB253601664596B88D;
+			remoteInfo = CashbackApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		03F96703B4D5142BDDDB3DD1 /* Decimal+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Decimal+Extensions.swift"; sourceTree = "<group>"; };
+		055EB417ECD44EB62AE09EA0 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
+		08D6D059487FB7BB34E2E759 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		122875F38793AB3FC303FA61 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		26F2DB125F13620C0E568D9F /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		2A9D9D1645740C067141FE45 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
+		3C4B194B625A06D3EA3A42B2 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		3EFAD64AA5B53069394232C0 /* APIEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoint.swift; sourceTree = "<group>"; };
+		3F6B95252D8AF5AE2CEB091D /* Container.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Container.swift; sourceTree = "<group>"; };
+		411F3C20BB1F282E48AFD866 /* BiometricAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuth.swift; sourceTree = "<group>"; };
+		44B76B2BEC57FF88916582F9 /* CashbackApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CashbackApp.swift; sourceTree = "<group>"; };
+		46A848EE4022A1883546855E /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
+		4874433F26AADDA702F7D984 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4B2A7A71B39FD32BC8DBAF55 /* APIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIResponse.swift; sourceTree = "<group>"; };
+		4FB128DB83E734E3C0E28158 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		4FB3200C332212ACA6E9F794 /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
+		5AF37329710970B4C8B22E9D /* CashbackApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CashbackApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D6FCCA3BB52A43FEC89E18E /* CashbackAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CashbackAppTests.swift; sourceTree = "<group>"; };
+		6EF0AF30AB05836F10FCB8AE /* CustomTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTextField.swift; sourceTree = "<group>"; };
+		781678672A2E0BB1133642E6 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		79B70A0633AF6AEB95755349 /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
+		7E2BC1EE41862412A4776E48 /* BottomSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomSheet.swift; sourceTree = "<group>"; };
+		8463D8C958EC280120F2B6A9 /* CashbackApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CashbackApp.entitlements; sourceTree = "<group>"; };
+		9541BD483298F40E8E2E9D6C /* String+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Extensions.swift"; sourceTree = "<group>"; };
+		9B5C2CECDBA1CEB4135FD87C /* CashbackAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CashbackAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9FADCD710204F3ECA5BDC735 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		A13A715C3BC047A1567C1D4D /* Merchant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Merchant.swift; sourceTree = "<group>"; };
+		B0A8BC73DAB1D25471D2BEB7 /* Withdrawal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Withdrawal.swift; sourceTree = "<group>"; };
+		B4C7DF4C56CAAD640552CBC3 /* View+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+Extensions.swift"; sourceTree = "<group>"; };
+		BAC7586A183E24E9F2217DCE /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
+		BB6302670BC7831E67404600 /* Rank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rank.swift; sourceTree = "<group>"; };
+		C93106BD5373F32147DD317F /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
+		CA32FC1D0DFB084E84E6F1B5 /* Validators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Validators.swift; sourceTree = "<group>"; };
+		CAD3E85037A4E4C593B58D45 /* BankAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankAccount.swift; sourceTree = "<group>"; };
+		D11A53F9918B41A7EACB140E /* Notification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notification.swift; sourceTree = "<group>"; };
+		D3B6ACEE3672428DB5296BC0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		DABB202C9C66BEC7452A121B /* ShortURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortURL.swift; sourceTree = "<group>"; };
+		DC104FD298877AF0529A5939 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		E488F2C512866E0A21916103 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		E4C40A6F952DD312E9A5E000 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
+		F41D11352D2AF49E3D4C2353 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
+		F94420BEB39256679F35FB24 /* Date+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+Extensions.swift"; sourceTree = "<group>"; };
+		FC2FF77AE7E55AAFE040DE62 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		FCF031501A8725EA23D01D98 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		071D5E64ABB2748182556765 = {
+			isa = PBXGroup;
+			children = (
+				1E2857C9ACF09B13DDAB08EE /* CashbackApp */,
+				F73DE14E1EE76111608DE858 /* Tests */,
+				C42F74E4F626ECB7C5B676F8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		0748145ABA917E1CA1E84FAA /* App */ = {
+			isa = PBXGroup;
+			children = (
+				44B76B2BEC57FF88916582F9 /* CashbackApp.swift */,
+				FC2FF77AE7E55AAFE040DE62 /* Config.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1E2857C9ACF09B13DDAB08EE /* CashbackApp */ = {
+			isa = PBXGroup;
+			children = (
+				0748145ABA917E1CA1E84FAA /* App */,
+				937AB8DF92D01AB6CB0086C3 /* Core */,
+				E1B134E1FA6A8E2908896952 /* Features */,
+				449448CECE8718E75AE0388E /* Resources */,
+				3F9DC62D69A3AB71767FD086 /* Shared */,
+				8463D8C958EC280120F2B6A9 /* CashbackApp.entitlements */,
+				D3B6ACEE3672428DB5296BC0 /* Info.plist */,
+			);
+			path = CashbackApp;
+			sourceTree = "<group>";
+		};
+		1E2DEF0E54E2AA7B73FA8A8C /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		307CA8A5A30293748C6E9089 /* ForgotPassword */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = ForgotPassword;
+			sourceTree = "<group>";
+		};
+		34A12E30110FE63A10308D9E /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				E488F2C512866E0A21916103 /* Constants.swift */,
+				CA32FC1D0DFB084E84E6F1B5 /* Validators.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		3F9DC62D69A3AB71767FD086 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				74154D221B2F84AF2134253F /* Components */,
+				B0F6C3071A94A5287FF93111 /* Models */,
+				596F490E88E24EDEDD673219 /* Services */,
+				34A12E30110FE63A10308D9E /* Utils */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		449448CECE8718E75AE0388E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				4874433F26AADDA702F7D984 /* Assets.xcassets */,
+				4FB128DB83E734E3C0E28158 /* LaunchScreen.storyboard */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		596F490E88E24EDEDD673219 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				BAC7586A183E24E9F2217DCE /* AuthService.swift */,
+				4FB3200C332212ACA6E9F794 /* Services.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		63146CDC358308E93AA1BFFF /* Transactions */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Transactions;
+			sourceTree = "<group>";
+		};
+		74154D221B2F84AF2134253F /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				7E2BC1EE41862412A4776E48 /* BottomSheet.swift */,
+				6EF0AF30AB05836F10FCB8AE /* CustomTextField.swift */,
+				FCF031501A8725EA23D01D98 /* ErrorView.swift */,
+				C93106BD5373F32147DD317F /* LoadingView.swift */,
+				46A848EE4022A1883546855E /* PrimaryButton.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		7566DB311B10D56A90883313 /* Referral */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Referral;
+			sourceTree = "<group>";
+		};
+		791178849B42509BB385B2CF /* Register */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Register;
+			sourceTree = "<group>";
+		};
+		8822C229C302F7BC941EBDC6 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				9FADCD710204F3ECA5BDC735 /* ProfileView.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		937AB8DF92D01AB6CB0086C3 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				A0E393FD95A072D480D7F3EC /* Auth */,
+				C86CEC5F4C8DDA1D8EAFDB91 /* DI */,
+				E63CAB4E9891D33F317123EA /* Extensions */,
+				D8639D27D41C1A4BD5F9BF99 /* Network */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		9A644FC68A52AFF91557BFA3 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		9CA76535E98D8397F27CFAF3 /* Withdrawal */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Withdrawal;
+			sourceTree = "<group>";
+		};
+		A0E393FD95A072D480D7F3EC /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				055EB417ECD44EB62AE09EA0 /* AuthManager.swift */,
+				411F3C20BB1F282E48AFD866 /* BiometricAuth.swift */,
+				122875F38793AB3FC303FA61 /* KeychainService.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		A5B827A82802765468D72434 /* LinkGenerator */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = LinkGenerator;
+			sourceTree = "<group>";
+		};
+		B0F6C3071A94A5287FF93111 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				CAD3E85037A4E4C593B58D45 /* BankAccount.swift */,
+				A13A715C3BC047A1567C1D4D /* Merchant.swift */,
+				D11A53F9918B41A7EACB140E /* Notification.swift */,
+				BB6302670BC7831E67404600 /* Rank.swift */,
+				DABB202C9C66BEC7452A121B /* ShortURL.swift */,
+				F41D11352D2AF49E3D4C2353 /* Transaction.swift */,
+				26F2DB125F13620C0E568D9F /* User.swift */,
+				B0A8BC73DAB1D25471D2BEB7 /* Withdrawal.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		B92D04B0F831AF8931963EF9 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				9A644FC68A52AFF91557BFA3 /* Components */,
+				08D6D059487FB7BB34E2E759 /* DashboardView.swift */,
+				E4C40A6F952DD312E9A5E000 /* DashboardViewModel.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		C42F74E4F626ECB7C5B676F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5AF37329710970B4C8B22E9D /* CashbackApp.app */,
+				9B5C2CECDBA1CEB4135FD87C /* CashbackAppTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C86CEC5F4C8DDA1D8EAFDB91 /* DI */ = {
+			isa = PBXGroup;
+			children = (
+				3F6B95252D8AF5AE2CEB091D /* Container.swift */,
+			);
+			path = DI;
+			sourceTree = "<group>";
+		};
+		CA72C8E016AFF151BACF22BF /* Login */ = {
+			isa = PBXGroup;
+			children = (
+				781678672A2E0BB1133642E6 /* LoginView.swift */,
+				2A9D9D1645740C067141FE45 /* LoginViewModel.swift */,
+			);
+			path = Login;
+			sourceTree = "<group>";
+		};
+		D8639D27D41C1A4BD5F9BF99 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				DC104FD298877AF0529A5939 /* APIClient.swift */,
+				3EFAD64AA5B53069394232C0 /* APIEndpoint.swift */,
+				79B70A0633AF6AEB95755349 /* APIError.swift */,
+				4B2A7A71B39FD32BC8DBAF55 /* APIResponse.swift */,
+				3C4B194B625A06D3EA3A42B2 /* NetworkMonitor.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		D917CFF8DD598E9BA9DACBAE /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		DE443AFABB388F064E63F1AD /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				307CA8A5A30293748C6E9089 /* ForgotPassword */,
+				CA72C8E016AFF151BACF22BF /* Login */,
+				791178849B42509BB385B2CF /* Register */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		E1B134E1FA6A8E2908896952 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				DE443AFABB388F064E63F1AD /* Auth */,
+				B92D04B0F831AF8931963EF9 /* Dashboard */,
+				A5B827A82802765468D72434 /* LinkGenerator */,
+				D917CFF8DD598E9BA9DACBAE /* Notifications */,
+				8822C229C302F7BC941EBDC6 /* Profile */,
+				7566DB311B10D56A90883313 /* Referral */,
+				1E2DEF0E54E2AA7B73FA8A8C /* Settings */,
+				63146CDC358308E93AA1BFFF /* Transactions */,
+				9CA76535E98D8397F27CFAF3 /* Withdrawal */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		E63CAB4E9891D33F317123EA /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				F94420BEB39256679F35FB24 /* Date+Extensions.swift */,
+				03F96703B4D5142BDDDB3DD1 /* Decimal+Extensions.swift */,
+				9541BD483298F40E8E2E9D6C /* String+Extensions.swift */,
+				B4C7DF4C56CAAD640552CBC3 /* View+Extensions.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		F73DE14E1EE76111608DE858 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				5D6FCCA3BB52A43FEC89E18E /* CashbackAppTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5804C17938E283726301331D /* CashbackAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B3F165999AE58716520DBADF /* Build configuration list for PBXNativeTarget "CashbackAppTests" */;
+			buildPhases = (
+				3CF246DCD53C7AE22D6DCD1C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				18AEE69D1574E404F44EC88C /* PBXTargetDependency */,
+			);
+			name = CashbackAppTests;
+			packageProductDependencies = (
+			);
+			productName = CashbackAppTests;
+			productReference = 9B5C2CECDBA1CEB4135FD87C /* CashbackAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		69D876EB253601664596B88D /* CashbackApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 550A72EA27834DC3DC39B33F /* Build configuration list for PBXNativeTarget "CashbackApp" */;
+			buildPhases = (
+				44736F3E84A5519325B42DC8 /* Sources */,
+				5303B68C58D3F77E80828225 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CashbackApp;
+			packageProductDependencies = (
+			);
+			productName = CashbackApp;
+			productReference = 5AF37329710970B4C8B22E9D /* CashbackApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0BA1AB3B343F2C0C3720A1E5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					5804C17938E283726301331D = {
+						DevelopmentTeam = "";
+					};
+					69D876EB253601664596B88D = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3E74949C606AC223F93F8A50 /* Build configuration list for PBXProject "CashbackApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 071D5E64ABB2748182556765;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				69D876EB253601664596B88D /* CashbackApp */,
+				5804C17938E283726301331D /* CashbackAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5303B68C58D3F77E80828225 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7196443FD502445395A87C64 /* Assets.xcassets in Resources */,
+				C97E764375EF9F954F6929B4 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3CF246DCD53C7AE22D6DCD1C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EAD87B2A36C86A17246507DF /* CashbackAppTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		44736F3E84A5519325B42DC8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				42B89CCAEBB17B606A62C29F /* APIClient.swift in Sources */,
+				7DB92933B6E3B46BDD5A45F3 /* APIEndpoint.swift in Sources */,
+				405CEE6888A74FEA20E66B5B /* APIError.swift in Sources */,
+				B98224899130BEAD21FAABF8 /* APIResponse.swift in Sources */,
+				02A38937EF8003AD4209CBE4 /* AuthManager.swift in Sources */,
+				A7A6A3B4B0B0862A6D8A820B /* AuthService.swift in Sources */,
+				0A0F76CC3AE3BE42FE78677E /* BankAccount.swift in Sources */,
+				CFBAA99DE42F4B3929E293D7 /* BiometricAuth.swift in Sources */,
+				519EEC8853866544DE34F34D /* BottomSheet.swift in Sources */,
+				EF3E4CD1BD11F5C773EA9B78 /* CashbackApp.swift in Sources */,
+				92E306F9CE453A524BEB7762 /* Config.swift in Sources */,
+				9A8A5B8C1D35ADB4BB619953 /* Constants.swift in Sources */,
+				0B516206213DF205671517DE /* Container.swift in Sources */,
+				9F2B9AA100E7F73F8CF7C383 /* CustomTextField.swift in Sources */,
+				2D169C794800626DDECD9236 /* DashboardView.swift in Sources */,
+				7E450323A32BB8111575BE04 /* DashboardViewModel.swift in Sources */,
+				E594BDE56C6B5CCA7D97F108 /* Date+Extensions.swift in Sources */,
+				F8EF167E35F0E8BDE6EC7A10 /* Decimal+Extensions.swift in Sources */,
+				2824BB2ECAD8A654715E109E /* ErrorView.swift in Sources */,
+				CD407FF01FA8C83AC4533709 /* KeychainService.swift in Sources */,
+				482DF6B03E3B1649331B90B4 /* LoadingView.swift in Sources */,
+				3EC47C92600415C6BD3DBB71 /* LoginView.swift in Sources */,
+				4820BD58735C404E365DBF3D /* LoginViewModel.swift in Sources */,
+				86168699C6FDCC06792A41CB /* Merchant.swift in Sources */,
+				22D959F70E82C36140A1AF11 /* NetworkMonitor.swift in Sources */,
+				258CF10FE85BCBDB890E76AD /* Notification.swift in Sources */,
+				0A74116304DCFEDB0C9A4E7B /* PrimaryButton.swift in Sources */,
+				AD7EA70CC02964A9C6D859A9 /* ProfileView.swift in Sources */,
+				65FB97E2380C29A2C1811A46 /* Rank.swift in Sources */,
+				C5293F3165E6F5EDB4B80811 /* Services.swift in Sources */,
+				298BF765C47631D0D7002157 /* ShortURL.swift in Sources */,
+				61424E8A4A4FA28871915128 /* String+Extensions.swift in Sources */,
+				8579A948BD3B0CA395617A31 /* Transaction.swift in Sources */,
+				5E0DF1FC1E871B37C1B6C04B /* User.swift in Sources */,
+				5B5353A96407C71006F709DC /* Validators.swift in Sources */,
+				B2079904F4CF452CFB531908 /* View+Extensions.swift in Sources */,
+				93C4A5563371878F3EFD3E2B /* Withdrawal.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		18AEE69D1574E404F44EC88C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 69D876EB253601664596B88D /* CashbackApp */;
+			targetProxy = 72E5E4AD1E63FE1BC8B1C6B5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		37DCAB6277E7C5FC58C822C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CashbackApp/CashbackApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CashbackApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.hoantien.cashbackapp;
+				PRODUCT_NAME = "Hoàn Tiền";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6940ABC8D5887A7C704E75EB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.hoantien.CashbackAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CashbackApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CashbackApp";
+			};
+			name = Debug;
+		};
+		72588067CF0A691FA4A05516 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		7F31DE12F3EBA31E69583464 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.hoantien.CashbackAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CashbackApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CashbackApp";
+			};
+			name = Release;
+		};
+		9F3F6F945AFBB491027386FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CashbackApp/CashbackApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CashbackApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.hoantien.cashbackapp;
+				PRODUCT_NAME = "Hoàn Tiền";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F3807BDBD1180398051CAD9E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3E74949C606AC223F93F8A50 /* Build configuration list for PBXProject "CashbackApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				72588067CF0A691FA4A05516 /* Debug */,
+				F3807BDBD1180398051CAD9E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		550A72EA27834DC3DC39B33F /* Build configuration list for PBXNativeTarget "CashbackApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9F3F6F945AFBB491027386FE /* Debug */,
+				37DCAB6277E7C5FC58C822C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B3F165999AE58716520DBADF /* Build configuration list for PBXNativeTarget "CashbackAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6940ABC8D5887A7C704E75EB /* Debug */,
+				7F31DE12F3EBA31E69583464 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0BA1AB3B343F2C0C3720A1E5 /* Project object */;
+}

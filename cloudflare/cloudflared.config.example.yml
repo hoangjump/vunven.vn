@@ -1,0 +1,15 @@
+tunnel: vunven-local
+credentials-file: /Users/YOUR_USER/.cloudflared/vunven-local.json
+
+ingress:
+  - hostname: app.vunven.vn
+    service: http://host.docker.internal:${FRONTEND_PORT}
+  - hostname: admin.vunven.vn
+    service: http://host.docker.internal:${ADMIN_PANEL_PORT}
+  - hostname: nhanvien.vunven.vn
+    service: http://host.docker.internal:${STAFF_PORTAL_PORT}
+  - hostname: payments.vunven.vn
+    service: http://host.docker.internal:${PAYMENTS_PORT}
+  - hostname: api.vunven.vn
+    service: http://host.docker.internal:${BACKEND_PORT}
+  - service: http_status:404

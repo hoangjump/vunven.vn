@@ -1,0 +1,9 @@
+{
+  "name": "Vun Vén Staff Portal",
+  "short_name": "Staff Portal",
+  "description": "Staff management portal for VunVen.vn",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626"
+}

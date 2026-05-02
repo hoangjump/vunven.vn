@@ -1,0 +1,41 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#F8EFD8"/>
+  <path d="M0 502C132 442 228 452 348 510C471 570 579 570 704 510C830 448 940 444 1200 512V630H0V502Z" fill="#E8C88D" opacity="0.45"/>
+  <path d="M0 550C148 494 257 500 383 552C520 609 649 606 775 552C908 496 1024 497 1200 552V630H0V550Z" fill="#8EA35F" opacity="0.18"/>
+  <g transform="translate(80 72)">
+    <rect x="0" y="0" width="86" height="86" rx="30" fill="#FFF9EA" stroke="#DEC393" stroke-width="5"/>
+    <path d="M25 52C42 27 64 28 78 52C61 73 42 73 25 52Z" fill="#8EA35F"/>
+    <path d="M44 18C60 38 60 65 44 80C28 65 28 38 44 18Z" fill="#F4D58B" stroke="#6F4A2D" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M25 52H78" stroke="#6F4A2D" stroke-width="5" stroke-linecap="round"/>
+    <text x="110" y="56" fill="#5A3823" font-family="Nunito, Baloo 2, Arial Rounded MT Bold, system-ui, sans-serif" font-size="50" font-weight="900">Vun</text>
+    <text x="214" y="56" fill="#B76332" font-family="Nunito, Baloo 2, Arial Rounded MT Bold, system-ui, sans-serif" font-size="50" font-weight="900">Vén</text>
+  </g>
+  <g transform="translate(80 190)">
+    <text x="0" y="0" fill="#4B2F1D" font-family="Nunito, Baloo 2, Arial Rounded MT Bold, system-ui, sans-serif" font-size="72" font-weight="900">
+      <tspan x="0" dy="0">Tích hạt gạo</tspan>
+      <tspan x="0" dy="82">khi mua sắm online</tspan>
+    </text>
+    <text x="0" y="198" fill="#6F4A2D" font-family="Nunito, system-ui, sans-serif" font-size="25" font-weight="600">
+      <tspan x="0" dy="0">Dán link sản phẩm, mua sắm qua Vun Vén</tspan>
+      <tspan x="0" dy="34">và theo dõi hạt gạo thưởng.</tspan>
+    </text>
+    <rect x="0" y="272" width="310" height="64" rx="32" fill="#B76332"/>
+    <text x="38" y="314" fill="white" font-family="Nunito, system-ui, sans-serif" font-size="24" font-weight="800">Bắt đầu tích hạt</text>
+    <circle cx="254" cy="304" r="17" fill="#D98545"/>
+    <path d="M248 304H260M260 304L255 299M260 304L255 309" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(760 132)">
+    <rect x="0" y="0" width="336" height="350" rx="44" fill="#FFF9EA" stroke="#6F4A2D" stroke-width="6"/>
+    <path d="M52 126H284L263 270C259 294 239 312 215 312H121C97 312 77 294 73 270L52 126Z" fill="#E49857"/>
+    <path d="M74 126H262L246 248C243 270 225 286 202 286H134C111 286 93 270 90 248L74 126Z" fill="#F1BC74"/>
+    <path d="M57 126C72 74 113 48 168 48C223 48 264 74 279 126" stroke="#6F4A2D" stroke-width="16" stroke-linecap="round"/>
+    <path d="M119 51C118 18 140 0 168 0C196 0 218 18 217 51" stroke="#6F4A2D" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="168" cy="205" r="54" fill="#FFF9EA" stroke="#6F4A2D" stroke-width="6"/>
+    <path d="M145 206C161 184 181 184 196 206C180 228 161 228 145 206Z" fill="#8EA35F"/>
+    <path d="M168 170C184 191 184 221 168 242C152 221 152 191 168 170Z" fill="#F4D58B"/>
+    <path d="M139 206H198" stroke="#6F4A2D" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="688" cy="130" rx="28" ry="12" transform="rotate(-25 688 130)" fill="#F4D58B" stroke="#6F4A2D" stroke-width="4"/>
+  <ellipse cx="1085" cy="110" rx="28" ry="12" transform="rotate(26 1085 110)" fill="#F4D58B" stroke="#6F4A2D" stroke-width="4"/>
+  <ellipse cx="660" cy="464" rx="28" ry="12" transform="rotate(22 660 464)" fill="#F4D58B" stroke="#6F4A2D" stroke-width="4"/>
+</svg>

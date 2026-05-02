@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XSS Test - VunVen.vn</title>
+    <meta charset="utf-8">
+</head>
+<body>
+    <h1>XSS Payloads to Test</h1>
+    <p>Nếu DOMPurify hoạt động, các payload này sẽ bị sanitize:</p>
+
+    <table border="1">
+        <tr><th>Payload</th><th>Kết quả mong đợi</th></tr>
+        <tr><td>&lt;script&gt;alert('XSS')&lt;/script&gt;</td><td>Bị xóa</td></tr>
+        <tr><td>&lt;img src=x onerror=alert(1)&gt;</td><td>onerror bị xóa</td></tr>
+        <tr><td>&lt;a href="javascript:alert(1)"&gt;click&lt;/a&gt;</td><td>javascript: bị xóa</td></tr>
+        <tr><td>&lt;iframe src="evil.com"&gt;&lt;/iframe&gt;</td><td>Tag bị xóa</td></tr>
+        <tr><td>&lt;strong&gt;Bold&lt;/strong&gt;</td><td>✅ Giữ lại</td></tr>
+        <tr><td>&lt;p&gt;Paragraph&lt;/p&gt;</td><td>✅ Giữ lại</td></tr>
+    </table>
+
+    <h2>Test trực tiếp:</h2>
+    <textarea id="input" rows="5" cols="80"><script>alert('XSS')</script><p>Safe content</p><img src=x onerror=alert(1)></textarea><br>
+    <button onclick="test()">Test Sanitize</button><br>
+    <pre id="output"></pre>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+    <script>
+        function test() {
+            const input = document.getElementById('input').value;
+            const clean = DOMPurify.sanitize(input);
+            document.getElementById('output').textContent = clean;
+        }
+    </script>
+</body>
+</html>

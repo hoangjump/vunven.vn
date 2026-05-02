@@ -1,0 +1,32 @@
+<h1 style="color:#1f2937;font-size:22px;margin:0 0 16px;">Cập nhật đổi thưởng</h1>
+
+<p style="color:#374151;font-size:14px;line-height:1.6;">
+  Chào <strong>{{name}}</strong>, yêu cầu đổi thưởng của bạn đã được cập nhật:
+</p>
+
+<div style="background:{{#if (eq status 'completed')}}#f0fdf4;border:1px solid #bbf7d0{{else if (eq status 'rejected')}}#fef2f2;border:1px solid #fecaca{{else}}#fffbeb;border:1px solid #fef08a{{/if}};border-radius:12px;padding:20px;margin:20px 0;">
+  <table style="width:100%;border-collapse:collapse;">
+    <tr>
+      <td style="padding:8px 0;color:#6b7280;font-size:13px;">Số tiền</td>
+      <td style="padding:8px 0;color:#1f2937;font-size:16px;font-weight:700;text-align:right;">{{amount}}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 0;color:#6b7280;font-size:13px;">Trạng thái</td>
+      <td style="padding:8px 0;font-size:14px;font-weight:600;text-align:right;">
+        {{statusLabel}}
+      </td>
+    </tr>
+    {{#if bankName}}
+    <tr>
+      <td style="padding:8px 0;color:#6b7280;font-size:13px;">Ngân hàng</td>
+      <td style="padding:8px 0;color:#1f2937;font-size:13px;text-align:right;">{{bankName}}</td>
+    </tr>
+    {{/if}}
+  </table>
+</div>
+
+<div style="text-align:center;margin:24px 0;">
+  <a href="https://vunven.vn/dashboard" style="display:inline-block;padding:12px 32px;background:#f97316;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">
+    Xem lịch sử đổi thưởng →
+  </a>
+</div>

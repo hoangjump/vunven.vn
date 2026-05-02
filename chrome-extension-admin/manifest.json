@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Vun Vén Admin — Shopee Leaderboard",
+  "description": "Crawl Shopee Affiliate Leaderboard (Admin only)",
+  "version": "1.0.0",
+  "permissions": ["storage", "alarms", "activeTab"],
+  "host_permissions": [
+    "https://affiliate.shopee.vn/*",
+    "https://api.vunven.vn/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://affiliate.shopee.vn/*"],
+      "js": ["lib/shopee-api.js", "lib/parser.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://affiliate.shopee.vn/*"],
+      "js": ["content.js"],
+      "css": ["panel.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

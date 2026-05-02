@@ -1,0 +1,218 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { DailyCheckin } from './entities';
+import { CoinsService } from '../coins/coins.service';
+import { CoinTransactionType } from '../coins/entities';
+
+/** Streak milestones: ngày → bonus hạt gạo */
+const STREAK_BONUSES: Record<number, number> = {
+  3: 5,
+  7: 15,
+  14: 30,
+  30: 100,
+};
+
+/** hạt gạo nhận mỗi ngày check-in */
+const DAILY_XU = 10;
+
+@Injectable()
+export class DailyCheckinService {
+  private readonly logger = new Logger(DailyCheckinService.name);
+
+  constructor(
+    @InjectRepository(DailyCheckin)
+    private readonly checkinRepo: Repository<DailyCheckin>,
+    private readonly coinsService: CoinsService,
+  ) {}
+
+  /**
+   * Check-in hôm nay
+   */
+  async checkin(userId: number): Promise<{
+    success: boolean;
+    xuEarned: number;
+    bonusXu: number;
+    streakCount: number;
+    streakBonus: { day: number; hạt gạo: number } | null;
+    newBalance: number;
+  }> {
+    userId = Number(userId);
+    const today = this.getToday();
+
+    // Kiểm tra đã check-in chưa
+    const existing = await this.checkinRepo.findOne({
+      where: { userId, checkinDate: today },
+    });
+    if (existing) {
+      return {
+        success: false,
+        xuEarned: 0,
+        bonusXu: 0,
+        streakCount: existing.streakCount,
+        streakBonus: null,
+        newBalance: await this.coinsService.getBalance(userId),
+      };
+    }
+
+    // Tính streak
+    const yesterday = this.getDateString(-1);
+    const yesterdayCheckin = await this.checkinRepo.findOne({
+      where: { userId, checkinDate: yesterday },
+    });
+    const streakCount = yesterdayCheckin ? yesterdayCheckin.streakCount + 1 : 1;
+
+    // Kiểm tra streak milestone bonus
+    const bonusXu = STREAK_BONUSES[streakCount] || 0;
+    const totalXu = DAILY_XU + bonusXu;
+
+    // Lưu check-in record
+    const checkin = this.checkinRepo.create({
+      userId,
+      checkinDate: today,
+      xuEarned: DAILY_XU,
+      streakCount,
+      bonusXu,
+    });
+    await this.checkinRepo.save(checkin);
+
+    // Cộng hạt gạo qua CoinsService (atomic, ghi log coin_transactions)
+    const result = await this.coinsService.addCoins(userId, {
+      coins: totalXu,
+      type: CoinTransactionType.BONUS,
+      referenceType: 'daily_checkin',
+      referenceId: `checkin_${today}_${userId}`,
+      description: bonusXu > 0
+        ? `Check-in ngày ${streakCount}: +${DAILY_XU} hạt gạo + ${bonusXu} hạt gạo bonus streak`
+        : `Check-in hàng ngày: +${DAILY_XU} hạt gạo (streak: ${streakCount} ngày)`,
+    });
+
+    this.logger.log(`Checkin: userId=${userId}, streak=${streakCount}, hạt gạo=${totalXu} (base=${DAILY_XU}, bonus=${bonusXu})`);
+
+    return {
+      success: true,
+      xuEarned: DAILY_XU,
+      bonusXu,
+      streakCount,
+      streakBonus: bonusXu > 0 ? { day: streakCount, hạt gạo: bonusXu } : null,
+      newBalance: result.newBalance,
+    };
+  }
+
+  /**
+   * Lấy trạng thái check-in tuần này + streak hiện tại
+   */
+  async getWeeklyStatus(inputUserId: number): Promise<{
+    today: string;
+    checkedInToday: boolean;
+    currentStreak: number;
+    weekDays: Array<{
+      date: string;
+      dayLabel: string;
+      checked: boolean;
+      isToday: boolean;
+      hạt gạo: number;
+      bonusXu: number;
+    }>;
+    nextMilestone: { day: number; hạt gạo: number } | null;
+    streakBonuses: Record<number, number>;
+  }> {
+    const userId = Number(inputUserId);
+    const today = this.getToday();
+
+    // Lấy ngày thứ 2 đầu tuần
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0=CN, 1=T2...
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(now);
+    monday.setDate(now.getDate() + mondayOffset);
+
+    // Tạo 7 ngày trong tuần
+    const weekDates: string[] = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      weekDates.push(this.formatDate(d));
+    }
+
+    // Query check-in trong tuần
+    const checkins = await this.checkinRepo
+      .createQueryBuilder('c')
+      .where('c.user_id = :userId', { userId })
+      .andWhere('c.checkin_date >= :start', { start: weekDates[0] })
+      .andWhere('c.checkin_date <= :end', { end: weekDates[6] })
+      .getMany();
+
+    const checkinMap = new Map(checkins.map(c => [c.checkinDate, c]));
+
+    const dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const weekDays = weekDates.map((date, i) => {
+      const c = checkinMap.get(date);
+      return {
+        date,
+        dayLabel: dayLabels[i],
+        checked: !!c,
+        isToday: date === today,
+        hạt gạo: c?.xuEarned || 0,
+        bonusXu: c?.bonusXu || 0,
+      };
+    });
+
+    // Tính current streak
+    const todayCheckin = checkinMap.get(today);
+    let currentStreak = 0;
+    if (todayCheckin) {
+      currentStreak = todayCheckin.streakCount;
+    } else {
+      // Nếu chưa check-in hôm nay, lấy streak hôm qua
+      const yesterday = this.getDateString(-1);
+      const yesterdayCheckin = await this.checkinRepo.findOne({
+        where: { userId, checkinDate: yesterday },
+      });
+      currentStreak = yesterdayCheckin ? yesterdayCheckin.streakCount : 0;
+    }
+
+    // Next milestone
+    const milestones = Object.keys(STREAK_BONUSES).map(Number).sort((a, b) => a - b);
+    const potentialStreak = todayCheckin ? currentStreak : currentStreak + 1;
+    const nextMilestone = milestones.find(m => m > potentialStreak);
+
+    return {
+      today,
+      checkedInToday: !!todayCheckin,
+      currentStreak,
+      weekDays,
+      nextMilestone: nextMilestone ? { day: nextMilestone, hạt gạo: STREAK_BONUSES[nextMilestone] } : null,
+      streakBonuses: STREAK_BONUSES,
+    };
+  }
+
+  /**
+   * Lịch sử check-in (30 ngày gần nhất)
+   */
+  async getHistory(userId: number, days = 30): Promise<DailyCheckin[]> {
+    const startDate = this.getDateString(-days);
+    return this.checkinRepo
+      .createQueryBuilder('c')
+      .where('c.user_id = :userId', { userId })
+      .andWhere('c.checkin_date >= :start', { start: startDate })
+      .orderBy('c.checkin_date', 'DESC')
+      .getMany();
+  }
+
+  // ─── Helpers ───
+
+  private getToday(): string {
+    return this.formatDate(new Date());
+  }
+
+  private getDateString(offsetDays: number): string {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return this.formatDate(d);
+  }
+
+  private formatDate(d: Date): string {
+    return d.toISOString().split('T')[0]; // YYYY-MM-DD
+  }
+}

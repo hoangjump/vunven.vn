@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "Vun Vén - Hoàn hạt gạo mua sắm",
+  "version": "1.0.0",
+  "description": "Tạo affiliate link, link Facebook, mã QR, xem lịch sử giá từ thông tin sản phẩm trên Shopee, TikTok Shop, Lazada.",
+  
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs",
+    "alarms",
+    "scripting"
+  ],
+  
+  "host_permissions": [
+    "https://shopee.vn/*",
+    "https://*.shopee.vn/*",
+    "https://tiktok.com/*",
+    "https://*.tiktok.com/*",
+    "https://lazada.vn/*",
+    "https://*.lazada.vn/*"
+  ],
+  
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    },
+    "default_title": "Vun Vén - Tạo link hoàn hạt gạo"
+  },
+  
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": [
+        "https://shopee.vn/*",
+        "https://*.shopee.vn/*",
+        "https://tiktok.com/*",
+        "https://*.tiktok.com/*",
+        "https://lazada.vn/*",
+        "https://*.lazada.vn/*"
+      ],
+      "js": ["content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://vunven.vn/*",
+        "http://localhost:3001/*"
+      ],
+      "js": ["content/vunven-bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  
+  "externally_connectable": {
+    "matches": [
+      "https://vunven.vn/*",
+      "https://*.vunven.vn/*",
+      "http://localhost:*/*"
+    ]
+  }
+}

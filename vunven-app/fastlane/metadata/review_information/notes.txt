@@ -1,0 +1,18 @@
+App category: Shopping.
+
+Vun Vén is a cashback and shopping-deal companion. The app does not sell physical goods directly and does not process marketplace order payments in-app. Users are redirected to supported merchant or marketplace flows where applicable.
+
+UGC safety:
+- Users can report posts, comments, chat messages, and users.
+- Users can block other users.
+- Admin moderation queue is available on the backend.
+- Backend filters objectionable text before saving or broadcasting feed comments and chat messages.
+
+Legal URLs:
+- Privacy Policy: https://vunven.vn/privacy
+- Terms: https://vunven.vn/terms
+- Support: https://vunven.vn/support
+- Cashback/Affiliate Disclaimer: https://vunven.vn/cashback-disclaimer
+
+Push notifications:
+- Release builds set aps-environment to production through APS_ENVIRONMENT build setting.

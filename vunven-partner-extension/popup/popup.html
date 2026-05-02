@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vun Vén Partner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 320px;
+      background: #0B0F1A;
+      color: #F9FAFB;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .popup-logo {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .popup-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .popup-subtitle {
+      font-size: 11px;
+      color: #9CA3AF;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(249, 115, 22, 0.12);
+      color: #F97316;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 13px;
+      color: #D1D5DB;
+      padding-top: 2px;
+    }
+
+    .step-text strong {
+      color: #F9FAFB;
+    }
+
+    .btn-open {
+      display: block;
+      width: 100%;
+      padding: 10px 16px;
+      background: #F97316;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+
+    .btn-open:hover {
+      background: #EA580C;
+    }
+
+    .btn-open:active {
+      background: #C2410C;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.06);
+      margin: 16px 0;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #6B7280;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+
+    .version {
+      font-size: 11px;
+      color: #6B7280;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="popup-header">
+    <div class="popup-logo">&#x1F50D;</div>
+    <div>
+      <div class="popup-title">Vun Vén Partner</div>
+      <div class="popup-subtitle">Shopee Affiliate Research Tool</div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-number">1</div>
+      <div class="step-text"><strong>Login Shopee Affiliate</strong> — Dang nhap tai khoan affiliate cua ban</div>
+    </div>
+    <div class="step">
+      <div class="step-number">2</div>
+      <div class="step-text"><strong>Mo affiliate.shopee.vn</strong> — Vao trang Shopee Affiliate Dashboard</div>
+    </div>
+    <div class="step">
+      <div class="step-number">3</div>
+      <div class="step-text"><strong>Click nut &#x1F50D; tren trang</strong> — Panel nghien cuu se hien thi ben phai</div>
+    </div>
+  </div>
+
+  <button id="btn-open-shopee" class="btn-open">Mo Shopee Affiliate</button>
+
+  <div class="divider"></div>
+
+  <div class="footer">
+    <div class="status">
+      <div class="status-dot"></div>
+      <span>Extension active</span>
+    </div>
+    <div class="version" id="ext-version">v—</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

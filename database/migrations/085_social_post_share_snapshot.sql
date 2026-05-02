@@ -1,0 +1,4 @@
+ALTER TABLE posts
+  ADD COLUMN IF NOT EXISTS share_payload_url TEXT NULL,
+  ADD COLUMN IF NOT EXISTS share_page_url TEXT NULL,
+  ADD COLUMN IF NOT EXISTS share_generated_at TIMESTAMP NULL;
