@@ -48,13 +48,15 @@ export class SupportTicketsController {
   @UseGuards(JwtAuthGuard)
   async getMyTickets(
     @Req() req: any,
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
+    const parsedPage = Math.max(Number(page) || 1, 1);
+    const parsedLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
     const result = await this.service.getUserTickets(
       req.user.userId,
-      page || 1,
-      limit || 20,
+      parsedPage,
+      parsedLimit,
     );
     return { success: true, ...result };
   }

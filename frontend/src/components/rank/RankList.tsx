@@ -28,12 +28,12 @@ export function RankList({ ranks, currentRankCode, className }: RankListProps) {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: index * 0.1 }}
             className={cn(
-              'relative flex items-center gap-4 p-4 rounded-xl border-2 transition-all',
-              isCurrentRank 
-                ? 'border-2 shadow-lg scale-[1.02]' 
-                : isAchieved 
-                  ? 'border-gray-200 bg-gray-50' 
-                  : 'border-gray-100 bg-white opacity-60'
+              'relative flex items-center gap-4 p-4 rounded-xl border-2 bg-white transition-all',
+              isCurrentRank
+                ? 'shadow-lg scale-[1.02]'
+                : isAchieved
+                  ? 'border-vv-border shadow-sm'
+                  : 'border-vv-border shadow-sm'
             )}
             style={isCurrentRank ? { 
               borderColor: rank.badgeColor,
@@ -58,7 +58,7 @@ export function RankList({ ranks, currentRankCode, className }: RankListProps) {
               <div className="flex items-center gap-2">
                 <span 
                   className="font-semibold"
-                  style={{ color: isAchieved ? rank.badgeColor : '#9ca3af' }}
+                  style={{ color: isAchieved ? rank.badgeColor : '#574331' }}
                 >
                   {rank.nameVi}
                 </span>
@@ -68,7 +68,7 @@ export function RankList({ ranks, currentRankCode, className }: RankListProps) {
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm font-medium text-vv-muted">
                 {rank.minOrders === 0 ? 'Mặc định' : `Từ ${rank.minOrders} đơn hàng`}
               </p>
             </div>
@@ -78,22 +78,22 @@ export function RankList({ ranks, currentRankCode, className }: RankListProps) {
               {rank.cashbackBonus === 0 ? (
                 <p 
                   className="font-bold text-sm"
-                  style={{ color: isAchieved ? rank.badgeColor : '#9ca3af' }}
+                  style={{ color: isAchieved ? rank.badgeColor : '#574331' }}
                 >
                   Cơ bản
                 </p>
               ) : (
                 <div className="flex items-center gap-1">
-                  <TrendingUp className="w-4 h-4" style={{ color: isAchieved ? rank.badgeColor : '#9ca3af' }} />
+                  <TrendingUp className="w-4 h-4" style={{ color: isAchieved ? rank.badgeColor : '#574331' }} />
                   <p 
                     className="font-bold"
-                    style={{ color: isAchieved ? rank.badgeColor : '#9ca3af' }}
+                    style={{ color: isAchieved ? rank.badgeColor : '#574331' }}
                   >
                     +{rank.cashbackBonus}%
                   </p>
                 </div>
               )}
-              <p className="text-xs text-gray-400">hạt gạo thưởng</p>
+              <p className="text-xs font-medium text-vv-muted">hạt gạo thưởng</p>
             </div>
           </motion.div>
         );

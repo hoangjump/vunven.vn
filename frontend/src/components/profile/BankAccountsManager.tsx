@@ -310,10 +310,10 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
 
   return (
     <>
-      <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide flex items-center gap-2">
-            <CreditCard className="h-3.5 w-3.5 text-orange-500" />
+      <div className="overflow-hidden rounded-2xl border border-vv-border bg-vv-rice vv-card-shadow">
+        <div className="flex items-center justify-between border-b border-vv-border px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-vv-muted flex items-center gap-2">
+            <CreditCard className="h-3.5 w-3.5 text-vv-orange" />
             Tài khoản ngân hàng
           </p>
           {bankAccounts.length < 5 && (
@@ -321,7 +321,7 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
               variant="outline"
               size="sm"
               onClick={openAddDialog}
-              className="h-7 px-3 text-xs flex items-center gap-1.5 rounded-full"
+              className="h-7 px-3 text-xs flex items-center gap-1.5 rounded-full border-vv-border bg-white text-vv-soil hover:bg-vv-cream"
             >
               <Plus className="h-3.5 w-3.5" />
               Thêm
@@ -334,18 +334,21 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
             </div>
           ) : bankAccounts.length === 0 ? (
-            <div className="text-center py-8">
-              <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 mb-4">
-                Bạn chưa thêm tài khoản ngân hàng nào
-              </p>
+            <div className="grid items-center gap-4 rounded-2xl border border-vv-border bg-white/65 p-5 text-center sm:grid-cols-[auto_1fr_auto] sm:text-left">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-vv-cream text-vv-orange sm:mx-0">
+                <CreditCard className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="font-medium text-vv-soil">Bạn chưa thêm tài khoản ngân hàng nào</p>
+                <p className="mt-1 text-sm text-vv-muted">Thêm tài khoản để rút hạt gạo thành tiền khi cần.</p>
+              </div>
               <Button
                 variant="outline"
                 onClick={openAddDialog}
-                className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                className="border-vv-border bg-white text-vv-orange hover:bg-vv-cream"
               >
                 <Plus className="h-4 w-4 mr-2" />
-                Thêm tài khoản ngân hàng
+                Thêm tài khoản
               </Button>
             </div>
           ) : (

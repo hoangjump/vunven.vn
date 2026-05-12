@@ -32,7 +32,7 @@ export class IpWhitelist {
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @Column({ default: true })
+  @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
   @ManyToOne(() => User)

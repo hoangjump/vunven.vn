@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAuthStore } from '@/lib/store';
-import { shopeeService, tiktokShopService, lazadaService, urlShortenerService } from '@/lib/api';
+import { shopeeService, tiktokShopService, lazadaService, tikiService, urlShortenerService } from '@/lib/api';
 import api from '@/lib/api';
 import { TedPageLoader } from '@/components/ui/ted-loader';
 import { 
@@ -150,10 +150,9 @@ export default function MerchantsPageClient() {
       return;
     }
 
-    // Hiện tại hỗ trợ Shopee, TikTok Shop và Lazada
-    const supportedPlatforms = ['Shopee', 'TikTok Shop', 'Lazada'];
+    const supportedPlatforms = ['Shopee', 'TikTok Shop', 'Lazada', 'Tiki'];
     if (!supportedPlatforms.includes(detectedPlatform.platform)) {
-      setError(`Hiện tại chỉ hỗ trợ Shopee, TikTok Shop và Lazada. ${detectedPlatform.platform} sẽ sớm được hỗ trợ!`);
+      setError(`Hiện tại hỗ trợ Shopee, TikTok Shop, Lazada và Tiki. ${detectedPlatform.platform} sẽ sớm được hỗ trợ!`);
       return;
     }
 
@@ -224,6 +223,19 @@ export default function MerchantsPageClient() {
           setError(response.message || 'Không thể tạo link Lazada. Vui lòng thử lại.');
           return;
         }
+      } else if (platformName === 'Tiki') {
+        const response = await tikiService.generateAffiliateLink(productLink);
+        if (response.success && response.shortLink) {
+          affiliateLinkResult = response.shortLink;
+          shortenedUrl = response.shortLink;
+          tiktokSaveData = {
+            name: `Sản phẩm Tiki - ${new Date().toLocaleString('vi-VN')}`,
+            imageUrl: 'https://img.logo.dev/tiki.vn?token=pk_X-1ZO13GSgeOoUrIuJ6GMQ',
+          };
+        } else {
+          setError(response.message || 'Không thể tạo link Tiki. Vui lòng thử lại.');
+          return;
+        }
       }
 
       if (affiliateLinkResult) {
@@ -266,7 +278,7 @@ export default function MerchantsPageClient() {
         }
 
         // Auto-save sản phẩm trực tiếp
-        const savePlatform = platformName === 'Shopee' ? 'shopee' : platformName === 'TikTok Shop' ? 'tiktok' : 'lazada';
+        const savePlatform = platformName === 'Shopee' ? 'shopee' : platformName === 'TikTok Shop' ? 'tiktok' : platformName === 'Tiki' ? 'tiki' : 'lazada';
         const savePayload: Record<string, unknown> = {
           platform: savePlatform,
           productUrl: productLink,
@@ -415,10 +427,10 @@ export default function MerchantsPageClient() {
                 </div>
               </div>
               
-              {/* Tiki - coming soon */}
-              <div className="opacity-40 cursor-not-allowed">
-                <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center">
-                  <img src="https://img.logo.dev/tiki.vn?token=pk_X-1ZO13GSgeOoUrIuJ6GMQ" alt="Tiki" className="w-7 h-7 object-contain grayscale"/>
+              {/* Tiki */}
+              <div className="group cursor-pointer">
+                <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center group-hover:shadow-md group-hover:scale-110 group-hover:border-blue-200 transition-all duration-200">
+                  <img src="https://img.logo.dev/tiki.vn?token=pk_X-1ZO13GSgeOoUrIuJ6GMQ" alt="Tiki" className="w-7 h-7 object-contain"/>
                 </div>
               </div>
               

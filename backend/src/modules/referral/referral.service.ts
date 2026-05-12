@@ -134,7 +134,7 @@ export class ReferralService {
     let paidCount = 0;
     for (const bonus of pendingBonuses) {
       try {
-        // Convert VND bonus to coins (1 hạt gạo = 10 VND)
+        // Convert VND bonus to hạt gạo using the current cashbackRate.
         const config = await this.coinsService.getConfig();
         const coins = Math.floor(
           bonus.bonusAmount / Number(config.cashbackRate),

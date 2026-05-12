@@ -7,7 +7,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan } from 'typeorm';
+import { Repository, LessThan, FindOptionsWhere, ILike } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import { CacheService } from '@common/services/cache.service';
@@ -288,6 +288,44 @@ export class PaymentService {
       take: limit,
     });
     return { payments, total };
+  }
+
+  async getAdminPayments(params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    paymentType?: string;
+    search?: string;
+  }) {
+    const page = Number(params.page || 1);
+    const limit = Number(params.limit || 20);
+    const baseWhere: FindOptionsWhere<PaymentRecord> = {};
+
+    if (params.status) {
+      baseWhere.paymentStatus = params.status as PaymentRecord['paymentStatus'];
+    }
+
+    if (params.paymentType) {
+      baseWhere.paymentType = params.paymentType as PaymentRecord['paymentType'];
+    }
+
+    const search = params.search?.trim();
+    const where = search
+      ? [
+          { ...baseWhere, orderCode: ILike(`%${search}%`) },
+          { ...baseWhere, description: ILike(`%${search}%`) },
+          { ...baseWhere, transactionCode: ILike(`%${search}%`) },
+        ]
+      : baseWhere;
+
+    const [payments, total] = await this.paymentRecordRepository.findAndCount({
+      where,
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    return { payments, total, page, limit };
   }
 
   async cancelPayment(orderCode: string, userId: number): Promise<void> {

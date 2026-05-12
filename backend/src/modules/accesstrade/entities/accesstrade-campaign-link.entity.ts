@@ -2,9 +2,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { AccessTradeConfig } from './accesstrade-config.entity';
+import { AccessTradePlatformCode } from './accesstrade-config-platform.entity';
 
 @Entity('accesstrade_campaign_links')
 export class AccessTradeCampaignLink {
@@ -19,6 +23,16 @@ export class AccessTradeCampaignLink {
 
   @Column({ name: 'campaign_id', type: 'varchar', length: 100 })
   campaignId: string;
+
+  @ManyToOne(() => AccessTradeConfig, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'config_id' })
+  config: AccessTradeConfig | null;
+
+  @Column({ name: 'config_id', type: 'int', nullable: true })
+  configId: number | null;
+
+  @Column({ name: 'platform_code', type: 'varchar', length: 50, default: 'lazada' })
+  platformCode: AccessTradePlatformCode;
 
   @Column({ name: 'target_url', type: 'text' })
   targetUrl: string;

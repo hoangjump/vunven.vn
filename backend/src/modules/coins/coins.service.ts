@@ -84,6 +84,14 @@ export class CoinsService {
     return this.coinsRepository.getUserBalance(userId);
   }
 
+  async getAvailableBalance(userId: number): Promise<{
+    totalBalance: number;
+    reservedInJars: number;
+    availableBalance: number;
+  }> {
+    return this.coinsRepository.getAvailableBalance(userId);
+  }
+
   /**
    * Get user's coin balance with config info
    */
@@ -390,6 +398,7 @@ export class CoinsService {
         vndEquivalent: vndAmount,
         referenceType: 'withdrawal',
         description: `Rút ${dto.coins} hạt gạo → ${vndAmount.toLocaleString()}đ (${dto.method})`,
+        respectReserved: true,
         metadata: {
           method: dto.method,
           bankAccountId: dto.bankAccountId,
@@ -550,11 +559,11 @@ export class CoinsService {
       voucherRate: number;
     },
   ): Promise<{ newBalance: number; transaction: CoinTransaction }> {
-    const balance = await this.getBalance(userId);
+    const balance = await this.getAvailableBalance(userId);
 
-    if (coins > balance) {
+    if (coins > balance.availableBalance) {
       throw new BadRequestException(
-        `Insufficient balance. User has ${balance} coins`,
+        `Insufficient available balance. User has ${balance.availableBalance} coins available`,
       );
     }
 
@@ -568,6 +577,7 @@ export class CoinsService {
         referenceType: 'reward',
         referenceId: String(rewardInfo.rewardId),
         description: `Đổi ${coins} hạt gạo → ${rewardInfo.rewardName}`,
+        respectReserved: true,
         metadata: {
           rewardId: rewardInfo.rewardId,
           rewardName: rewardInfo.rewardName,

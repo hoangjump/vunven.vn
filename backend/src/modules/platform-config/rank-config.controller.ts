@@ -67,6 +67,9 @@ export class RankConfigController {
     @Query('samples') samplesStr?: string,
   ) {
     const samples = samplesStr ? parseInt(samplesStr) : 1000;
+    if (!Number.isFinite(samples) || samples < 1 || samples > 10000) {
+      throw new BadRequestException('samples must be between 1 and 10000');
+    }
     const rank = await this.rankConfigService.getRankByOrders(orders);
 
     // Run simulation

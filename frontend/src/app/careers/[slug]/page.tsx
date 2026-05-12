@@ -68,7 +68,7 @@ export async function generateMetadata({
       siteName: 'Vun Vén',
       images: [
         {
-          url: `${BASE_URL}/og-image.jpg`,
+          url: `${BASE_URL}/og-image.svg?v=20260503`,
           width: 1200,
           height: 630,
           alt: `Tuyển dụng ${career.title} - Vun Vén`,
@@ -81,7 +81,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [`${BASE_URL}/og-image.jpg`],
+      images: [`${BASE_URL}/og-image.svg?v=20260503`],
     },
     alternates: {
       canonical: url,

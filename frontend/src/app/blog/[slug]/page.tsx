@@ -97,7 +97,7 @@ export async function generateMetadata({
         },
       ] : [
         {
-          url: 'https://vunven.vn/og-blog.jpg',
+          url: 'https://vunven.vn/og-image.svg?v=20260503',
           width: 1200,
           height: 630,
           alt: 'Blog Vun Vén',
@@ -113,7 +113,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: post.title,
       description,
-      images: post.featuredImage ? [post.featuredImage] : ['https://vunven.vn/og-blog.jpg'],
+      images: post.featuredImage ? [post.featuredImage] : ['https://vunven.vn/og-image.svg?v=20260503'],
     },
     alternates: {
       canonical: `https://vunven.vn/blog/${post.slug}`,
@@ -145,7 +145,7 @@ function generateJsonLd(post: BlogPost) {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.metaDescription || post.excerpt,
-    image: post.featuredImage || 'https://vunven.vn/og-blog.jpg',
+    image: post.featuredImage || 'https://vunven.vn/og-image.svg?v=20260503',
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
     author: {

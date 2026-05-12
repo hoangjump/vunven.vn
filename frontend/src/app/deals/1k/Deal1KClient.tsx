@@ -373,13 +373,13 @@ export default function Deal1KPage({
 
       if (isAuthenticated) {
         // Đã đăng nhập: gen link có subid2 (cashback tracking)
-        const response = await shopeeService.generateAffiliateLink(shopeeUrl, 'vn');
+        const response = await shopeeService.generateAffiliateLink(shopeeUrl, 'vn', 'Dealweb');
         if (response.success && response.shortLink) {
           shortLink = response.shortLink;
         }
       } else {
         // Chưa đăng nhập: gen link public (không subid2)
-        const response = await shopeeService.generatePublicLink(shopeeUrl, 'VunVenDeals');
+        const response = await shopeeService.generatePublicLink(shopeeUrl, 'VunVen', 'Dealweb');
         if (response.success && response.data?.shortLink) {
           shortLink = response.data.shortLink;
         }
@@ -434,6 +434,7 @@ export default function Deal1KPage({
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Quay lại"
               className="h-9 w-9 text-gray-500 hover:bg-white hover:text-orange-600"
               onClick={() => router.back()}
             >
@@ -447,7 +448,7 @@ export default function Deal1KPage({
                   HOT
                 </span>
               </div>
-              <p className="mt-1 text-xs text-gray-500 md:text-sm">Deal đồng giá 1K, 9K, 29K từ Shopee</p>
+              <p className="mt-1 text-xs text-gray-500 md:text-sm">Deal rẻ 1K, 9K, 29K và deal hạt gạo cao từ các sàn</p>
             </div>
           </div>
 
@@ -483,7 +484,8 @@ export default function Deal1KPage({
                 className="flex h-10 shrink-0 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-bold text-gray-700 transition-all hover:border-orange-200 hover:text-orange-600"
               >
                 <Star className="h-4 w-4" />
-                Bàn Cào Hạt Gạo
+                Deal Hạt Gạo Cao
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </motion.div>
             </Link>
             <Link href="/laz">
@@ -493,6 +495,7 @@ export default function Deal1KPage({
               >
                 <ShoppingCart className="h-4 w-4" />
                 Deal Lazada
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </motion.div>
             </Link>
           </div>

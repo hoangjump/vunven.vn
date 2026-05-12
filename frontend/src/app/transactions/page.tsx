@@ -50,11 +50,11 @@ async function getTransactions(params: {
 
 const statusFilters: { value: TransactionStatus | ''; label: string; icon: typeof Clock }[] = [
   { value: '', label: 'Tất cả', icon: FileText },
-  { value: 'pending', label: 'Đang chờ', icon: Clock },
-  { value: 'confirmed', label: 'Xác nhận', icon: CheckCircle },
-  { value: 'approved', label: 'Đã duyệt', icon: CheckCircle },
-  { value: 'rejected', label: 'Từ chối', icon: XCircle },
-  { value: 'paid', label: 'Đã trả', icon: Banknote },
+  { value: 'pending', label: 'Chờ gạo về', icon: Clock },
+  { value: 'confirmed', label: 'Đã xác nhận', icon: CheckCircle },
+  { value: 'approved', label: 'Có thể gom', icon: CheckCircle },
+  { value: 'rejected', label: 'Không hợp lệ', icon: XCircle },
+  { value: 'paid', label: 'Đã xử lý', icon: Banknote },
 ];
 
 const statusConfig: Record<
@@ -66,7 +66,7 @@ const statusConfig: Record<
   }
 > = {
   pending: {
-    label: 'Đang chờ',
+    label: 'Chờ gạo về',
     variant: 'warning',
     icon: Clock,
   },
@@ -76,17 +76,17 @@ const statusConfig: Record<
     icon: CheckCircle,
   },
   approved: {
-    label: 'Đã duyệt',
+    label: 'Có thể gom',
     variant: 'success',
     icon: CheckCircle,
   },
   rejected: {
-    label: 'Từ chối',
+    label: 'Không hợp lệ',
     variant: 'destructive',
     icon: XCircle,
   },
   paid: {
-    label: 'Đã thanh toán',
+    label: 'Đã xử lý',
     variant: 'success',
     icon: Banknote,
   },
@@ -173,12 +173,12 @@ export default function TransactionsPage() {
           <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-sm text-muted-foreground">
             <a href="/dashboard" className="hover:text-foreground">Tổng quan</a>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-medium text-foreground">Lịch sử giao dịch</span>
+            <span className="font-medium text-foreground">Lịch sử nhận hạt gạo</span>
           </nav>
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Lịch sử giao dịch</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Theo dõi trạng thái hạt gạo thưởng, mã đơn và thời gian duyệt.</p>
+              <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Lịch sử nhận hạt gạo</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Theo dõi đơn mua hàng, hạt gạo đang chờ xác nhận và hạt gạo đã có thể gom vào hũ.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
@@ -214,9 +214,9 @@ export default function TransactionsPage() {
         <div className="mb-4 grid grid-cols-2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm md:grid-cols-4">
           {[
             ['Tổng hạt gạo thưởng', `+${formatXu(stats.totalCashback)}`, 'text-green-600'],
-            ['Đang chờ', `${stats.pendingCount} đơn`, 'text-gray-950'],
+            ['Chờ gạo về', `${stats.pendingCount} đơn`, 'text-gray-950'],
             ['Đã xác nhận', `${stats.confirmedCount} đơn`, 'text-gray-950'],
-            ['Hoàn thành', `${stats.approvedCount} đơn`, 'text-gray-950'],
+            ['Có thể gom', `${stats.approvedCount} đơn`, 'text-gray-950'],
           ].map(([label, value, color]) => (
             <div key={label} className="border-b border-r border-gray-100 p-4 last:border-r-0 md:border-b-0">
               <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
-import { platformCouponService } from '@/lib/api';
+import { platformCouponService, getErrorMessage } from '@/lib/api';
 import {
   ArrowLeft, Ticket, Gift, Clock, Copy, Tag,
   Loader2, Search, Star, X, CheckCircle2, Info,
@@ -52,18 +52,38 @@ export default function PlatformCouponsPage() {
   const [claiming, setClaiming] = useState<string | null>(null);
   const [myFilter, setMyFilter] = useState<string>('saved');
   const [selectedCoupon, setSelectedCoupon] = useState<MyCoupon | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const normalizeList = <T,>(response: unknown): T[] => {
+    const payload = response as { data?: unknown; items?: unknown } | unknown[];
+    if (Array.isArray(payload)) return payload as T[];
+    if (payload && typeof payload === 'object') {
+      const nested = (payload as { data?: unknown; items?: unknown }).data;
+      if (Array.isArray(nested)) return nested as T[];
+      if (nested && typeof nested === 'object' && Array.isArray((nested as { items?: unknown }).items)) {
+        return (nested as { items: T[] }).items;
+      }
+      if (Array.isArray((payload as { items?: unknown }).items)) return (payload as { items: T[] }).items;
+    }
+    return [];
+  };
 
   const fetchCoupons = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [listRes, featuredRes] = await Promise.all([
-        platformCouponService.getPublicList({ search }),
+        platformCouponService.getPublicList({ search: search.trim() || undefined }),
         platformCouponService.getFeatured(),
       ]);
-      setCoupons(listRes.data?.items || listRes.data || []);
-      setFeatured(featuredRes.data || []);
-    } catch {
-      toast.error('Không thể tải danh sách mã giảm giá');
+      setCoupons(normalizeList<Coupon>(listRes));
+      setFeatured(normalizeList<Coupon>(featuredRes));
+    } catch (error) {
+      const message = getErrorMessage(error, 'Không thể tải danh sách mã giảm giá');
+      setCoupons([]);
+      setFeatured([]);
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -72,10 +92,14 @@ export default function PlatformCouponsPage() {
   const fetchMyCoupons = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const res = await platformCouponService.getMyCoupons(myFilter);
-      setMyCoupons(res.data || []);
-    } catch {
-      toast.error('Không thể tải mã của bạn');
+      setMyCoupons(normalizeList<MyCoupon>(res));
+    } catch (error) {
+      const message = getErrorMessage(error, 'Không thể tải mã của bạn');
+      setMyCoupons([]);
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -93,8 +117,8 @@ export default function PlatformCouponsPage() {
       await platformCouponService.claim(code);
       toast.success('Đã nhận mã giảm giá!');
       fetchCoupons();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Không thể nhận mã');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Không thể nhận mã'));
     } finally {
       setClaiming(null);
     }
@@ -117,24 +141,40 @@ export default function PlatformCouponsPage() {
   const isExpired = (dateStr: string) => new Date(dateStr) < new Date();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="border-b border-gray-200 bg-white">
-        <div className="container mx-auto max-w-6xl px-4 py-6">
-          <div className="flex items-center gap-3">
-            <Link href="/deals" className="text-gray-400 hover:text-gray-600">
+    <div className="min-h-screen vv-cookpad-page">
+      <div className="container mx-auto max-w-6xl px-4 py-6">
+        <div className="rounded-[2rem] border border-vv-border bg-white p-5 shadow-sm shadow-[rgba(45,33,24,0.06)] md:p-6">
+          <div className="flex items-start gap-3">
+            <Link href="/" className="mt-1 rounded-full bg-vv-cream p-2 text-vv-orange hover:bg-[#f7e6c4]">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-gray-950">Mã giảm giá Vun Vén</h1>
-              <p className="mt-1 text-sm text-gray-500">Nhận, lưu và quản lý mã giảm giá của bạn.</p>
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-vv-cream px-3 py-1 text-xs font-bold text-vv-soil">
+                <Ticket className="h-3.5 w-3.5" />
+                Ví mã tiết kiệm
+              </p>
+              <h1 className="text-3xl font-black tracking-tight text-gray-950 md:text-4xl">Mã giảm giá Vun Vén</h1>
+              <p className="mt-2 max-w-2xl text-sm text-gray-600">Lưu mã trước, dùng khi mua sắm để giảm tiền và còn có cơ hội nhận thêm hạt gạo.</p>
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="container mx-auto max-w-6xl px-4 py-6">
+      <div className="mt-6">
+        {loadError && (
+          <div className="mb-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p className="font-semibold">Không tải được mã giảm giá.</p>
+            <p className="mt-1">{loadError}</p>
+            <button
+              onClick={() => tab === 'available' ? fetchCoupons() : fetchMyCoupons()}
+              className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-600 shadow-sm"
+            >
+              Thử tải lại
+            </button>
+          </div>
+        )}
+
         {/* Tabs */}
-        <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1">
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-vv-border bg-vv-cream p-1">
           <button
             onClick={() => setTab('available')}
             className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
@@ -199,7 +239,7 @@ export default function PlatformCouponsPage() {
                 key={f}
                 onClick={() => setMyFilter(f)}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  myFilter === f ? 'bg-orange-500 text-white' : 'bg-white border text-gray-600 hover:bg-gray-50'
+                  myFilter === f ? 'bg-vv-orange text-white' : 'bg-white border border-vv-border text-vv-brown hover:bg-vv-cream'
                 }`}
               >
                 {f === 'saved' ? 'Đang dùng' : f === 'used' ? 'Đã dùng' : 'Hết hạn'}
@@ -214,10 +254,12 @@ export default function PlatformCouponsPage() {
           </div>
         ) : tab === 'available' ? (
           coupons.length === 0 ? (
-            <div className="rounded-xl border border-gray-200 bg-white py-16 text-center text-gray-500">
-              <Gift className="mx-auto mb-4 h-10 w-10 text-gray-300" />
-              <p className="font-medium text-gray-700">Chưa có mã giảm giá nào</p>
-              <p className="mt-1 text-sm text-gray-400">Mã mới sẽ hiển thị tại đây khi có chương trình phù hợp.</p>
+            <div className="rounded-[2rem] border border-orange-100 bg-white/85 px-6 py-16 text-center text-gray-500 shadow-sm">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50">
+                <Gift className="h-8 w-8 text-orange-400" />
+              </div>
+              <p className="text-lg font-bold text-gray-900">Chưa có mã giảm giá nào</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-gray-500">Khi có mã mới từ Vun Vén hoặc đối tác, bạn sẽ thấy ngay tại đây.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -236,10 +278,12 @@ export default function PlatformCouponsPage() {
           )
         ) : (
           myCoupons.length === 0 ? (
-            <div className="rounded-xl border border-gray-200 bg-white py-16 text-center text-gray-500">
-              <Ticket className="mx-auto mb-4 h-10 w-10 text-gray-300" />
-              <p className="font-medium text-gray-700">Không có mã nào</p>
-              <p className="mt-1 text-sm text-gray-400">Các mã bạn đã lưu sẽ nằm trong tab này.</p>
+            <div className="rounded-[2rem] border border-orange-100 bg-white/85 px-6 py-16 text-center text-gray-500 shadow-sm">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50">
+                <Ticket className="h-8 w-8 text-orange-400" />
+              </div>
+              <p className="text-lg font-bold text-gray-900">Không có mã nào</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-gray-500">Nhấn “Nhận mã” ở tab mã khả dụng để lưu vào ví mã của bạn.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -307,6 +351,7 @@ export default function PlatformCouponsPage() {
             </div>
           )
         )}
+      </div>
       </div>
 
       {/* Coupon Detail Modal */}

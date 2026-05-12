@@ -80,13 +80,14 @@ export class ShareDealsController {
       dto,
       requestInfo,
       async (url: string, shareCode: string) => {
-        // Generate Shopee affiliate link with shareCode in subId3
         const result = await this.shopeeService.generateAffiliateLink(
           'vn',
           url,
           user.refCode,
-          'VunVen',
-          shareCode, // This will be subId3
+          'VV',
+          'VVWeb',
+          this.getShopeeSubId4(requestInfo),
+          shareCode,
         );
         if (result.success) {
           return {
@@ -188,6 +189,25 @@ export class ShareDealsController {
     @Query('month') month?: string,
   ): Promise<LeaderboardResponseDto> {
     return this.shareDealsService.getLeaderboard(user.sub, month);
+  }
+
+  private getShopeeSubId4(requestInfo: SharerRequestInfo): string {
+    const ipv4 = requestInfo.ip
+      ?.split(',')
+      .map((value) => value.trim())
+      .find((value) => /^\d{1,3}(\.\d{1,3}){3}$/.test(value));
+
+    if (ipv4) {
+      return ipv4.replace(/\./g, '');
+    }
+
+    return [requestInfo.country, requestInfo.city]
+      .filter(Boolean)
+      .join('')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 50);
   }
 
   /**

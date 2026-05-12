@@ -39,6 +39,82 @@ export class ShopeeOrderSyncService {
     private alertService: ShopeeAlertService,
   ) {}
 
+  parseShopeeSubIds(utmContent?: string): {
+    subId1: string | null;
+    subId2: string | null;
+    subId3: string | null;
+    subId4: string | null;
+    subId5: string | null;
+  } {
+    const normalized = (utmContent || '').trim();
+    if (!normalized) {
+      return {
+        subId1: null,
+        subId2: null,
+        subId3: null,
+        subId4: null,
+        subId5: null,
+      };
+    }
+
+    const legacyParts = normalized
+      .split('----')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+    if (legacyParts.length > 0) {
+      return {
+        subId1: legacyParts[0] || null,
+        subId2: legacyParts[1] || null,
+        subId3: legacyParts[2] || null,
+        subId4: legacyParts[3] || null,
+        subId5: legacyParts[4] || null,
+      };
+    }
+
+    const match = normalized.match(/^([^-]+)-([^-]+)(?:-(.*))?$/);
+    if (!match) {
+      return {
+        subId1: normalized || null,
+        subId2: null,
+        subId3: null,
+        subId4: null,
+        subId5: null,
+      };
+    }
+
+    const rawTail = match[3] || '';
+    const tailParts = rawTail ? rawTail.split('-') : [];
+    const trimmedTailParts = tailParts.map((part) => part.trim());
+    const nonEmptyTailParts = trimmedTailParts.filter((part) => part.length > 0);
+
+    let subId3: string | null = null;
+    let subId4: string | null = null;
+    let subId5: string | null = null;
+
+    if (nonEmptyTailParts.length === 1) {
+      subId3 = nonEmptyTailParts[0] || null;
+    } else if (nonEmptyTailParts.length >= 3) {
+      subId3 = tailParts[0]?.trim() || null;
+      subId4 = tailParts[1]?.trim() || null;
+      subId5 = tailParts[2]?.trim() || null;
+    } else if (nonEmptyTailParts.length === 2) {
+      subId3 = nonEmptyTailParts[0] || null;
+      subId4 = nonEmptyTailParts[1] || null;
+    } else if (tailParts.length > 0) {
+      subId3 = tailParts[0]?.trim() || null;
+      subId4 = tailParts[1]?.trim() || null;
+      subId5 = tailParts[2]?.trim() || null;
+    }
+
+    return {
+      subId1: match[1]?.trim() || null,
+      subId2: match[2]?.trim() || null,
+      subId3,
+      subId4,
+      subId5,
+    };
+  }
+
   /**
    * Main sync: fetch by sub_id=[VunVen] (platform name = sub_id1),
    * then auto-detect userId from utm_content's sub_id2 (referralCode).
@@ -128,23 +204,27 @@ export class ShopeeOrderSyncService {
           for (const checkout of checkouts) {
             try {
               const utmContent = checkout.utm_content || '';
+              const { subId1, subId2 } = this.parseShopeeSubIds(utmContent);
 
-              // Skip orders không thuộc VunVen platform
-              if (!utmContent.startsWith('VunVen')) {
+              if (subId1 !== 'VunVen') {
                 continue;
               }
 
-              // Parse utm_content: "VunVen-REFD0KMENHM---" → subId2 = "REFD0KMENHM"
-              const match = utmContent.match(/^VunVen-([^-]+)/);
-              const subId2 = match ? match[1] : undefined;
+              const normalizedSubId2 = subId2 || undefined;
 
               let userId: number | undefined;
-              if (subId2) {
-                userId = refCodeToUserId.get(subId2.trim());
+              if (normalizedSubId2) {
+                userId = refCodeToUserId.get(normalizedSubId2.trim());
               }
 
-              if (!userId && subId2 && subId2.startsWith('REF')) {
-                this.logger.debug(`[SmartSync] No user for refCode: ${subId2}`);
+              if (
+                !userId &&
+                normalizedSubId2 &&
+                normalizedSubId2.startsWith('REF')
+              ) {
+                this.logger.debug(
+                  `[SmartSync] No user for refCode: ${normalizedSubId2}`,
+                );
               }
 
               const saveResult = await this.saveAffiliateOrders(
@@ -444,7 +524,9 @@ export class ShopeeOrderSyncService {
             });
 
             const utmContent = checkout.utm_content || '';
-            const [subId1, subId2, subId3] = utmContent.split('----');
+            const { subId1, subId2, subId3 } = this.parseShopeeSubIds(
+              utmContent,
+            );
 
             let actualBuyerUserId: number | null = userId || null;
             let isCollectionOrder = false;
@@ -1140,27 +1222,26 @@ export class ShopeeOrderSyncService {
         for (const checkout of checkouts) {
           try {
             const utmContent = checkout.utm_content || '';
+            const { subId1, subId2 } = this.parseShopeeSubIds(utmContent);
 
-            // Skip orders không thuộc platform VunVen
-            if (!utmContent.startsWith(platformName)) {
+            if (subId1 !== platformName) {
               continue;
             }
 
-            // Parse: "VunVen-REFD0KMENHM---" → subId2 = "REFD0KMENHM"
-            const match = utmContent.match(
-              new RegExp(`^${platformName}-([^-]+)`),
-            );
-            const subId2 = match ? match[1] : undefined;
+            const normalizedSubId2 = subId2 || undefined;
 
             let userId: number | undefined;
-            if (subId2) {
-              userId = refCodeToUserId.get(subId2.trim());
+            if (normalizedSubId2) {
+              userId = refCodeToUserId.get(normalizedSubId2.trim());
             }
 
             if (!userId) {
-              if (subId2 && subId2.startsWith('REF')) {
+              if (
+                normalizedSubId2 &&
+                normalizedSubId2.startsWith('REF')
+              ) {
                 this.logger.warn(
-                  `[FullSync] No user for refCode: ${subId2} (checkout ${checkout.checkout_id})`,
+                  `[FullSync] No user for refCode: ${normalizedSubId2} (checkout ${checkout.checkout_id})`,
                 );
               }
               unmatchedOrders++;

@@ -16,6 +16,7 @@ import { UserLoginHistory } from './entities/user-login-history.entity';
 import { UserSession } from './entities/user-session.entity';
 import { UsersModule } from '@modules/users/users.module';
 import { CoinsModule } from '@modules/coins/coins.module';
+import { SecurityModule } from '@modules/security/security.module';
 
 /**
  * Authentication Module
@@ -25,6 +26,7 @@ import { CoinsModule } from '@modules/coins/coins.module';
   imports: [
     forwardRef(() => UsersModule),
     forwardRef(() => CoinsModule),
+    forwardRef(() => SecurityModule),
     TypeOrmModule.forFeature([UserLoginHistory, UserSession]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({

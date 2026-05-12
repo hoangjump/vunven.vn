@@ -18,7 +18,7 @@ import { LazadaService } from './lazada.service';
 import { CreateLazadaConfigDto, UpdateLazadaConfigDto } from './dto';
 import { EcosystemAccessGuard } from '@modules/security/guards/ecosystem-access.guard';
 
-@ApiTags('Lazada - Admin')
+@ApiTags('Lazada - Compatibility Admin')
 @ApiBearerAuth()
 @Controller('admin/lazada')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -27,7 +27,7 @@ export class LazadaAdminController {
   constructor(private readonly lazadaService: LazadaService) {}
 
   @Get('config')
-  @ApiOperation({ summary: 'Get current Lazada config' })
+  @ApiOperation({ summary: 'Get current Lazada compatibility config' })
   async getConfig() {
     const config = await this.lazadaService.getConfig();
     return {
@@ -57,7 +57,7 @@ export class LazadaAdminController {
         campaigns: config.campaigns,
         isActive: config.isActive,
       },
-      message: 'Lazada config created',
+      message: 'Lazada compatibility config created',
     };
   }
 
@@ -72,7 +72,7 @@ export class LazadaAdminController {
         campaigns: config.campaigns,
         isActive: config.isActive,
       },
-      message: 'Config updated',
+      message: 'Lazada compatibility config updated',
     };
   }
 
@@ -84,7 +84,7 @@ export class LazadaAdminController {
   }
 
   @Post('sync')
-  @ApiOperation({ summary: 'Trigger manual sync (runs in background)' })
+  @ApiOperation({ summary: 'Trigger Lazada compatibility sync (runs in background)' })
   async sync() {
     // Run in background — don't block the HTTP response
     this.lazadaService
@@ -111,6 +111,30 @@ export class LazadaAdminController {
   async getStats() {
     const stats = await this.lazadaService.getStats();
     return { success: true, data: stats };
+  }
+
+  @Get('products')
+  @ApiOperation({ summary: 'List Lazada products for admin' })
+  async getProducts(
+    @Query('campaign') campaign?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+  ) {
+    const data = await this.lazadaService.getProducts({
+      campaign,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+      search,
+    });
+    return { success: true, data };
+  }
+
+  @Get('campaigns')
+  @ApiOperation({ summary: 'List Lazada campaigns for admin' })
+  async getCampaigns() {
+    const data = await this.lazadaService.getCampaigns();
+    return { success: true, data };
   }
 }
 

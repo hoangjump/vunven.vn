@@ -195,9 +195,9 @@ export default function ShopeeSettings() {
         <div>
           <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
             <ShoppingCart className="h-6 w-6 text-orange-500" />
-            Shopee Affiliate
+            Shopee Reports / Order Sync
           </h2>
-          <p className="text-gray-500 text-sm mt-1">Quản lý tích hợp Shopee Open Platform</p>
+          <p className="text-gray-500 text-sm mt-1">Chỉ dùng cookie/API để lấy báo cáo, đơn hàng và đối soát hoa hồng Shopee.</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -216,7 +216,7 @@ export default function ShopeeSettings() {
             className="flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 text-sm"
           >
             <Plus className="h-4 w-4" />
-            Thêm Region
+            Thêm nguồn báo cáo
           </button>
         </div>
       </div>
@@ -268,15 +268,8 @@ export default function ShopeeSettings() {
               </span>
             </div>
 
-            {/* Cashback Rate */}
-            <div className="mb-3">
-              <p className="text-xs text-gray-500">Hạt gạo thưởng nền tảng</p>
-              <p className="text-lg font-semibold text-orange-600">
-                {config.cashbackMinPercentage}-{config.cashbackMaxPercentage}%
-              </p>
-              <p className="text-xs text-gray-400">
-                Weight: {Math.round((config.cashbackWeightFactor || 0.7) * 100)}%
-              </p>
+            <div className="mb-3 rounded-lg bg-orange-50 border border-orange-100 p-3 text-xs text-orange-800">
+              Link Shopee người dùng tạo theo flow an_redir riêng; nguồn này chỉ dùng để sync báo cáo và đơn affiliate.
             </div>
 
             {/* Actions */}
@@ -313,12 +306,12 @@ export default function ShopeeSettings() {
 
         {configs.length === 0 && (
           <div className="col-span-2 text-center py-12 bg-white rounded-xl border">
-            <p className="text-gray-500 mb-4">Chưa có cấu hình Shopee nào</p>
+            <p className="text-gray-500 mb-4">Chưa có nguồn báo cáo Shopee nào</p>
             <button
               onClick={() => setShowForm(true)}
               className="text-orange-600 hover:underline font-medium"
             >
-              Thêm cấu hình đầu tiên
+              Thêm nguồn báo cáo đầu tiên
             </button>
           </div>
         )}
@@ -329,7 +322,7 @@ export default function ShopeeSettings() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-5 w-full max-w-xl max-h-[85vh] overflow-y-auto">
             <h2 className="text-lg font-bold mb-4">
-              {editingId ? 'Chỉnh sửa cấu hình Shopee' : 'Thêm cấu hình Shopee mới'}
+              {editingId ? 'Chỉnh sửa nguồn báo cáo Shopee' : 'Thêm nguồn báo cáo Shopee mới'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
@@ -365,7 +358,7 @@ export default function ShopeeSettings() {
 
               {/* Integration Method */}
               <div className="border-t pt-4">
-                <h3 className="font-medium text-sm mb-2">🔐 Credentials</h3>
+                <h3 className="font-medium text-sm mb-2">🔐 Credentials lấy báo cáo</h3>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <label className={`flex items-center gap-2 border rounded-lg p-2 cursor-pointer ${
                     formData.integrationMethod === 'cookie' ? 'border-orange-500 bg-orange-50' : ''
@@ -482,7 +475,7 @@ export default function ShopeeSettings() {
                 </div>
                 
                 <p className="text-xs text-gray-500 mt-3 p-2 bg-blue-50 rounded">
-                  💡 Cashback rate được cấu hình trong tab <strong>Cấu hình Rank</strong> theo rank của user.
+                  Nguồn này chỉ phục vụ sync đơn, báo cáo và đối soát hoa hồng. Tạo link Shopee không dùng cấu hình này.
                 </p>
               </div>
 

@@ -13,6 +13,7 @@ type CoinMutationOptions = {
   metadata?: Record<string, any>;
   brand?: string;
   sourceApp?: string;
+  respectReserved?: boolean;
 };
 
 /**
@@ -114,6 +115,22 @@ export class CoinsRepository {
       );
     }
 
+    if (amount < 0 && options.respectReserved) {
+      const reservedRows = await txManager.query(
+        `SELECT COALESCE(SUM(current_amount), 0) AS reserved
+         FROM goal_jars
+         WHERE user_id = $1 AND brand = $2 AND status IN ('active', 'completed')`,
+        [userId, brand],
+      );
+      const reservedInJars = Number(reservedRows?.[0]?.reserved) || 0;
+      const availableBalance = currentBalance - reservedInJars;
+      if (availableBalance < Math.abs(amount)) {
+        throw new Error(
+          `Insufficient available coin balance. Current: ${availableBalance}, Requested: ${Math.abs(amount)}`,
+        );
+      }
+    }
+
     await txManager.query(
       `UPDATE users SET coin_balance = $1 WHERE user_id = $2`,
       [newBalance, userId],
@@ -152,6 +169,33 @@ export class CoinsRepository {
       [userId],
     );
     return Number(result?.[0]?.coin_balance) || 0;
+  }
+
+  async getAvailableBalance(userId: number): Promise<{
+    totalBalance: number;
+    reservedInJars: number;
+    availableBalance: number;
+  }> {
+    const [balanceRows, reservedRows] = await Promise.all([
+      this.dataSource.query(`SELECT coin_balance FROM users WHERE user_id = $1`, [
+        userId,
+      ]),
+      this.dataSource.query(
+        `SELECT COALESCE(SUM(current_amount), 0) AS reserved
+         FROM goal_jars
+         WHERE user_id = $1 AND brand = $2 AND status IN ('active', 'completed')`,
+        [userId, this.brandContext.brandId],
+      ),
+    ]);
+
+    const totalBalance = Number(balanceRows?.[0]?.coin_balance) || 0;
+    const reservedInJars = Number(reservedRows?.[0]?.reserved) || 0;
+
+    return {
+      totalBalance,
+      reservedInJars,
+      availableBalance: Math.max(0, totalBalance - reservedInJars),
+    };
   }
 
   /**
@@ -273,24 +317,32 @@ export class CoinsRepository {
     totalCoinsWithdrawn: number;
     totalCoinsRedeemed: number;
     activeCoins: number;
+    activeUsers: number;
   }> {
-    const result = await this.dataSource.query(`
-      SELECT 
+    const brand = this.brandContext.brandId;
+    const result = await this.dataSource.query(
+      `
+      SELECT
         COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END), 0) as total_issued,
         COALESCE(SUM(CASE WHEN type = 'withdraw' THEN ABS(amount) ELSE 0 END), 0) as total_withdrawn,
-        COALESCE(SUM(CASE WHEN type = 'redeem' THEN ABS(amount) ELSE 0 END), 0) as total_redeemed
+        COALESCE(SUM(CASE WHEN type = 'redeem' THEN ABS(amount) ELSE 0 END), 0) as total_redeemed,
+        COALESCE(SUM(amount), 0) as active_coins
       FROM coin_transactions
-    `);
+      WHERE brand = $1
+    `,
+      [brand],
+    );
 
-    const balanceResult = await this.dataSource.query(`
-      SELECT COALESCE(SUM(coin_balance), 0) as active_coins FROM users
+    const usersResult = await this.dataSource.query(`
+      SELECT COUNT(*) as active_users FROM users WHERE coin_balance > 0
     `);
 
     return {
       totalCoinsIssued: Number(result[0]?.total_issued) || 0,
       totalCoinsWithdrawn: Number(result[0]?.total_withdrawn) || 0,
       totalCoinsRedeemed: Number(result[0]?.total_redeemed) || 0,
-      activeCoins: Number(balanceResult[0]?.active_coins) || 0,
+      activeCoins: Number(result[0]?.active_coins) || 0,
+      activeUsers: Number(usersResult[0]?.active_users) || 0,
     };
   }
 

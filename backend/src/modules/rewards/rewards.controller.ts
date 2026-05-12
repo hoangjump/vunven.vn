@@ -54,6 +54,26 @@ export class RewardsController {
   }
 
   /**
+   * GET /rewards/redemptions/me
+   * Get current user's redemption history
+   */
+  @Get('redemptions/me')
+  async getMyRedemptions(@Request() req, @Query() query: RedemptionQueryDto) {
+    return this.rewardsService.getUserRedemptions(req.user.id, query);
+  }
+
+  /**
+   * GET /rewards/stats
+   * Get reward system stats (admin only)
+   */
+  @Get('stats')
+  @UseGuards(RolesGuard)
+  @Roles('super_admin')
+  async getStats() {
+    return this.rewardsService.getStats();
+  }
+
+  /**
    * GET /rewards/:id
    * Get reward details
    */
@@ -97,23 +117,4 @@ export class RewardsController {
     return this.rewardsService.redeemReward(req.user.id, dto);
   }
 
-  /**
-   * GET /rewards/redemptions/me
-   * Get current user's redemption history
-   */
-  @Get('redemptions/me')
-  async getMyRedemptions(@Request() req, @Query() query: RedemptionQueryDto) {
-    return this.rewardsService.getUserRedemptions(req.user.id, query);
-  }
-
-  /**
-   * GET /rewards/stats
-   * Get reward system stats (admin only)
-   */
-  @Get('stats')
-  @UseGuards(RolesGuard)
-  @Roles('super_admin')
-  async getStats() {
-    return this.rewardsService.getStats();
-  }
 }

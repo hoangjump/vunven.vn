@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminAuditLog } from '@modules/admin/entities/admin-audit-log.entity';
+import { AdminModule } from '@modules/admin/admin.module';
+import { AuthModule } from '@modules/auth/auth.module';
 import { UserLoginHistory } from '@modules/auth/entities/user-login-history.entity';
 import { UserSession } from '@modules/auth/entities/user-session.entity';
 import { CashbackTransaction } from '@modules/cashback/entities/cashback-transaction.entity';
@@ -21,6 +23,8 @@ import { OpsService } from './ops.service';
 
 @Module({
   imports: [
+    AuthModule,
+    AdminModule,
     TypeOrmModule.forFeature([
       User,
       UserDevice,

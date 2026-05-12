@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiResponseDto } from '@common/dto/api-response.dto';
 import { Roles } from '@modules/auth/decorators/roles.decorator';
@@ -40,6 +40,32 @@ export class OpsController {
     await this.opsService.assertPermission(req.user, ['user_risk']);
     return ApiResponseDto.success(
       await this.opsService.getRiskUsers(limit ? Number(limit) : 50),
+    );
+  }
+
+  @Get('security-queue')
+  @ApiOperation({ summary: 'Get unresolved security queue for ops triage' })
+  async getSecurityQueue(@Query('limit') limit: string | undefined, @Req() req: any) {
+    await this.opsService.assertPermission(req.user, ['security_read']);
+    return ApiResponseDto.success(
+      await this.opsService.getSecurityQueue(limit ? Number(limit) : 20),
+    );
+  }
+
+  @Post('users/:id/revoke-sessions')
+  @ApiOperation({ summary: 'Revoke all active sessions for a user from Ops Center' })
+  async revokeUserSessions(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('reason') reason: string | undefined,
+    @Req() req: any,
+  ) {
+    await this.opsService.assertPermission(req.user, ['user_risk', 'security_write']);
+    return ApiResponseDto.success(
+      await this.opsService.revokeUserSessions(id, req.user, reason, {
+        ipAddress: req.ip,
+        userAgent: req.headers?.['user-agent'],
+      }),
+      'Đã thu hồi phiên đăng nhập của user',
     );
   }
 

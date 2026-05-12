@@ -71,12 +71,7 @@ function PaymentsContent() {
       if (typeFilter !== 'all') params.paymentType = typeFilter;
       if (search) params.search = search;
 
-      const response = await fetch('/api/admin/payments?' + new URLSearchParams(params), {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('admin_token')}`,
-        },
-      });
-      const data = await response.json();
+      const data = await paymentService.getPayments(params);
       setPayments(data.payments || []);
       setTotal(data.total || 0);
     } catch (error) {
@@ -129,7 +124,7 @@ function PaymentsContent() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Quản Lý Thanh Toán</h1>
-              <p className="text-gray-500 text-sm">Theo dõi giao dịch PayOS</p>
+              <p className="text-gray-500 text-sm">Theo dõi giao dịch SePay và trạng thái nạp tiền</p>
             </div>
           </div>
         </div>

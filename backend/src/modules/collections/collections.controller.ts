@@ -151,24 +151,21 @@ export class CollectionsController {
           colTag,
         );
         if (result.success && result.shortLink) affiliateUrl = result.shortLink;
-      } else if (savedProduct.platform === 'tiktok') {
-        // TikTok Shop: utm_medium=FB0000 (không match user nào, chỉ platform hưởng commission)
-        const result = await this.accessTradeService.createTikTokShopLink(
+      } else if (
+        savedProduct.platform === 'tiktok' ||
+        savedProduct.platform === 'lazada'
+      ) {
+        const accessTradePlatform =
+          savedProduct.platform === 'tiktok' ? 'tiktokshop' : 'lazada';
+        const result = await this.accessTradeService.createPlatformLink(
+          accessTradePlatform,
           savedProduct.productUrl,
           'FB0000',
           { utmSource: 'vunven', utmMedium: 'FB0000', utmCampaign: colTag },
         );
-        if (result.success && result.data?.affiliateUrl)
+        if (result.success && result.data?.affiliateUrl) {
           affiliateUrl = result.data.affiliateUrl;
-      } else if (savedProduct.platform === 'lazada') {
-        // Lazada: utm_medium=FB0000 (không match user nào, chỉ platform hưởng commission)
-        const result = await this.accessTradeService.createLazadaLink(
-          savedProduct.productUrl,
-          'FB0000',
-          { utmSource: 'vunven', utmMedium: 'FB0000', utmCampaign: colTag },
-        );
-        if (result.success && result.data?.affiliateUrl)
-          affiliateUrl = result.data.affiliateUrl;
+        }
       } else {
         return null;
       }
@@ -240,9 +237,11 @@ export class CollectionsController {
           message: result.message || 'Không thể tạo link',
         };
       affiliateUrl = result.shortLink;
-    } else if (platform === 'tiktok') {
-      // TikTok: FB0000 = không match user nào, chỉ platform hưởng commission
-      const result = await this.accessTradeService.createTikTokShopLink(
+    } else if (platform === 'tiktok' || platform === 'lazada') {
+      const accessTradePlatform =
+        platform === 'tiktok' ? 'tiktokshop' : 'lazada';
+      const result = await this.accessTradeService.createPlatformLink(
+        accessTradePlatform,
         body.productUrl,
         'FB0000',
         { utmSource: 'vunven', utmMedium: 'FB0000', utmCampaign: colTag },
@@ -250,20 +249,9 @@ export class CollectionsController {
       if (!result.success)
         return {
           success: false,
-          message: result.message || 'Không thể tạo link TikTok',
-        };
-      affiliateUrl = result.data?.affiliateUrl || null;
-    } else if (platform === 'lazada') {
-      // Lazada: FB0000 = không match user nào, chỉ platform hưởng commission
-      const result = await this.accessTradeService.createLazadaLink(
-        body.productUrl,
-        'FB0000',
-        { utmSource: 'vunven', utmMedium: 'FB0000', utmCampaign: colTag },
-      );
-      if (!result.success)
-        return {
-          success: false,
-          message: result.message || 'Không thể tạo link Lazada',
+          message:
+            result.message ||
+            `Không thể tạo link ${platform === 'tiktok' ? 'TikTok' : 'Lazada'}`,
         };
       affiliateUrl = result.data?.affiliateUrl || null;
     } else {

@@ -24,6 +24,15 @@ export class SecurityMetricsDto {
 
   @Expose()
   mfaEnabledAdmins: number; // Renamed from mfaEnabledUsers
+
+  @Expose()
+  lastSecurityEventAt?: Date;
+
+  @Expose()
+  lastAlertAt?: Date;
+
+  @Expose()
+  adminAuditLogs24h?: number;
 }
 
 export class ThreatFeedDto {

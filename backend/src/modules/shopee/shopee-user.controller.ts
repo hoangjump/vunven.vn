@@ -18,9 +18,12 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@modules/auth/guards/jwt-auth.guard';
+import { Request as ExpressRequest } from 'express';
 import { ShopeeService } from './shopee.service';
 import { UrlShortenerService } from '@modules/url-shortener/url-shortener.service';
 import { ProductPriceHistoryService } from '@modules/price-bot/product-price-history.service';
+import { ConfigService } from '@nestjs/config';
+import { ShopeeOrderSyncService } from './services/shopee-order-sync.service';
 import {
   GenerateAffiliateLinkDto,
   GenerateAffiliateLinksBatchDto,
@@ -40,6 +43,8 @@ export class ShopeeUserController {
     private readonly shopeeService: ShopeeService,
     private readonly urlShortenerService: UrlShortenerService,
     private readonly priceHistoryService: ProductPriceHistoryService,
+    private readonly configService: ConfigService,
+    private readonly shopeeOrderSyncService: ShopeeOrderSyncService,
   ) {}
 
   @Post('generate-link')
@@ -72,6 +77,8 @@ export class ShopeeUserController {
       dto.originalLink,
       userRefCode,
       'VunVen',
+      dto.subId3 || 'VVWeb',
+      this.getShopeeSubId4(req),
     );
 
     if (!result.success) {
@@ -87,8 +94,7 @@ export class ShopeeUserController {
       },
     );
 
-    const baseUrl = process.env.FRONTEND_URL || 'https://vunven.vn';
-    const shortUrl = `${baseUrl}/s/${shortenedUrl.shortCode}`;
+    const shortUrl = `${this.getShortUrlBase()}/${shortenedUrl.shortCode}`;
 
     return {
       success: true,
@@ -144,6 +150,8 @@ export class ShopeeUserController {
           link,
           userRefCode,
           'VunVen',
+          'VVWeb',
+          this.getShopeeSubId4(req),
         );
 
         if (result.success && result.shortLink) {
@@ -239,6 +247,34 @@ export class ShopeeUserController {
     }
 
     return result;
+  }
+
+  private getShortUrlBase(): string {
+    return this.configService.get<string>('SHORT_URL_BASE', 'https://vunven.vn/s');
+  }
+
+  private getShopeeSubId4(req: ExpressRequest): string {
+    const cfConnectingIp = req.headers['cf-connecting-ip']?.toString();
+    const xForwardedFor = req.headers['x-forwarded-for']?.toString();
+    const cfIpCountry = req.headers['cf-ipcountry']?.toString();
+    const cfIpCity = req.headers['cf-ipcity']?.toString();
+    const ip = cfConnectingIp || xForwardedFor?.split(',')[0]?.trim() || req.ip;
+    const ipv4 = ip
+      ?.split(',')
+      .map((value) => value.trim())
+      .find((value) => /^\d{1,3}(\.\d{1,3}){3}$/.test(value));
+
+    if (ipv4) {
+      return ipv4.replace(/\./g, '');
+    }
+
+    return [cfIpCountry, cfIpCity]
+      .filter(Boolean)
+      .join('')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 50);
   }
 
   // ==========================================
@@ -388,9 +424,9 @@ export class ShopeeUserController {
       };
     }
 
-    // Parse utm_content to check ownership
-    const utmContent = result.data.utm_content || '';
-    const [, orderSubId2] = utmContent.split('----');
+    const { subId2: orderSubId2 } = this.shopeeOrderSyncService.parseShopeeSubIds(
+      result.data.utm_content,
+    );
 
     if (orderSubId2 !== userRefCode) {
       return {

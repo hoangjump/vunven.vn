@@ -137,11 +137,11 @@ export class RewardsService {
       throw new BadRequestException('Reward is out of stock');
     }
 
-    // Check user's coin balance
-    const balance = await this.coinsService.getBalance(userId);
-    if (balance < reward.coinCost) {
+    // Check user's available hạt gạo balance
+    const balance = await this.coinsService.getAvailableBalance(userId);
+    if (balance.availableBalance < reward.coinCost) {
       throw new BadRequestException(
-        `Insufficient coins. Required: ${reward.coinCost}, Available: ${balance}`,
+        `Insufficient available balance. Required: ${reward.coinCost}, Available: ${balance.availableBalance}`,
       );
     }
 

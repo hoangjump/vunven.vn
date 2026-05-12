@@ -129,6 +129,8 @@ async function bootstrap() {
       'http://localhost:3004',
       'https://vunven.vn',
       'https://www.vunven.vn',
+      'https://app.vunven.vn',
+      'https://api.vunven.vn',
       'https://admin.vunven.vn',
       'https://nhanvien.vunven.vn',
       'https://events.vunven.vn',
@@ -159,6 +161,10 @@ async function bootstrap() {
       'X-VunVen-App-Key',
       'X-VunVen-Web-Token',
       'X-Platform',
+      'X-Requested-With',
+      'Accept',
+      'Origin',
+      'Sec-GPC',
     ],
   });
 

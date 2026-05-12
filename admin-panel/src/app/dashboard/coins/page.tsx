@@ -3,7 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
-import { coinsService, rewardsService, CoinConfig, Reward } from '@/lib/api';
+import { coinsService, rewardsService, CoinConfig, CoinStats, Reward, RewardStats } from '@/lib/api';
+import AdminLayout from '@/components/layout/AdminLayout';
+import RankSettings from '@/components/settings/RankSettings';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,11 +14,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Coins, 
-  Settings, 
-  Gift, 
-  TrendingUp,
+import {
+  Coins,
+  Settings,
+  Gift,
   Users,
   ArrowUpRight,
   ArrowDownRight,
@@ -24,7 +25,6 @@ import {
   Save,
   Plus,
   Edit,
-  Trash2,
   AlertCircle,
   CheckCircle,
 } from 'lucide-react';
@@ -44,14 +44,30 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
+const defaultCoinStats: CoinStats = {
+  totalCoinsIssued: 0,
+  totalCoinsRedeemed: 0,
+  totalCoinsWithdrawn: 0,
+  activeCoins: 0,
+  activeUsers: 0,
+};
+
+const defaultRewardStats: RewardStats = {
+  totalRewards: 0,
+  activeRewards: 0,
+  totalRedemptions: 0,
+  totalCoinsSpent: 0,
+};
+
 export default function CoinsAdminPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
   
   const [config, setConfig] = useState<CoinConfig | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
-  const [stats, setStats] = useState<any>(null);
-  const [rewardStats, setRewardStats] = useState<any>(null);
+  const [stats, setStats] = useState<CoinStats>(defaultCoinStats);
+  const [rewardStats, setRewardStats] = useState<RewardStats>(defaultRewardStats);
+  const [loadWarnings, setLoadWarnings] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editedConfig, setEditedConfig] = useState<Partial<CoinConfig>>({});
@@ -62,8 +78,13 @@ export default function CoinsAdminPage() {
   const [editingReward, setEditingReward] = useState<Reward | null>(null);
   const [rewardForm, setRewardForm] = useState<Partial<Reward>>({});
   const [savingReward, setSavingReward] = useState(false);
-  
+
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const showNotification = (type: 'success' | 'error', message: string) => {
+    setNotification({ type, message });
+    setTimeout(() => setNotification(null), 3000);
+  };
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -75,35 +96,58 @@ export default function CoinsAdminPage() {
     async function fetchData() {
       if (!isAuthenticated) return;
       
-      try {
-        const [configData, statsData, rewardsData, rewardStatsData] = await Promise.all([
-          coinsService.getConfig(),
-          coinsService.getStats(),
-          rewardsService.getAll({ limit: 50 }),
-          rewardsService.getStats(),
-        ]);
-        
-        setConfig(configData);
-        setEditedConfig(configData);
-        setStats(statsData);
-        setRewards(rewardsData.rewards || []);
-        setRewardStats(rewardStatsData);
-      } catch (error) {
-        console.error('Failed to fetch coin data:', error);
-        showNotification('error', 'Không thể tải dữ liệu');
-      } finally {
-        setLoading(false);
+      const warnings: string[] = [];
+
+      const [configResult, statsResult, rewardsResult, rewardStatsResult] = await Promise.allSettled([
+        coinsService.getConfig(),
+        coinsService.getStats(),
+        rewardsService.getAll({ limit: 50 }),
+        rewardsService.getStats(),
+      ]);
+
+      if (configResult.status === 'fulfilled') {
+        setConfig(configResult.value);
+        setEditedConfig(configResult.value);
+      } else {
+        console.error('Failed to fetch coin config:', configResult.reason);
+        warnings.push('Không tải được cấu hình hạt gạo.');
       }
+
+      if (statsResult.status === 'fulfilled') {
+        setStats(statsResult.value);
+      } else {
+        console.error('Failed to fetch coin stats:', statsResult.reason);
+        setStats(defaultCoinStats);
+        warnings.push('Không tải được thống kê hạt gạo.');
+      }
+
+      if (rewardsResult.status === 'fulfilled') {
+        setRewards(rewardsResult.value.rewards || []);
+      } else {
+        console.error('Failed to fetch rewards:', rewardsResult.reason);
+        setRewards([]);
+        warnings.push('Không tải được danh sách quà tặng.');
+      }
+
+      if (rewardStatsResult.status === 'fulfilled') {
+        setRewardStats(rewardStatsResult.value);
+      } else {
+        console.error('Failed to fetch reward stats:', rewardStatsResult.reason);
+        setRewardStats(defaultRewardStats);
+        warnings.push('Không tải được thống kê đổi quà.');
+      }
+
+      if (warnings.length > 0) {
+        showNotification('error', warnings[0]);
+      }
+
+      setLoadWarnings(warnings);
+      setLoading(false);
     }
     fetchData();
   }, [isAuthenticated]);
 
-  const showNotification = (type: 'success' | 'error', message: string) => {
-    setNotification({ type, message });
-    setTimeout(() => setNotification(null), 3000);
-  };
-
-  const handleConfigChange = (field: keyof CoinConfig, value: any) => {
+  const handleConfigChange = <K extends keyof CoinConfig>(field: K, value: CoinConfig[K]) => {
     setEditedConfig(prev => ({ ...prev, [field]: value }));
   };
 
@@ -136,6 +180,10 @@ export default function CoinsAdminPage() {
     setRewardDialog(true);
   };
 
+  const cashbackRate = Number(editedConfig.cashbackRate || 0);
+  const referralBonusVnd = Number(editedConfig.referralBonusCoins || 0) * cashbackRate;
+  const refereeBonusVnd = Number(editedConfig.refereeBonusCoins || 0) * cashbackRate;
+
   const saveReward = async () => {
     setSavingReward(true);
     try {
@@ -160,14 +208,17 @@ export default function CoinsAdminPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
+      <AdminLayout>
+        <div className="flex min-h-[420px] items-center justify-center rounded-2xl border border-dashed bg-white">
+          <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+        </div>
+      </AdminLayout>
     );
   }
 
   return (
-    <div className="container max-w-6xl mx-auto p-6">
+    <AdminLayout>
+      <div className="space-y-6">
       {/* Notification */}
       {notification && (
         <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg flex items-center gap-2 ${
@@ -178,58 +229,100 @@ export default function CoinsAdminPage() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold flex items-center gap-3 mb-2">
-          <Coins className="h-8 w-8 text-amber-500" />
-          Quản lý Hệ thống hạt gạo
-        </h1>
-        <p className="text-muted-foreground">
-          Cấu hình tỷ giá, phần trăm hoa hồng và quản lý quà tặng
-        </p>
+      <div className="rounded-2xl border bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 shadow-sm">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-700">
+              <Coins className="h-4 w-4" />
+              Hệ thống hạt gạo
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+              Quản lý cấu hình hạt gạo
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              Điều chỉnh tỷ giá quy đổi, logic thưởng giới thiệu và danh mục quà tặng đổi bằng hạt gạo.
+            </p>
+          </div>
+          <div className="rounded-xl bg-white/80 p-4 text-sm shadow-sm ring-1 ring-amber-100">
+            <div className="text-muted-foreground">Tỷ giá nhận hiện tại</div>
+            <div className="mt-1 text-2xl font-bold text-amber-600">
+              {config?.cashbackRate ? `${Number(config.cashbackRate).toLocaleString()}đ` : 'Chưa có'} / hạt
+            </div>
+          </div>
+        </div>
       </div>
+
+      {loadWarnings.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <div className="mb-1 flex items-center gap-2 font-semibold">
+            <AlertCircle className="h-4 w-4" />
+            Một số dữ liệu chưa tải được
+          </div>
+          <ul className="list-disc space-y-1 pl-5">
+            {loadWarnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Stats Overview */}
-      <div className="grid gap-4 md:grid-cols-4 mb-8">
-        <Card>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <Card className="shadow-sm">
           <CardHeader className="pb-2">
-            <CardDescription>Tổng Hạt gạo đã phát</CardDescription>
+            <div className="flex items-center justify-between">
+              <CardDescription>Tổng hạt gạo đã phát</CardDescription>
+              <ArrowUpRight className="h-4 w-4 text-amber-500" />
+            </div>
             <CardTitle className="text-2xl text-amber-600">
-              {stats?.totalCoinsIssued?.toLocaleString() || 0}
+              {stats.totalCoinsIssued.toLocaleString()}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader className="pb-2">
-            <CardDescription>Tổng hạt gạo đã rút</CardDescription>
+            <div className="flex items-center justify-between">
+              <CardDescription>Tổng hạt gạo đã rút</CardDescription>
+              <ArrowDownRight className="h-4 w-4 text-red-500" />
+            </div>
             <CardTitle className="text-2xl text-red-600">
-              {stats?.totalCoinsWithdrawn?.toLocaleString() || 0}
+              {stats.totalCoinsWithdrawn.toLocaleString()}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader className="pb-2">
-            <CardDescription>Hạt gạo đổi quà</CardDescription>
+            <div className="flex items-center justify-between">
+              <CardDescription>Hạt gạo đổi quà</CardDescription>
+              <Gift className="h-4 w-4 text-green-500" />
+            </div>
             <CardTitle className="text-2xl text-green-600">
-              {rewardStats?.totalCoinsSpent?.toLocaleString() || 0}
+              {rewardStats.totalCoinsSpent.toLocaleString()}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader className="pb-2">
-            <CardDescription>Người dùng có hạt gạo</CardDescription>
+            <div className="flex items-center justify-between">
+              <CardDescription>Người dùng có hạt gạo</CardDescription>
+              <Users className="h-4 w-4 text-blue-500" />
+            </div>
             <CardTitle className="text-2xl">
-              {stats?.activeUsers?.toLocaleString() || 0}
+              {stats.activeUsers.toLocaleString()}
             </CardTitle>
           </CardHeader>
         </Card>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="rounded-2xl border bg-white p-4 shadow-sm">
         <TabsList className="mb-6">
           <TabsTrigger value="config" className="flex items-center gap-2">
             <Settings className="h-4 w-4" />
             Cấu hình tỷ giá
+          </TabsTrigger>
+          <TabsTrigger value="rank" className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Cấu hình Rank
           </TabsTrigger>
           <TabsTrigger value="rewards" className="flex items-center gap-2">
             <Gift className="h-4 w-4" />
@@ -300,90 +393,61 @@ export default function CoinsAdminPage() {
               </CardContent>
             </Card>
 
-            {/* Commission Split - Rank Based */}
             <Card>
               <CardHeader>
-                <CardTitle>Cashback theo Rank</CardTitle>
+                <CardTitle>Thưởng giới thiệu & lưu ý vận hành</CardTitle>
                 <CardDescription>
-                  User nhận % cashback ngẫu nhiên theo rank của họ
+                  Các giá trị bên dưới là hạt gạo, VNĐ tương đương phụ thuộc tỷ giá nhận hiện tại
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg space-y-2">
-                  <h4 className="font-semibold text-blue-800 dark:text-blue-200">Hệ thống Rank</h4>
-                  <div className="text-sm space-y-1 text-blue-700 dark:text-blue-300">
-                    <div className="flex justify-between">
-                      <span>🥉 Trainee (0-4 đơn):</span>
-                      <span className="font-mono">18-25%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>🥈 Bronze (5-19 đơn):</span>
-                      <span className="font-mono">22-28%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>🥇 Silver (20-49 đơn):</span>
-                      <span className="font-mono">25-32%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>🏆 Gold (50-99 đơn):</span>
-                      <span className="font-mono">28-35%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>💎 Master (100+ đơn):</span>
-                      <span className="font-mono">32-38%</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
-                    * % ngẫu nhiên có trọng số, giá trị thấp xuất hiện nhiều hơn
-                  </p>
-                </div>
-
-                <Separator />
-
-                <div className="bg-muted p-4 rounded-lg space-y-2">
-                  <h4 className="font-semibold">Ví dụ: Hoa hồng 100,000đ (Rank Bronze)</h4>
-                  <div className="flex justify-between text-sm">
-                    <span>Random % (22-28%):</span>
-                    <span className="font-semibold text-blue-600">25%</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>User nhận (VND):</span>
-                    <span className="font-semibold">25,000đ</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Quy đổi (÷{editedConfig.cashbackRate || 10}):</span>
-                    <span className="font-semibold text-amber-600">
-                      {Math.floor(25000 / (editedConfig.cashbackRate || 10)).toLocaleString()} hạt gạo
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm border-t pt-2 mt-2">
-                    <span>Platform giữ:</span>
-                    <span className="font-semibold text-green-600">75,000đ</span>
-                  </div>
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                  <div className="mb-2 font-semibold">Audit nhanh logic hiện tại</div>
+                  <ul className="list-disc space-y-1 pl-5">
+                    <li>Rank cashback được cấu hình trong tab Rank và áp dụng trước khi cashback VNĐ đổi sang hạt gạo.</li>
+                    <li>Hai ô thưởng giới thiệu ở đây là thưởng đăng ký một lần bằng hạt gạo.</li>
+                    <li>Hoa hồng giới thiệu theo đơn hàng được tính riêng theo Referral Tiers, dựa trên % cashback VNĐ của người được giới thiệu.</li>
+                  </ul>
                 </div>
 
                 <Separator />
 
                 <div className="space-y-2">
-                  <Label>Thưởng giới thiệu (hạt gạo)</Label>
+                  <Label>Thưởng người giới thiệu khi đăng ký (hạt gạo)</Label>
                   <Input
                     type="number"
                     value={editedConfig.referralBonusCoins || ''}
                     onChange={(e) => handleConfigChange('referralBonusCoins', Number(e.target.value))}
-                    placeholder="10"
+                    placeholder="Nhập số hạt gạo"
                   />
-                  <p className="text-xs text-muted-foreground">Người giới thiệu nhận được</p>
+                  <p className="text-xs text-muted-foreground">
+                    Người giới thiệu nhận được một lần. Tương đương khoảng {Math.round(referralBonusVnd).toLocaleString()}đ theo tỷ giá nhận hiện tại.
+                  </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Thưởng được giới thiệu (hạt gạo)</Label>
+                  <Label>Thưởng người đăng ký qua giới thiệu (hạt gạo)</Label>
                   <Input
                     type="number"
                     value={editedConfig.refereeBonusCoins || ''}
                     onChange={(e) => handleConfigChange('refereeBonusCoins', Number(e.target.value))}
-                    placeholder="5"
+                    placeholder="Nhập số hạt gạo"
                   />
-                  <p className="text-xs text-muted-foreground">Người đăng ký mới nhận được</p>
+                  <p className="text-xs text-muted-foreground">
+                    Người đăng ký mới nhận được một lần. Tương đương khoảng {Math.round(refereeBonusVnd).toLocaleString()}đ theo tỷ giá nhận hiện tại.
+                  </p>
+                </div>
+
+                <div className="rounded-lg bg-muted p-4 text-sm">
+                  <div className="font-semibold">Ví dụ quy đổi</div>
+                  <div className="mt-2 flex justify-between gap-3">
+                    <span>Tỷ giá nhận:</span>
+                    <span className="font-medium">{cashbackRate ? `${cashbackRate.toLocaleString()}đ / hạt` : 'Chưa cấu hình'}</span>
+                  </div>
+                  <div className="mt-1 flex justify-between gap-3">
+                    <span>{Number(editedConfig.referralBonusCoins || 0).toLocaleString()} hạt gạo:</span>
+                    <span className="font-medium text-amber-600">≈ {Math.round(referralBonusVnd).toLocaleString()}đ</span>
+                  </div>
                 </div>
 
                 <Button onClick={saveConfig} disabled={saving} className="w-full">
@@ -395,15 +459,19 @@ export default function CoinsAdminPage() {
           </div>
         </TabsContent>
 
+        <TabsContent value="rank">
+          <RankSettings />
+        </TabsContent>
+
         {/* Rewards Tab */}
         <TabsContent value="rewards">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle>Danh sách quà tặng</CardTitle>
                 <CardDescription>Quản lý voucher và quà đổi bằng hạt gạo</CardDescription>
               </div>
-              <Button onClick={() => openRewardDialog()}>
+              <Button onClick={() => openRewardDialog()} className="shrink-0">
                 <Plus className="mr-2 h-4 w-4" />
                 Thêm quà tặng
               </Button>
@@ -418,31 +486,31 @@ export default function CoinsAdminPage() {
                   {rewards.map((reward) => (
                     <div
                       key={reward.id}
-                      className="flex items-center justify-between p-4 border rounded-lg"
+                      className="flex flex-col gap-4 rounded-xl border p-4 md:flex-row md:items-center md:justify-between"
                     >
-                      <div className="flex items-center gap-4">
+                      <div className="flex min-w-0 items-center gap-4">
                         {reward.imageUrl && (
                           <img
                             src={reward.imageUrl}
                             alt={reward.name}
-                            className="w-16 h-16 object-cover rounded"
+                            className="h-16 w-16 flex-none rounded-lg object-cover"
                           />
                         )}
-                        <div>
-                          <h4 className="font-semibold">{reward.name}</h4>
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <div className="min-w-0">
+                          <h4 className="truncate font-semibold">{reward.name}</h4>
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             <Badge variant="outline">{reward.type}</Badge>
                             <span>{reward.coinCost.toLocaleString()} hạt gạo</span>
                             <span>= {reward.vndValue.toLocaleString()}đ</span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-3 md:justify-end">
                         <Badge variant={reward.isActive ? 'default' : 'secondary'}>
-                          {reward.isActive ? 'Active' : 'Inactive'}
+                          {reward.isActive ? 'Đang bật' : 'Đã tắt'}
                         </Badge>
                         <span className="text-sm text-muted-foreground">
-                          {reward.stock === -1 ? 'Unlimited' : `${reward.stock} left`}
+                          {reward.stock === -1 ? 'Không giới hạn' : `Còn ${reward.stock}`}
                         </span>
                         <Button variant="ghost" size="icon" onClick={() => openRewardDialog(reward)}>
                           <Edit className="h-4 w-4" />
@@ -567,6 +635,7 @@ export default function CoinsAdminPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </AdminLayout>
   );
 }

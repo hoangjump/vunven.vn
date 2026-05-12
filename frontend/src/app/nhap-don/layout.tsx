@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://vunven.vn/og-image.jpg',
+        url: 'https://vunven.vn/og-image.svg?v=20260503',
         width: 1200,
         height: 630,
         alt: 'Vun Vén — Nhập đơn tích hạt gạo',

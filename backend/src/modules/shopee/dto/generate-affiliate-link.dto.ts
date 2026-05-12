@@ -20,6 +20,14 @@ export class GenerateAffiliateLinkDto {
   @IsOptional()
   @IsString()
   region?: string;
+
+  @ApiPropertyOptional({
+    example: 'VVWeb',
+    description: 'SubId3/source tracking label',
+  })
+  @IsOptional()
+  @IsString()
+  subId3?: string;
 }
 
 export class GenerateAffiliateLinksBatchDto {

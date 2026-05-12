@@ -106,11 +106,6 @@ export function validateWebToken(
   scope: EcosystemScope,
   method = 'GET',
 ): string {
-  const sessionId = getSessionIdFromRequest(request);
-  if (!sessionId) {
-    throw new Error('Missing anonymous session');
-  }
-
   const token = request.headers.get(ECOSYSTEM_TOKEN_HEADER);
   if (!token) {
     throw new Error('Missing ecosystem token');
@@ -139,7 +134,11 @@ export function validateWebToken(
   }
 
   const currentTime = nowInSeconds();
+  const sessionId = getSessionIdFromRequest(request) || payload.sid;
 
+  if (!sessionId) {
+    throw new Error('Missing anonymous session');
+  }
   if (payload.sid !== sessionId) {
     throw new Error('Session mismatch');
   }

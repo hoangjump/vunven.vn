@@ -17,8 +17,8 @@ export function RankProgressCard({ rankInfo, className }: RankProgressCardProps)
   return (
     <div className={cn(
       'relative overflow-hidden rounded-2xl p-6',
-      'bg-gradient-to-br from-white via-gray-50 to-gray-100',
-      'border border-gray-200 shadow-xl',
+      'vv-warm-panel',
+      'shadow-xl',
       className
     )}>
       {/* Background decoration */}
@@ -34,11 +34,11 @@ export function RankProgressCard({ rankInfo, className }: RankProgressCardProps)
       {/* Header */}
       <div className="relative flex items-center justify-between mb-6">
         <div>
-          <p className="text-sm text-gray-500 mb-1">Cấp bậc hiện tại</p>
+          <p className="mb-1 text-sm font-semibold text-vv-muted">Cấp bậc hiện tại</p>
           <RankBadge rank={currentRank} size="lg" />
         </div>
         <div className="text-right">
-          <p className="text-sm text-gray-500">Tổng đơn hàng</p>
+          <p className="text-sm font-semibold text-vv-muted">Tổng đơn hàng</p>
           <p className="text-3xl font-bold text-gray-800">{totalOrders}</p>
         </div>
       </div>
@@ -82,7 +82,7 @@ export function RankProgressCard({ rankInfo, className }: RankProgressCardProps)
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <RankBadge rank={currentRank} size="sm" showName={false} />
-              <ArrowRight className="w-4 h-4 text-gray-400" />
+              <ArrowRight className="w-4 h-4 text-vv-muted" />
               <RankBadge rank={nextRank} size="sm" showName={false} />
             </div>
             <span className="text-sm text-gray-500">
@@ -103,7 +103,7 @@ export function RankProgressCard({ rankInfo, className }: RankProgressCardProps)
               }}
             />
           </div>
-          <p className="text-xs text-gray-400 mt-1 text-right">{progress}% hoàn thành</p>
+          <p className="mt-1 text-right text-xs font-medium text-vv-muted">{progress}% hoàn thành</p>
         </div>
       ) : (
         <div 

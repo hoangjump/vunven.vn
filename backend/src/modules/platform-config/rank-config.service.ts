@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RankConfig } from './entities/rank-config.entity';
@@ -175,6 +180,7 @@ export class RankConfigService {
     }
 
     Object.assign(config, updateData);
+    this.validateRankConfig(config);
     const saved = await this.rankConfigRepo.save(config);
 
     // Refresh cache after update
@@ -196,6 +202,7 @@ export class RankConfigService {
     }
 
     Object.assign(config, updateData);
+    this.validateRankConfig(config);
     const saved = await this.rankConfigRepo.save(config);
 
     // Refresh cache after update
@@ -216,6 +223,7 @@ export class RankConfigService {
       });
       if (config) {
         Object.assign(config, update);
+        this.validateRankConfig(config);
         results.push(await this.rankConfigRepo.save(config));
       }
     }
@@ -227,6 +235,37 @@ export class RankConfigService {
   }
 
   // ===== Private Methods =====
+
+  private validateRankConfig(config: RankConfig): void {
+    const minOrders = Number(config.minOrders);
+    const min = Number(config.cashbackMinPercent);
+    const max = Number(config.cashbackMaxPercent);
+    const weightLow = Number(config.cashbackWeightLow);
+    const weightHigh = Number(config.cashbackWeightHigh);
+    const weightFactor = Number(config.weightFactor);
+
+    if (
+      [minOrders, min, max, weightLow, weightHigh, weightFactor].some((value) =>
+        Number.isNaN(value),
+      )
+    ) {
+      throw new BadRequestException(`${config.code}: rank config contains invalid numbers`);
+    }
+
+    if (minOrders < 0) {
+      throw new BadRequestException(`${config.code}: minOrders must be >= 0`);
+    }
+
+    if (weightFactor < 0 || weightFactor > 1) {
+      throw new BadRequestException(`${config.code}: weightFactor must be between 0 and 1`);
+    }
+
+    if (min < 0 || weightLow < min || weightHigh < weightLow || max < weightHigh) {
+      throw new BadRequestException(
+        `${config.code}: cashback range must satisfy min <= weightLow <= weightHigh <= max`,
+      );
+    }
+  }
 
   private async ensureCacheFresh(): Promise<void> {
     if (

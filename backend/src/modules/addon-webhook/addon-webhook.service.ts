@@ -187,9 +187,10 @@ export class AddonWebhookService {
         if (!productUrl.includes('lazada.vn')) return link;
 
         try {
-          const result = await this.accessTradeService.createLazadaLink(
+          const result = await this.accessTradeService.createPlatformLink(
+            'lazada',
             productUrl,
-            'vunven-addon', // utm_medium = addon (track source)
+            'vunven-addon',
             { utmSource: 'vunven', utmCampaign: 'addon-webhook' },
           );
 

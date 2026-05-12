@@ -11,8 +11,12 @@ import {
   Request,
   NotFoundException,
   ParseIntPipe,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AnnouncementsService } from './announcements.service';
+import { AnnouncementImageService } from './announcement-image.service';
 import {
   CreateAnnouncementDto,
   UpdateAnnouncementDto,
@@ -25,7 +29,10 @@ import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 
 @Controller('announcements')
 export class AnnouncementsController {
-  constructor(private readonly announcementsService: AnnouncementsService) {}
+  constructor(
+    private readonly announcementsService: AnnouncementsService,
+    private readonly announcementImageService: AnnouncementImageService,
+  ) {}
 
   /**
    * Public: Get active announcements (with optional isLiked if logged in)
@@ -59,6 +66,17 @@ export class AnnouncementsController {
       limit ? parseInt(limit) : 20,
       page ? parseInt(page) : 1,
     );
+  }
+
+  /**
+   * Admin: Upload announcement image to Catbox after compression
+   */
+  @Post('admin/upload-image')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('super_admin')
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadImage(@UploadedFile() file: Express.Multer.File) {
+    return this.announcementImageService.uploadImage(file);
   }
 
   /**

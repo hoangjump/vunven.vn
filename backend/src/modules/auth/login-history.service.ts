@@ -1,12 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThan } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
 import { UserLoginHistory } from './entities/user-login-history.entity';
+import { SecurityService } from '@modules/security/security.service';
 
 // Lockout config
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MINUTES = 15;
 const HISTORY_WINDOW_MINUTES = 30;
+const IP_FAILED_ATTEMPT_THRESHOLD = 10;
 
 export type LoginStatus = 'success' | 'failed' | 'blocked' | 'locked';
 export type LoginMethod =
@@ -45,6 +47,8 @@ export class LoginHistoryService {
   constructor(
     @InjectRepository(UserLoginHistory)
     private readonly loginHistoryRepo: Repository<UserLoginHistory>,
+    @Optional()
+    private readonly securityService?: SecurityService,
   ) {}
 
   /**
@@ -99,7 +103,9 @@ export class LoginHistoryService {
         failureReason: params.failureReason,
       });
 
-      return await this.loginHistoryRepo.save(entry);
+      const saved = await this.loginHistoryRepo.save(entry);
+      await this.emitSecuritySignalIfNeeded(saved);
+      return saved;
     } catch (error) {
       // Never let logging failure block login flow
       this.logger.error(
@@ -261,6 +267,87 @@ export class LoginHistoryService {
       .orderBy('fail_count', 'DESC')
       .limit(limit)
       .getRawMany();
+  }
+
+  private async emitSecuritySignalIfNeeded(entry: UserLoginHistory): Promise<void> {
+    if (!this.securityService) return;
+
+    try {
+      if (entry.status === 'locked') {
+        await this.securityService.createEvent({
+          eventType: 'auth_account_locked',
+          severity: 'medium',
+          userId: entry.userId,
+          ipAddress: entry.ipAddress,
+          userAgent: entry.userAgent,
+          details: {
+            email: entry.email,
+            loginMethod: entry.loginMethod,
+            failureReason: entry.failureReason,
+          },
+          actionTaken: 'logged',
+        });
+        return;
+      }
+
+      if (entry.status !== 'failed') return;
+
+      const since = new Date();
+      since.setMinutes(since.getMinutes() - HISTORY_WINDOW_MINUTES);
+      const [emailFailures, ipFailures] = await Promise.all([
+        this.loginHistoryRepo.count({
+          where: {
+            email: entry.email,
+            status: 'failed',
+            createdAt: MoreThan(since),
+          },
+        }),
+        entry.ipAddress
+          ? this.loginHistoryRepo.count({
+              where: {
+                ipAddress: entry.ipAddress,
+                status: 'failed',
+                createdAt: MoreThan(since),
+              },
+            })
+          : Promise.resolve(0),
+      ]);
+
+      if (emailFailures === MAX_FAILED_ATTEMPTS) {
+        await this.securityService.createEvent({
+          eventType: 'brute_force_email',
+          severity: 'high',
+          userId: entry.userId,
+          ipAddress: entry.ipAddress,
+          userAgent: entry.userAgent,
+          details: {
+            email: entry.email,
+            failedCount: emailFailures,
+            windowMinutes: HISTORY_WINDOW_MINUTES,
+            loginMethod: entry.loginMethod,
+          },
+          actionTaken: 'logged',
+        });
+      }
+
+      if (entry.ipAddress && ipFailures === IP_FAILED_ATTEMPT_THRESHOLD) {
+        await this.securityService.createEvent({
+          eventType: 'brute_force_ip',
+          severity: 'high',
+          userId: entry.userId,
+          ipAddress: entry.ipAddress,
+          userAgent: entry.userAgent,
+          details: {
+            failedCount: ipFailures,
+            windowMinutes: HISTORY_WINDOW_MINUTES,
+            loginMethod: entry.loginMethod,
+          },
+          actionTaken: 'logged',
+        });
+      }
+    } catch (error) {
+      this.logger.warn(`Failed to emit login security signal: ${error.message}`);
+    }
   }
 
   /**

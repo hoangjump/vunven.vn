@@ -88,6 +88,8 @@ export class ShortcutController {
       dto.url,
       userRefCode,
       'VunVen',
+      'VVWeb',
+      this.getShopeeSubId4(req),
     );
 
     return {
@@ -143,6 +145,30 @@ export class ShortcutController {
       results: result.results,
       total: result.results.length,
     };
+  }
+
+  private getShopeeSubId4(req: { headers: Record<string, unknown>; ip?: string }): string {
+    const cfConnectingIp = req.headers['cf-connecting-ip']?.toString();
+    const xForwardedFor = req.headers['x-forwarded-for']?.toString();
+    const cfIpCountry = req.headers['cf-ipcountry']?.toString();
+    const cfIpCity = req.headers['cf-ipcity']?.toString();
+    const ip = cfConnectingIp || xForwardedFor?.split(',')[0]?.trim() || req.ip;
+    const ipv4 = ip
+      ?.split(',')
+      .map((value) => value.trim())
+      .find((value) => /^\d{1,3}(\.\d{1,3}){3}$/.test(value));
+
+    if (ipv4) {
+      return ipv4.replace(/\./g, '');
+    }
+
+    return [cfIpCountry, cfIpCity]
+      .filter(Boolean)
+      .join('')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 50);
   }
 
   /**
@@ -301,17 +327,10 @@ export class ShortcutController {
           longLink = result.longLink || '';
           break;
         }
-        case 'tiktokshop': {
-          const result = await this.accesstradeService.createTikTokShopLink(
-            decoded,
-            referralCode,
-            { utmSource: 'vunven', utmMedium: referralCode },
-          );
-          shortLink = result.data?.shortUrl || result.data?.affiliateUrl || '';
-          break;
-        }
+        case 'tiktokshop':
         case 'lazada': {
-          const result = await this.accesstradeService.createLazadaLink(
+          const result = await this.accesstradeService.createPlatformLink(
+            platform,
             decoded,
             referralCode,
             { utmSource: 'vunven', utmMedium: referralCode },

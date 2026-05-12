@@ -3,11 +3,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 
+type AccessTradePlatformCode = 'lazada' | 'tiktokshop' | 'tiki';
+
+interface AccessTradeConfigOption {
+  id: number;
+  displayName: string;
+  region: string;
+}
+
 interface AccessTradeCampaignLink {
   id: number;
   slug: string;
   name: string;
   campaignId: string;
+  configId?: number | null;
+  platformCode: AccessTradePlatformCode;
   targetUrl: string;
   fallbackUrl?: string | null;
   coverImageUrl: string;
@@ -31,6 +41,8 @@ interface CampaignLinkFormState {
   slug: string;
   name: string;
   campaignId: string;
+  configId: string;
+  platformCode: AccessTradePlatformCode;
   targetUrl: string;
   fallbackUrl: string;
   coverImageUrl: string;
@@ -48,10 +60,22 @@ interface CampaignLinkFormState {
   showOnIosPage: boolean;
 }
 
+const platformOptions: Array<{
+  code: AccessTradePlatformCode;
+  label: string;
+  needsCampaignId: boolean;
+}> = [
+  { code: 'lazada', label: 'Lazada', needsCampaignId: true },
+  { code: 'tiktokshop', label: 'TikTok Shop', needsCampaignId: false },
+  { code: 'tiki', label: 'Tiki', needsCampaignId: true },
+];
+
 const defaultFormState: CampaignLinkFormState = {
   slug: '',
   name: '',
   campaignId: '',
+  configId: '',
+  platformCode: 'lazada',
   targetUrl: '',
   fallbackUrl: '',
   coverImageUrl: '',
@@ -71,6 +95,7 @@ const defaultFormState: CampaignLinkFormState = {
 
 export function CampaignLinksManager() {
   const [campaignLinks, setCampaignLinks] = useState<AccessTradeCampaignLink[]>([]);
+  const [configs, setConfigs] = useState<AccessTradeConfigOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -79,11 +104,16 @@ export function CampaignLinksManager() {
   const fetchCampaignLinks = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await api.get('/admin/accesstrade/campaign-links');
-      setCampaignLinks(response.data?.data || []);
+      const [linksResponse, configsResponse] = await Promise.all([
+        api.get('/admin/accesstrade/campaign-links'),
+        api.get('/admin/accesstrade/configs'),
+      ]);
+      setCampaignLinks(linksResponse.data?.data || []);
+      setConfigs(Array.isArray(configsResponse.data) ? configsResponse.data : []);
     } catch (error) {
       console.error('Failed to fetch AccessTrade campaign links:', error);
       setCampaignLinks([]);
+      setConfigs([]);
     } finally {
       setLoading(false);
     }
@@ -109,6 +139,8 @@ export function CampaignLinksManager() {
       slug: campaignLink.slug,
       name: campaignLink.name,
       campaignId: campaignLink.campaignId,
+      configId: campaignLink.configId ? String(campaignLink.configId) : '',
+      platformCode: campaignLink.platformCode || 'lazada',
       targetUrl: campaignLink.targetUrl,
       fallbackUrl: campaignLink.fallbackUrl || '',
       coverImageUrl: campaignLink.coverImageUrl,
@@ -131,9 +163,15 @@ export function CampaignLinksManager() {
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
 
+    const needsCampaignId = platformOptions.find(
+      (platform) => platform.code === form.platformCode,
+    )?.needsCampaignId;
+
     const payload = {
       ...form,
+      campaignId: needsCampaignId ? form.campaignId : `tiktokshop-${form.slug || 'api'}`,
       fallbackUrl: form.fallbackUrl || undefined,
+      configId: form.configId ? Number(form.configId) : undefined,
       categoryEmoji: form.categoryEmoji || undefined,
       categorySortOrder: Number(form.categorySortOrder || 999),
       utmCampaign: form.utmCampaign || undefined,
@@ -225,6 +263,7 @@ export function CampaignLinksManager() {
 
                 <div className="space-y-1 text-sm text-gray-600">
                   <p><span className="font-medium">Campaign ID:</span> {campaignLink.campaignId}</p>
+                  <p><span className="font-medium">Channel:</span> {campaignLink.platformCode || 'lazada'} • Account #{campaignLink.configId || 'auto'}</p>
                   <p className="truncate"><span className="font-medium">Target:</span> {campaignLink.targetUrl}</p>
                   <p className="truncate"><span className="font-medium">Fallback:</span> {campaignLink.fallbackUrl || '—'}</p>
                   <p><span className="font-medium">Hạt gạo thưởng:</span> {campaignLink.cashbackLabel}</p>
@@ -298,6 +337,36 @@ export function CampaignLinksManager() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Channel</label>
+                  <select
+                    value={form.platformCode}
+                    onChange={(e) => setForm((prev) => ({ ...prev, platformCode: e.target.value as AccessTradePlatformCode }))}
+                    className="w-full border rounded-lg px-3 py-2"
+                  >
+                    {platformOptions.map((platform) => (
+                      <option key={platform.code} value={platform.code}>{platform.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">AccessTrade Account</label>
+                  <select
+                    value={form.configId}
+                    onChange={(e) => setForm((prev) => ({ ...prev, configId: e.target.value }))}
+                    className="w-full border rounded-lg px-3 py-2"
+                  >
+                    <option value="">Auto theo channel</option>
+                    {configs.map((config) => (
+                      <option key={config.id} value={config.id}>
+                        {config.displayName} ({config.region.toUpperCase()})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {platformOptions.find((platform) => platform.code === form.platformCode)?.needsCampaignId && (
+                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Campaign ID</label>
                   <input
                     type="text"
@@ -306,6 +375,9 @@ export function CampaignLinksManager() {
                     className="w-full border rounded-lg px-3 py-2"
                   />
                 </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category Slug</label>
                   <input

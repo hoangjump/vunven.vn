@@ -1,613 +1,381 @@
 import type { Metadata } from 'next';
-import { Lock, Eye, Database, Bell, UserCheck, FileText, Mail } from 'lucide-react';
 import Link from 'next/link';
-import { FadeIn } from '@/components/fade-in';
+import { Database, Lock, Mail, ShieldCheck, UserCheck } from 'lucide-react';
+import { getLegalLocale, getLegalLocaleSwitcher, type LegalLocale } from '@/lib/legal-locale';
 
 export const metadata: Metadata = {
-  title: 'Chính Sách Bảo Mật - Vun Vén | Bảo Vệ Thông Tin Người Dùng',
-  description: 'Chính sách bảo mật thông tin cá nhân của Vun Vén. Cam kết bảo vệ dữ liệu người dùng, không chia sẻ thông tin cho bên thứ ba.',
-  keywords: [
-    'chính sách bảo mật Vun Vén',
-    'bảo vệ thông tin cá nhân',
-    'privacy policy vunven',
-    'bảo mật dữ liệu',
-  ],
-  openGraph: {
-    title: 'Chính Sách Bảo Mật | Vun Vén',
-    description: 'Cam kết bảo vệ thông tin cá nhân người dùng Vun Vén.',
-    url: 'https://vunven.vn/privacy',
-    siteName: 'Vun Vén',
-    locale: 'vi_VN',
-    type: 'website',
-    images: [
-      {
-        url: 'https://vunven.vn/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
-      },
-    ],
-  },
+  title: 'Privacy Policy - Vun Vén',
+  description:
+    'Vun Vén Privacy Policy: personal data, processing purposes, data sharing, retention, security, user rights and contact.',
   alternates: {
     canonical: 'https://vunven.vn/privacy',
   },
 };
 
-export default function PrivacyPage() {
+const updatedAt = '03/05/2026';
+
+type LegalSection = {
+  id: string;
+  title: string;
+  body: string[];
+};
+
+type Highlight = {
+  icon: typeof Database;
+  title: string;
+  desc: string;
+};
+
+type PrivacyContent = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  updatedLabel: string;
+  effectiveLabel: string;
+  toc: string;
+  highlights: Highlight[];
+  sections: LegalSection[];
+  contactTitle: string;
+  contactBody: React.ReactNode;
+};
+
+const viSections: LegalSection[] = [
+  {
+    id: 'pham-vi',
+    title: '1. Phạm vi áp dụng',
+    body: [
+      'Chính sách bảo mật này mô tả cách Vun Vén thu thập, sử dụng, lưu trữ, bảo vệ, chia sẻ và xử lý dữ liệu cá nhân khi bạn sử dụng website, ứng dụng, tiện ích trình duyệt, công cụ tạo link, chương trình hạt gạo thưởng, hũ mục tiêu, đổi thưởng và các dịch vụ liên quan.',
+      'Chính sách này được xây dựng có tham chiếu các quy định pháp luật Việt Nam hiện hành về bảo vệ dữ liệu cá nhân, an toàn thông tin mạng, giao dịch điện tử, bảo vệ quyền lợi người tiêu dùng và thương mại điện tử khi áp dụng.',
+    ],
+  },
+  {
+    id: 'du-lieu-thu-thap',
+    title: '2. Nhóm dữ liệu có thể được thu thập',
+    body: [
+      'Thông tin tài khoản: họ tên, email, số điện thoại, ảnh đại diện, mã giới thiệu, trạng thái xác minh, cấp bậc thành viên và các thông tin bạn chủ động cung cấp.',
+      'Thông tin đăng nhập qua bên thứ ba: nếu bạn chọn đăng nhập bằng Google/Facebook hoặc phương thức tương tự, Vun Vén có thể nhận tên, email, ảnh đại diện, mã định danh tài khoản và trạng thái xác thực do nhà cung cấp trả về. Vun Vén không nhận hoặc lưu mật khẩu gốc của tài khoản bên thứ ba.',
+      'Thông tin giao dịch/hạt gạo: lượt bấm link, link đã tạo, đối tác mua sắm, đơn hàng được ghi nhận, trạng thái cashback, số dư hạt gạo, hũ mục tiêu, lịch sử đổi thưởng, yêu cầu rút tiền, thông tin tài khoản ngân hàng hoặc ví nhận thưởng.',
+      'Thông tin hỗ trợ và nội dung do người dùng tạo: yêu cầu hỗ trợ, bình luận, bài viết, tin nhắn, phản hồi, hình ảnh, tệp đính kèm hoặc nội dung bạn gửi qua các kênh của Vun Vén.',
+      'Thông tin kỹ thuật: địa chỉ IP, user-agent, cookie, định danh phiên, thiết bị, hệ điều hành, trình duyệt, thời gian đăng nhập, lịch sử thao tác cần thiết, log bảo mật, token thông báo, sự kiện lỗi và dữ liệu chống gian lận.',
+      'Thông tin từ bên thứ ba: dữ liệu đăng nhập Google/Facebook nếu bạn chọn, dữ liệu đối soát từ đối tác affiliate, dữ liệu thanh toán/đổi thưởng từ nhà cung cấp dịch vụ liên quan và thông tin công khai hoặc được bạn cho phép kết nối.',
+    ],
+  },
+  {
+    id: 'muc-dich',
+    title: '3. Mục đích xử lý dữ liệu',
+    body: [
+      'Tạo, xác thực và quản lý tài khoản; duy trì phiên đăng nhập; bảo vệ tài khoản; xử lý yêu cầu hỗ trợ; gửi thông báo cần thiết liên quan đến dịch vụ.',
+      'Theo dõi lượt bấm link, ghi nhận đơn hàng, đối soát dữ liệu với đối tác, tính toán hạt gạo thưởng, quản lý hũ mục tiêu, xử lý đổi thưởng/rút tiền và giải quyết tra soát.',
+      'Phát hiện, ngăn chặn và xử lý gian lận, spam, lạm dụng khuyến mãi, hành vi bất thường, tấn công hệ thống hoặc vi phạm điều khoản sử dụng.',
+      'Cải thiện chất lượng sản phẩm, đo lường hiệu quả tính năng, phân tích hiệu năng, sửa lỗi, cá nhân hóa nội dung phù hợp và phát triển các tiện ích mới.',
+      'Gửi thông tin về ưu đãi, tính năng, nhắc nhở, khảo sát hoặc nội dung tiếp thị nếu phù hợp với lựa chọn của bạn và quy định pháp luật.',
+      'Tuân thủ nghĩa vụ pháp lý, yêu cầu của cơ quan có thẩm quyền, quy định về kế toán/thuế, bảo vệ quyền lợi hợp pháp của Vun Vén, người dùng và bên thứ ba.',
+    ],
+  },
+  {
+    id: 'co-so-xu-ly',
+    title: '4. Cơ sở xử lý và sự đồng ý',
+    body: [
+      'Vun Vén xử lý dữ liệu dựa trên một hoặc nhiều cơ sở phù hợp: sự đồng ý của bạn, nhu cầu thực hiện dịch vụ bạn yêu cầu, nghĩa vụ pháp lý, lợi ích hợp pháp trong vận hành/bảo mật hệ thống và xử lý tranh chấp.',
+      'Bạn có thể rút lại sự đồng ý đối với một số hoạt động không bắt buộc như tiếp thị hoặc thông báo tùy chọn. Việc rút lại đồng ý không ảnh hưởng đến tính hợp pháp của hoạt động xử lý đã thực hiện trước đó và có thể làm một số tính năng không còn hoạt động đầy đủ.',
+    ],
+  },
+  {
+    id: 'chia-se',
+    title: '5. Chia sẻ dữ liệu với bên thứ ba',
+    body: [
+      'Vun Vén có thể chia sẻ dữ liệu cần thiết với đối tác affiliate, sàn thương mại điện tử, nhà cung cấp hạ tầng, email, thông báo, phân tích, thanh toán, lưu trữ, bảo mật, chăm sóc khách hàng hoặc đơn vị xử lý dữ liệu thay mặt Vun Vén.',
+      'Dữ liệu được chia sẻ theo nguyên tắc cần thiết, phù hợp với mục đích xử lý, có biện pháp bảo vệ hợp lý và không bán dữ liệu cá nhân của bạn cho bên thứ ba vì mục đích thương mại độc lập.',
+      'Vun Vén có thể tiết lộ dữ liệu khi được yêu cầu hợp lệ bởi cơ quan nhà nước có thẩm quyền, tòa án, trọng tài hoặc khi cần bảo vệ quyền, tài sản, an toàn của Vun Vén, người dùng và cộng đồng.',
+    ],
+  },
+  {
+    id: 'cookie',
+    title: '6. Cookie, tracking và công nghệ tương tự',
+    body: [
+      'Vun Vén sử dụng cookie, local storage, token, pixel hoặc công nghệ tương tự để duy trì đăng nhập, bảo mật phiên, ghi nhận luồng affiliate, đo lường hiệu năng, ghi nhớ tùy chọn và chống gian lận.',
+      'Nếu bạn chặn hoặc xóa cookie/tracking, một số tính năng có thể không hoạt động chính xác và giao dịch mua sắm có thể không được đối tác ghi nhận hạt gạo thưởng.',
+    ],
+  },
+  {
+    id: 'luu-tru',
+    title: '7. Lưu trữ và thời hạn xử lý',
+    body: [
+      'Vun Vén lưu trữ dữ liệu trong thời gian cần thiết để cung cấp dịch vụ, xử lý hạt gạo/đổi thưởng, giải quyết khiếu nại, tuân thủ nghĩa vụ pháp lý, phục vụ kiểm toán, chống gian lận và bảo vệ quyền lợi hợp pháp.',
+      'Dữ liệu tài khoản thường được lưu trong thời gian bạn còn sử dụng dịch vụ. Dữ liệu giao dịch, đối soát, đổi thưởng/rút tiền và chứng từ liên quan có thể được lưu tối thiểu 5 năm hoặc lâu hơn nếu pháp luật, kế toán, thuế, kiểm toán hoặc tranh chấp yêu cầu.',
+      'Log kỹ thuật, dữ liệu bảo mật, cookie hoặc dữ liệu đo lường có thể được lưu trong khoảng 12-24 tháng hoặc thời hạn khác phù hợp với mục đích vận hành, bảo mật và chống gian lận.',
+      'Khi tài khoản bị xóa hoặc dữ liệu không còn cần thiết, Vun Vén sẽ xóa, ẩn danh, tổng hợp hoặc lưu trữ hạn chế trong thời hạn hợp lý, thông thường trong vòng 90 ngày đối với dữ liệu không thuộc diện phải tiếp tục lưu giữ.',
+    ],
+  },
+  {
+    id: 'bao-mat',
+    title: '8. Biện pháp bảo mật',
+    body: [
+      'Vun Vén áp dụng các biện pháp kỹ thuật và tổ chức phù hợp như mã hóa đường truyền SSL/TLS, băm mật khẩu nếu có đăng nhập bằng mật khẩu, kiểm soát truy cập, phân quyền, ghi log, giám sát bất thường, sao lưu, giới hạn hiển thị thông tin nhạy cảm và quy trình xử lý sự cố.',
+      'Với đăng nhập qua Google/Facebook hoặc nhà cung cấp tương tự, Vun Vén sử dụng cơ chế xác thực theo chuẩn OAuth hoặc cơ chế do nhà cung cấp hỗ trợ, không yêu cầu bạn cung cấp mật khẩu của tài khoản bên thứ ba cho Vun Vén.',
+      'Không hệ thống nào an toàn tuyệt đối. Bạn cần bảo mật tài khoản, không chia sẻ mật khẩu/OTP/token, đăng xuất khỏi thiết bị lạ và thông báo ngay khi phát hiện dấu hiệu truy cập trái phép.',
+    ],
+  },
+  {
+    id: 'quyen-nguoi-dung',
+    title: '9. Quyền của người dùng đối với dữ liệu cá nhân',
+    body: [
+      'Tùy quy định pháp luật áp dụng, bạn có thể có quyền được biết, đồng ý, truy cập, chỉnh sửa, rút lại đồng ý, yêu cầu xóa/hạn chế xử lý, phản đối xử lý, khiếu nại hoặc yêu cầu cung cấp thông tin liên quan đến dữ liệu cá nhân của mình.',
+      'Vun Vén có thể cần xác minh danh tính trước khi xử lý yêu cầu. Một số yêu cầu có thể bị từ chối hoặc giới hạn nếu ảnh hưởng đến nghĩa vụ pháp lý, phòng chống gian lận, giải quyết tranh chấp, quyền lợi của người khác hoặc dữ liệu cần thiết để cung cấp dịch vụ.',
+    ],
+  },
+  {
+    id: 'tre-em',
+    title: '10. Dữ liệu của trẻ em',
+    body: [
+      'Vun Vén không chủ đích cung cấp dịch vụ cho trẻ em khi chưa có sự đồng ý hoặc giám sát phù hợp của cha mẹ/người giám hộ theo quy định pháp luật.',
+      'Nếu bạn cho rằng trẻ em đã cung cấp dữ liệu cá nhân cho Vun Vén không phù hợp, vui lòng liên hệ để chúng tôi kiểm tra và xử lý trong phạm vi hợp lý.',
+    ],
+  },
+  {
+    id: 'cap-nhat',
+    title: '11. Cập nhật chính sách',
+    body: [
+      'Vun Vén có thể cập nhật Chính sách bảo mật để phản ánh thay đổi về sản phẩm, công nghệ, đối tác, quy trình vận hành hoặc quy định pháp luật. Phiên bản mới sẽ được đăng trên website và có hiệu lực kể từ ngày cập nhật, trừ khi có thông báo khác.',
+    ],
+  },
+];
+
+const enSections: LegalSection[] = [
+  {
+    id: 'scope',
+    title: '1. Scope',
+    body: [
+      'This Privacy Policy describes how Vun Vén collects, uses, stores, protects, shares and processes personal data when you use our website, applications, browser extensions, link tools, rice rewards program, goal jars, redemptions and related services.',
+      'This Policy is prepared with reference to applicable Vietnamese laws on personal data protection, cybersecurity, electronic transactions, consumer protection and e-commerce where relevant.',
+    ],
+  },
+  {
+    id: 'data-collected',
+    title: '2. Data we may collect',
+    body: [
+      'Account information: name, email, phone number, avatar, referral code, verification status, membership tier and information you actively provide.',
+      'Third-party login information: if you sign in with Google/Facebook or a similar provider, Vun Vén may receive your name, email, avatar, account identifier and authentication status from that provider. Vun Vén does not receive or store the original password of your third-party account.',
+      'Transaction and rice rewards information: link clicks, created links, shopping partners, recorded orders, cashback status, rice rewards balance, goal jars, redemption history, withdrawal requests, bank account or e-wallet receiving information.',
+      'Support and user-generated content: support requests, comments, posts, messages, feedback, images, attachments or content submitted through Vun Vén channels.',
+      'Technical information: IP address, user agent, cookies, session identifiers, device, operating system, browser, login time, necessary activity history, security logs, notification tokens, error events and anti-fraud data.',
+      'Third-party information: login data from Google/Facebook if selected, reconciliation data from affiliate partners, payment/redemption data from service providers and public or permissioned information.',
+    ],
+  },
+  {
+    id: 'purposes',
+    title: '3. Purposes of processing',
+    body: [
+      'Create, authenticate and manage accounts; maintain sessions; protect accounts; handle support requests; send necessary service-related notifications.',
+      'Track link clicks, record orders, reconcile partner data, calculate rice rewards, manage goal jars, process redemptions/withdrawals and resolve investigations.',
+      'Detect, prevent and handle fraud, spam, promotion abuse, abnormal behavior, system attacks or terms violations.',
+      'Improve product quality, measure feature performance, analyze reliability, fix bugs, personalize relevant content and develop new utilities.',
+      'Send offers, feature updates, reminders, surveys or marketing content where appropriate under your choices and applicable law.',
+      'Comply with legal obligations, competent authority requests, accounting/tax requirements and protect legitimate interests of Vun Vén, users and third parties.',
+    ],
+  },
+  {
+    id: 'legal-basis',
+    title: '4. Processing basis and consent',
+    body: [
+      'Vun Vén processes data based on one or more appropriate grounds: your consent, the need to perform requested services, legal obligations, legitimate interests in operation/security and dispute handling.',
+      'You may withdraw consent for certain non-essential activities such as marketing or optional notifications. Withdrawal does not affect the lawfulness of processing already performed and may limit some features.',
+    ],
+  },
+  {
+    id: 'sharing',
+    title: '5. Sharing data with third parties',
+    body: [
+      'Vun Vén may share necessary data with affiliate partners, e-commerce platforms, infrastructure, email, notification, analytics, payment, storage, security, customer support providers or processors acting on behalf of Vun Vén.',
+      'Data is shared on a necessary and purpose-limited basis with reasonable safeguards, and Vun Vén does not sell your personal data to third parties for their independent commercial purposes.',
+      'Vun Vén may disclose data when validly required by competent authorities, courts, arbitration bodies or when necessary to protect rights, property and safety of Vun Vén, users and the community.',
+    ],
+  },
+  {
+    id: 'cookies',
+    title: '6. Cookies, tracking and similar technologies',
+    body: [
+      'Vun Vén uses cookies, local storage, tokens, pixels or similar technologies to maintain login, secure sessions, record affiliate flows, measure performance, remember preferences and prevent fraud.',
+      'If you block or delete cookies/tracking, some features may not work correctly and shopping transactions may not be recognized by partners for rice rewards.',
+    ],
+  },
+  {
+    id: 'retention',
+    title: '7. Retention and processing period',
+    body: [
+      'Vun Vén retains data for as long as necessary to provide services, process rice rewards/redemptions, resolve complaints, comply with legal obligations, support audits, prevent fraud and protect legitimate interests.',
+      'Account data is generally retained while you use the service. Transaction, reconciliation, redemption/withdrawal and related records may be retained for at least 5 years or longer if required by law, accounting, tax, audit or disputes.',
+      'Technical logs, security data, cookies or analytics data may be retained for 12-24 months or another period suitable for operation, security and anti-fraud purposes.',
+      'When an account is deleted or data is no longer necessary, Vun Vén will delete, anonymize, aggregate or restrict storage within a reasonable period, typically within 90 days for data not required to be retained.',
+    ],
+  },
+  {
+    id: 'security',
+    title: '8. Security measures',
+    body: [
+      'Vun Vén applies appropriate technical and organizational measures such as SSL/TLS encryption, password hashing where password login exists, access controls, permissions, logging, anomaly monitoring, backups, limited display of sensitive information and incident handling procedures.',
+      'For Google/Facebook or similar sign-in, Vun Vén uses OAuth or provider-supported authentication mechanisms and does not require you to provide your third-party account password to Vun Vén.',
+      'No system is absolutely secure. You should protect your account, avoid sharing passwords/OTP/tokens, sign out of unfamiliar devices and notify us promptly if you detect unauthorized access.',
+    ],
+  },
+  {
+    id: 'user-rights',
+    title: '9. User rights over personal data',
+    body: [
+      'Depending on applicable law, you may have rights to know, consent, access, correct, withdraw consent, request deletion/restriction, object, complain or request information about your personal data.',
+      'Vun Vén may need to verify your identity before handling requests. Some requests may be refused or limited if they affect legal obligations, fraud prevention, dispute resolution, rights of others or data needed to provide services.',
+    ],
+  },
+  {
+    id: 'children',
+    title: '10. Children’s data',
+    body: [
+      'Vun Vén does not intentionally provide services to children without appropriate consent or supervision from parents/guardians as required by law.',
+      'If you believe a child has provided personal data to Vun Vén inappropriately, please contact us so we can review and handle it within a reasonable scope.',
+    ],
+  },
+  {
+    id: 'updates',
+    title: '11. Policy updates',
+    body: [
+      'Vun Vén may update this Privacy Policy to reflect product, technology, partner, operational or legal changes. The new version will be posted on the website and take effect from the update date unless otherwise stated.',
+    ],
+  },
+];
+
+function getContent(locale: LegalLocale): PrivacyContent {
+  if (locale === 'vi') {
+    return {
+      eyebrow: 'Bảo vệ dữ liệu',
+      title: 'Chính sách bảo mật',
+      description: 'Cách Vun Vén thu thập, sử dụng và bảo vệ dữ liệu cá nhân khi bạn nhận hạt gạo, gom hũ mục tiêu, đổi thưởng và dùng các công cụ liên quan.',
+      updatedLabel: 'Cập nhật lần cuối',
+      effectiveLabel: 'Có hiệu lực từ',
+      toc: 'Mục lục',
+      highlights: [
+        { icon: Database, title: 'Thu thập tối thiểu', desc: 'Chỉ xử lý dữ liệu cần cho dịch vụ và bảo mật.' },
+        { icon: ShieldCheck, title: 'Bảo vệ hợp lý', desc: 'Áp dụng phân quyền, mã hóa và giám sát.' },
+        { icon: UserCheck, title: 'Tôn trọng quyền', desc: 'Hỗ trợ yêu cầu truy cập, chỉnh sửa, rút đồng ý.' },
+      ],
+      sections: viSections,
+      contactTitle: '12. Liên hệ về dữ liệu cá nhân',
+      contactBody: (
+        <>
+          Nếu có câu hỏi hoặc yêu cầu liên quan đến dữ liệu cá nhân, vui lòng liên hệ Vun Vén qua trang <Link href="/contact" className="font-semibold text-vv-orange hover:text-vv-orangeHover">Liên hệ</Link> hoặc kênh hỗ trợ trong tài khoản.
+        </>
+      ),
+    };
+  }
+
+  return {
+    eyebrow: 'Data protection',
+    title: 'Privacy Policy',
+    description: 'How Vun Vén collects, uses and protects personal data when you earn rice rewards, save into goal jars, redeem rewards and use related tools.',
+    updatedLabel: 'Last updated',
+    effectiveLabel: 'Effective from',
+    toc: 'Contents',
+    highlights: [
+      { icon: Database, title: 'Data minimization', desc: 'We process data needed for service delivery and security.' },
+      { icon: ShieldCheck, title: 'Reasonable protection', desc: 'We apply permissions, encryption and monitoring.' },
+      { icon: UserCheck, title: 'Respect for rights', desc: 'We support access, correction and consent withdrawal requests.' },
+    ],
+    sections: enSections,
+    contactTitle: '12. Contact about personal data',
+    contactBody: (
+      <>
+        If you have questions or requests about personal data, please contact Vun Vén through the <Link href="/contact" className="font-semibold text-vv-orange hover:text-vv-orangeHover">Contact</Link> page or the support channel in your account.
+      </>
+    ),
+  };
+}
+
+type PageProps = {
+  searchParams?: {
+    lang?: string | string[];
+  };
+};
+
+export default function PrivacyPage({ searchParams }: PageProps) {
+  const locale = getLegalLocale(searchParams);
+  const content = getContent(locale);
+  const localeOptions = getLegalLocaleSwitcher('/privacy', locale);
+
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="border-b border-gray-100 bg-white py-10 md:py-14">
-        <div className="container mx-auto px-4">
-          <FadeIn className="mx-auto max-w-4xl">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-orange-600">
-              Chính sách
-            </p>
-            <h1 className="text-4xl font-bold text-gray-950 md:text-5xl">
-              Chính sách Bảo mật
-            </h1>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-gray-600">
-              Cách Vun Vén thu thập, dùng và bảo vệ thông tin khi bạn dùng website hoặc ứng dụng.
-            </p>
-            <p className="mt-4 text-sm text-gray-500">
-              Cập nhật lần cuối: 01/02/2026 • Có hiệu lực từ: 01/02/2026
-            </p>
-          </FadeIn>
+    <main className="min-h-screen bg-vv-cream text-vv-soil">
+      <section className="border-b border-vv-border bg-vv-cream py-10 md:py-14">
+        <div className="container mx-auto max-w-5xl px-4">
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-vv-sprout shadow-sm">
+              <Lock className="h-7 w-7" />
+            </div>
+            <div className="vv-lang-switcher flex rounded-full p-1 text-sm font-bold">
+              {localeOptions.map((option) => (
+                <Link
+                  key={option.locale}
+                  href={option.href}
+                  className={`rounded-full px-4 py-2 transition-colors ${option.active ? 'vv-lang-option-active-sprout' : 'vv-lang-option hover:bg-vv-cream'}`}
+                  aria-current={option.active ? 'page' : undefined}
+                  title={option.label}
+                >
+                  {option.shortLabel}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-vv-sprout">{content.eyebrow}</p>
+          <h1 className="text-4xl font-bold tracking-tight text-vv-soil md:text-5xl">{content.title}</h1>
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-vv-muted">{content.description}</p>
+          <p className="mt-4 text-sm text-vv-muted">{content.updatedLabel}: {updatedAt} • {content.effectiveLabel}: {updatedAt}</p>
         </div>
       </section>
 
-      {/* Content */}
-      <div className="container mx-auto px-4 pb-20">
-        <div className="max-w-4xl mx-auto">
-          <FadeIn delay={0.1} className="rounded-2xl border border-gray-200 bg-white p-6 md:p-10">
-            {/* Giới thiệu */}
-            <div className="mb-10 rounded-xl border border-orange-100 bg-orange-50 p-5">
-              <p className="text-gray-700 leading-relaxed">
-                Chính sách này giải thích các loại dữ liệu Vun Vén có thể xử lý khi bạn dùng website,
-                ứng dụng hoặc các công cụ liên quan. Chúng tôi xây dựng chính sách dựa trên quy định
-                hiện hành của Việt Nam, bao gồm <strong>Nghị định 13/2023/NĐ-CP</strong> về bảo vệ dữ liệu cá nhân
-                và <strong> Luật An ninh mạng 2018</strong>.
-              </p>
+      <section className="container mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[280px_1fr]">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-2xl border border-vv-border bg-white p-4 shadow-sm">
+            <p className="mb-3 font-semibold text-vv-soil">{content.toc}</p>
+            <nav className="space-y-1 text-sm">
+              {content.sections.map((section) => (
+                <a key={section.id} href={`#${section.id}`} className="block rounded-xl px-3 py-2 text-vv-muted hover:bg-vv-cream hover:text-vv-soil">
+                  {section.title}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </aside>
+
+        <div className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-3">
+            {content.highlights.map((item) => (
+              <div key={item.title} className="rounded-2xl border border-vv-border bg-white p-4 shadow-sm">
+                <item.icon className="h-6 w-6 text-vv-sprout" />
+                <p className="mt-3 font-semibold text-vv-soil">{item.title}</p>
+                <p className="mt-1 text-sm leading-6 text-vv-muted">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {content.sections.map((section) => (
+            <section key={section.id} id={section.id} className="scroll-mt-24 rounded-2xl border border-vv-border bg-white p-6 shadow-sm md:p-8">
+              <h2 className="text-2xl font-bold text-vv-soil">{section.title}</h2>
+              <div className="mt-4 space-y-4 leading-8 text-vv-brown">
+                {section.body.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <section className="rounded-2xl border border-vv-border bg-white p-6 shadow-sm md:p-8">
+            <div className="flex gap-3">
+              <Mail className="mt-1 h-5 w-5 flex-shrink-0 text-vv-sprout" />
+              <div>
+                <h2 className="text-2xl font-bold text-vv-soil">{content.contactTitle}</h2>
+                <p className="mt-3 leading-8 text-vv-brown">{content.contactBody}</p>
+              </div>
             </div>
-
-            <section className="mb-10 rounded-xl border border-gray-200 bg-white p-5">
-              <div className="mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">Nhóm thông tin có thể được thu thập</h2>
-              </div>
-              <p className="text-gray-700 leading-relaxed mb-4">
-                Tùy tính năng bạn sử dụng, Vun Vén có thể ghi nhận một số nhóm thông tin dưới đây để vận hành tài khoản, xử lý hạt gạo thưởng, hỗ trợ người dùng và giảm gian lận:
-              </p>
-              <ul className="list-disc list-inside text-gray-700 space-y-2">
-                <li>Thông tin tài khoản: email, số điện thoại, họ tên, ảnh đại diện và mã giới thiệu nếu có.</li>
-                <li>Hạt gạo thưởng và đổi thưởng: đơn hàng, yêu cầu tra soát, lịch sử cashback, thông tin ngân hàng và yêu cầu đổi thưởng.</li>
-                <li>Nội dung bạn tạo: bài viết, bình luận, tin nhắn, ticket hỗ trợ, hình ảnh hoặc tệp đính kèm.</li>
-                <li>Thiết bị và định danh kỹ thuật: userId, tài khoản OAuth, token thông báo đẩy, thiết bị, hệ điều hành và phiên bản app.</li>
-                <li>Dữ liệu sử dụng: lượt bấm link, nguồn tracking, tương tác với deal/campaign, IP, user-agent và lịch sử đăng nhập.</li>
-                <li>Dữ liệu vận hành: log lỗi, log bảo mật, sự kiện chống lạm dụng, IP bị chặn hoặc được cho phép.</li>
-              </ul>
-              <p className="text-gray-700 leading-relaxed mt-4">
-                Vun Vén không lưu mật khẩu dạng thô và không hiển thị token/secret gốc trong công cụ quản trị. Các thông tin nhạy cảm như tài khoản ngân hàng hoặc token thiết bị được che bớt khi không cần xem đầy đủ.
-              </p>
-            </section>
-
-            {/* Mục 1 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                  <Database className="w-5 h-5 text-red-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">1. Dữ liệu cá nhân chúng tôi thu thập</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Theo Điều 2, Nghị định 13/2023/NĐ-CP, "Dữ liệu cá nhân" là thông tin dưới dạng ký hiệu, 
-                chữ viết, chữ số, hình ảnh, âm thanh hoặc dạng tương tự gắn liền với một con người cụ thể. 
-                Chúng tôi thu thập các loại dữ liệu sau:
-              </p>
-
-              <div className="space-y-4">
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">1.1. Dữ liệu cá nhân cơ bản:</h3>
-                  <ul className="list-disc list-inside text-gray-600 space-y-1">
-                    <li>Họ và tên đầy đủ theo giấy tờ tùy thân</li>
-                    <li>Địa chỉ email và số điện thoại di động</li>
-                    <li>Ngày tháng năm sinh</li>
-                    <li>Giới tính</li>
-                    <li>Địa chỉ thường trú (nếu cần cho mục đích thanh toán)</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">1.2. Dữ liệu tài chính:</h3>
-                  <ul className="list-disc list-inside text-gray-600 space-y-1">
-                    <li>Thông tin tài khoản ngân hàng (số tài khoản, tên ngân hàng, chi nhánh)</li>
-                    <li>Lịch sử giao dịch hạt gạo thưởng và đổi thưởng trên nền tảng</li>
-                    <li>Số dư tài khoản Vun Vén</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">1.3. Dữ liệu kỹ thuật:</h3>
-                  <ul className="list-disc list-inside text-gray-600 space-y-1">
-                    <li>Địa chỉ IP, loại trình duyệt, hệ điều hành</li>
-                    <li>Cookies và các công nghệ theo dõi tương tự</li>
-                    <li>Thông tin thiết bị (device ID, model, phiên bản OS)</li>
-                    <li>Dữ liệu nhấp chuột (click tracking) để ghi nhận hạt gạo thưởng</li>
-                    <li>Thời gian truy cập, trang đã xem, hành vi sử dụng</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">1.4. Dữ liệu từ bên thứ ba:</h3>
-                  <ul className="list-disc list-inside text-gray-600 space-y-1">
-                    <li>Thông tin từ tài khoản mạng xã hội (Facebook, Google) khi đăng nhập</li>
-                    <li>Dữ liệu giao dịch từ đối tác thương nhân</li>
-                    <li>Thông tin xác minh danh tính từ đơn vị cung cấp dịch vụ KYC</li>
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            {/* Mục 2 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <Eye className="w-5 h-5 text-blue-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">2. Mục đích xử lý dữ liệu</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Theo Điều 3, Nghị định 13/2023/NĐ-CP, chúng tôi chỉ xử lý dữ liệu cá nhân cho các mục đích 
-                sau đây và đã được bạn đồng ý:
-              </p>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="p-4 border border-gray-200 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">Quản lý dịch vụ:</h3>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Tạo và quản lý tài khoản người dùng</li>
-                    <li>• Theo dõi và ghi nhận hạt gạo thưởng từ giao dịch</li>
-                    <li>• Xử lý yêu cầu đổi thưởng về tài khoản ngân hàng</li>
-                    <li>• Cung cấp hỗ trợ khách hàng</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">Cải thiện dịch vụ:</h3>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Phân tích hành vi người dùng để tối ưu trải nghiệm</li>
-                    <li>• Phát triển tính năng và sản phẩm mới</li>
-                    <li>• Cá nhân hóa nội dung và ưu đãi</li>
-                    <li>• Nghiên cứu thị trường</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">Marketing & Truyền thông:</h3>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Gửi thông báo về ưu đãi, khuyến mãi</li>
-                    <li>• Email marketing (có thể từ chối bất cứ lúc nào)</li>
-                    <li>• Thông báo đẩy (push notification)</li>
-                    <li>• Quảng cáo có nhắm mục tiêu</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">Bảo mật & Tuân thủ:</h3>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Phát hiện và ngăn chặn gian lận</li>
-                    <li>• Xác minh danh tính người dùng</li>
-                    <li>• Tuân thủ nghĩa vụ pháp lý và thuế</li>
-                    <li>• Hợp tác với cơ quan có thẩm quyền khi được yêu cầu</li>
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            {/* Mục 3 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                  <Lock className="w-5 h-5 text-green-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">3. Biện pháp bảo mật</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Theo Điều 26, Nghị định 13/2023/NĐ-CP, chúng tôi áp dụng các biện pháp kỹ thuật và tổ chức 
-                phù hợp để bảo vệ dữ liệu cá nhân:
-              </p>
-
-              <div className="space-y-3">
-                <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-900">Mã hóa SSL/TLS 256-bit:</span>
-                    <span className="text-gray-600"> Tất cả dữ liệu truyền tải được mã hóa theo tiêu chuẩn ngành</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-900">Mã hóa mật khẩu bcrypt:</span>
-                    <span className="text-gray-600"> Mật khẩu không được lưu dưới dạng văn bản thuần</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-900">Hệ thống tường lửa đa lớp:</span>
-                    <span className="text-gray-600"> Bảo vệ máy chủ khỏi các cuộc tấn công mạng</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-900">Kiểm soát truy cập:</span>
-                    <span className="text-gray-600"> Chỉ nhân viên có thẩm quyền mới được truy cập dữ liệu</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-900">Giám sát 24/7:</span>
-                    <span className="text-gray-600"> Hệ thống phát hiện xâm nhập và cảnh báo tự động</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-900">Sao lưu dữ liệu định kỳ:</span>
-                    <span className="text-gray-600"> Đảm bảo khôi phục dữ liệu trong trường hợp sự cố</span>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Mục 4 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-purple-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">4. Chia sẻ dữ liệu với bên thứ ba</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                <strong>Chúng tôi không bán dữ liệu cá nhân của bạn.</strong> Tuy nhiên, để cung cấp dịch vụ, 
-                chúng tôi có thể chia sẻ dữ liệu trong các trường hợp sau:
-              </p>
-
-              <div className="space-y-4">
-                <div className="p-4 border-l-4 border-orange-500 bg-orange-50">
-                  <h3 className="font-semibold text-gray-900 mb-2">Đối tác thương nhân:</h3>
-                  <p className="text-gray-600 text-sm">
-                    Chia sẻ mã đơn hàng, thông tin giao dịch để xác nhận và ghi nhận hạt gạo thưởng. 
-                    Không chia sẻ thông tin cá nhân nhạy cảm như số tài khoản ngân hàng.
-                  </p>
-                </div>
-
-                <div className="p-4 border-l-4 border-blue-500 bg-blue-50">
-                  <h3 className="font-semibold text-gray-900 mb-2">Đối tác thanh toán:</h3>
-                  <p className="text-gray-600 text-sm">
-                    Ngân hàng và cổng thanh toán để xử lý yêu cầu đổi thưởng của bạn. 
-                    Được mã hóa và tuân thủ tiêu chuẩn PCI DSS.
-                  </p>
-                </div>
-
-                <div className="p-4 border-l-4 border-green-500 bg-green-50">
-                  <h3 className="font-semibold text-gray-900 mb-2">Nhà cung cấp dịch vụ:</h3>
-                  <p className="text-gray-600 text-sm">
-                    Hosting, phân tích dữ liệu, email marketing. Các bên này bị ràng buộc bởi 
-                    thỏa thuận bảo mật và chỉ được sử dụng dữ liệu cho mục đích cung cấp dịch vụ cho VunVen.
-                  </p>
-                </div>
-
-                <div className="p-4 border-l-4 border-red-500 bg-red-50">
-                  <h3 className="font-semibold text-gray-900 mb-2">Cơ quan có thẩm quyền:</h3>
-                  <p className="text-gray-600 text-sm">
-                    Theo yêu cầu của cơ quan nhà nước có thẩm quyền theo quy định pháp luật, 
-                    bao gồm cơ quan thuế, công an, tòa án khi có lệnh/quyết định hợp pháp.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Mục 5 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-yellow-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">5. Cookies và công nghệ theo dõi</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Cookies là tệp dữ liệu nhỏ được lưu trên thiết bị của bạn. Chúng tôi sử dụng cookies để:
-              </p>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr className="bg-gray-100">
-                      <th className="border border-gray-300 px-4 py-2 text-left">Loại Cookie</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Mục đích</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Thời hạn</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="border border-gray-300 px-4 py-2 font-medium">Thiết yếu</td>
-                      <td className="border border-gray-300 px-4 py-2">Duy trì phiên đăng nhập, bảo mật</td>
-                      <td className="border border-gray-300 px-4 py-2">Phiên làm việc</td>
-                    </tr>
-                    <tr className="bg-gray-50">
-                      <td className="border border-gray-300 px-4 py-2 font-medium">Theo dõi giao dịch</td>
-                      <td className="border border-gray-300 px-4 py-2">Ghi nhận nhấp chuột và hạt gạo thưởng</td>
-                      <td className="border border-gray-300 px-4 py-2">30 ngày</td>
-                    </tr>
-                    <tr>
-                      <td className="border border-gray-300 px-4 py-2 font-medium">Phân tích</td>
-                      <td className="border border-gray-300 px-4 py-2">Google Analytics, thống kê truy cập</td>
-                      <td className="border border-gray-300 px-4 py-2">2 năm</td>
-                    </tr>
-                    <tr className="bg-gray-50">
-                      <td className="border border-gray-300 px-4 py-2 font-medium">Quảng cáo</td>
-                      <td className="border border-gray-300 px-4 py-2">Facebook Pixel, quảng cáo nhắm mục tiêu</td>
-                      <td className="border border-gray-300 px-4 py-2">90 ngày</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="mt-4 p-4 bg-yellow-50 rounded-lg">
-                <p className="text-sm text-gray-700">
-                  <strong>⚠️ Lưu ý quan trọng:</strong> Việc tắt cookies có thể khiến chúng tôi không thể 
-                  theo dõi giao dịch của bạn và <strong>bạn sẽ không nhận được nhận hạt gạo</strong> từ các đơn hàng. 
-                  Vui lòng bật cookies khi sử dụng Vun Vén để đảm bảo hạt gạo thưởng được ghi nhận.
-                </p>
-              </div>
-            </section>
-
-            {/* Mục 6 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
-                  <UserCheck className="w-5 h-5 text-teal-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">6. Quyền của chủ thể dữ liệu</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Theo Điều 9, Nghị định 13/2023/NĐ-CP, bạn có các quyền sau đối với dữ liệu cá nhân của mình:
-              </p>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">🔍 Quyền được biết</h3>
-                  <p className="text-sm text-gray-600">
-                    Được biết về việc xử lý dữ liệu cá nhân của mình, trừ trường hợp pháp luật có quy định khác.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">✅ Quyền đồng ý</h3>
-                  <p className="text-sm text-gray-600">
-                    Đồng ý hoặc không đồng ý cho phép xử lý dữ liệu cá nhân, trừ trường hợp pháp luật có quy định khác.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">📂 Quyền truy cập</h3>
-                  <p className="text-sm text-gray-600">
-                    Truy cập để xem, chỉnh sửa dữ liệu cá nhân của mình đang được lưu trữ.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">🚫 Quyền rút lại đồng ý</h3>
-                  <p className="text-sm text-gray-600">
-                    Rút lại sự đồng ý bất cứ lúc nào. Việc rút lại không ảnh hưởng đến tính hợp pháp của việc xử lý trước đó.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">🗑️ Quyền xóa dữ liệu</h3>
-                  <p className="text-sm text-gray-600">
-                    Yêu cầu xóa dữ liệu cá nhân trong các trường hợp theo quy định của pháp luật.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">⏸️ Quyền hạn chế xử lý</h3>
-                  <p className="text-sm text-gray-600">
-                    Yêu cầu hạn chế xử lý dữ liệu cá nhân của mình trong một số trường hợp.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">📤 Quyền cung cấp dữ liệu</h3>
-                  <p className="text-sm text-gray-600">
-                    Yêu cầu cung cấp cho mình dữ liệu cá nhân đã cung cấp theo định dạng phù hợp.
-                  </p>
-                </div>
-
-                <div className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 transition-colors">
-                  <h3 className="font-semibold text-gray-900 mb-2">⚖️ Quyền khiếu nại</h3>
-                  <p className="text-sm text-gray-600">
-                    Khiếu nại, tố cáo hoặc khởi kiện theo quy định của pháp luật về bảo vệ dữ liệu cá nhân.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 p-4 bg-red-50 rounded-lg border border-red-200">
-                <p className="text-sm text-gray-700">
-                  <strong>⚠️ Lưu ý:</strong> Việc yêu cầu xóa dữ liệu hoặc rút lại đồng ý có thể dẫn đến việc 
-                  chúng tôi không thể tiếp tục cung cấp dịch vụ và <strong>số dư hạt gạo thưởng chưa rút có thể bị mất</strong>. 
-                  Vui lòng rút hết số dư trước khi yêu cầu xóa tài khoản.
-                </p>
-              </div>
-            </section>
-
-            {/* Mục 7 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-                  <span className="text-indigo-600 font-bold">⏱️</span>
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">7. Thời hạn lưu trữ dữ liệu</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Chúng tôi lưu trữ dữ liệu cá nhân theo các nguyên tắc sau:
-              </p>
-
-              <ul className="space-y-2 text-gray-600">
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span><strong>Dữ liệu tài khoản:</strong> Trong suốt thời gian tài khoản còn hoạt động và 5 năm sau khi đóng tài khoản (theo quy định kế toán)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span><strong>Dữ liệu giao dịch:</strong> 10 năm theo quy định của Luật Kế toán 2015</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span><strong>Dữ liệu marketing:</strong> Cho đến khi bạn từ chối nhận thông tin</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span><strong>Dữ liệu kỹ thuật:</strong> 2 năm hoặc theo thời hạn cookies</span>
-                </li>
-              </ul>
-            </section>
-
-            {/* Mục 8 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
-                  <span className="text-pink-600 font-bold">🌏</span>
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">8. Chuyển giao dữ liệu ra nước ngoài</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Theo Điều 25, Nghị định 13/2023/NĐ-CP, việc chuyển dữ liệu cá nhân ra nước ngoài chỉ được 
-                thực hiện khi đáp ứng các điều kiện sau:
-              </p>
-
-              <ul className="space-y-2 text-gray-600">
-                <li className="flex items-start gap-2">
-                  <span className="text-green-500 mt-1">✓</span>
-                  <span>Có sự đồng ý của chủ thể dữ liệu</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-500 mt-1">✓</span>
-                  <span>Quốc gia tiếp nhận có mức độ bảo vệ dữ liệu tương đương hoặc cao hơn Việt Nam</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-500 mt-1">✓</span>
-                  <span>Có các biện pháp bảo vệ dữ liệu phù hợp (hợp đồng mẫu, quy tắc nội bộ)</span>
-                </li>
-              </ul>
-
-              <p className="text-gray-600 mt-4">
-                Một số dữ liệu có thể được lưu trữ trên máy chủ đặt tại Singapore và Hoa Kỳ 
-                (Amazon Web Services, Google Cloud Platform) với các biện pháp bảo vệ theo tiêu chuẩn quốc tế.
-              </p>
-            </section>
-
-            {/* Mục 9 */}
-            <section className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center">
-                  <span className="text-cyan-600 font-bold">📝</span>
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">9. Thay đổi chính sách</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Chúng tôi có thể cập nhật Chính sách Bảo mật này để phản ánh các thay đổi trong hoạt động 
-                kinh doanh hoặc yêu cầu pháp lý. Khi có thay đổi quan trọng:
-              </p>
-
-              <ul className="space-y-2 text-gray-600">
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span>Chúng tôi sẽ thông báo qua email hoặc thông báo trên website ít nhất 7 ngày trước khi có hiệu lực</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span>Phiên bản cập nhật sẽ được đăng tải trên trang này với ngày có hiệu lực mới</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-1">•</span>
-                  <span>Việc tiếp tục sử dụng dịch vụ sau ngày có hiệu lực được coi là chấp nhận chính sách mới</span>
-                </li>
-              </ul>
-            </section>
-
-            {/* Mục 10 - Liên hệ */}
-            <section className="mb-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <Mail className="w-5 h-5 text-orange-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">10. Liên hệ</h2>
-              </div>
-              
-              <p className="text-gray-600 mb-4">
-                Nếu bạn có câu hỏi hoặc yêu cầu liên quan đến dữ liệu cá nhân, vui lòng liên hệ:
-              </p>
-
-              <div className="p-6 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl border border-orange-200">
-                <p className="text-gray-700">
-                  <strong>Email:</strong> vanhoang.forwork@gmail.com
-                </p>
-              </div>
-            </section>
-
-            {/* Luật điều chỉnh */}
-            <div className="mt-8 pt-8 border-t border-gray-200">
-              <h3 className="font-bold text-gray-900 mb-3">Luật điều chỉnh</h3>
-              <p className="text-sm text-gray-600">
-                Chính sách Bảo mật này được điều chỉnh và giải thích theo pháp luật Việt Nam, bao gồm 
-                Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, Luật An ninh mạng 2018, và các văn bản 
-                pháp luật liên quan. Mọi tranh chấp phát sinh sẽ được giải quyết tại Tòa án nhân dân có 
-                thẩm quyền tại Việt Nam.
-              </p>
-            </div>
-
-            {/* Link đến điều khoản */}
-            <div className="mt-6 text-center">
-              <Link 
-                href="/terms" 
-                className="text-orange-600 hover:text-orange-700 font-medium hover:underline"
-              >
-                Xem Điều khoản sử dụng →
-              </Link>
-            </div>
-          </FadeIn>
+          </section>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

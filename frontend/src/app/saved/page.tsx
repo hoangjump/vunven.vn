@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { showToast } from '@/components/Toast';
+import { getErrorMessage } from '@/lib/api';
 
 /* ===== Types ===== */
 interface SavedProduct {
@@ -55,6 +56,7 @@ interface CollectionData {
 const platformStyle: Record<string, { label: string; bg: string; text: string }> = {
   shopee: { label: 'Shopee', bg: 'bg-orange-100', text: 'text-orange-700' },
   lazada: { label: 'Lazada', bg: 'bg-blue-100', text: 'text-blue-700' },
+  tiki: { label: 'Tiki', bg: 'bg-sky-100', text: 'text-sky-700' },
   tiktok: { label: 'TikTok', bg: 'bg-gray-900', text: 'text-white' },
 };
 
@@ -99,17 +101,32 @@ export default function SavedPage() {
   // Drag & Drop
   const [draggingProductId, setDraggingProductId] = useState<number | null>(null);
   const [dragOverCollectionId, setDragOverCollectionId] = useState<number | null>(null);
+  const [productsError, setProductsError] = useState<string | null>(null);
+  const [collectionsError, setCollectionsError] = useState<string | null>(null);
 
   /* ===== Fetch ===== */
   const fetchProducts = useCallback(async () => {
     setLoadingProducts(true);
+    setProductsError(null);
     try {
       const url = `/saved-products?page=${productPage}&limit=10${filterPlatform ? `&platform=${filterPlatform}` : ''}`;
       const { data } = await api.get(url);
-      setProducts(data.data?.products || []);
-      setTotalProducts(data.data?.total || 0);
-    } catch {
-      /* silent */
+      const payload = data?.data || data;
+      const nextProducts = Array.isArray(payload?.products)
+        ? payload.products
+        : Array.isArray(payload?.items)
+          ? payload.items
+          : Array.isArray(payload)
+            ? payload
+            : [];
+      setProducts(nextProducts);
+      setTotalProducts(Number(payload?.total ?? payload?.count ?? nextProducts.length) || 0);
+    } catch (error) {
+      const message = getErrorMessage(error, 'Không thể tải sản phẩm đã lưu');
+      setProducts([]);
+      setTotalProducts(0);
+      setProductsError(message);
+      showToast(message, 'error');
     } finally {
       setLoadingProducts(false);
     }
@@ -117,11 +134,23 @@ export default function SavedPage() {
 
   const fetchCollections = useCallback(async () => {
     setLoadingCollections(true);
+    setCollectionsError(null);
     try {
       const { data } = await api.get('/collections/my');
-      setCollections(data.data || []);
-    } catch {
-      /* silent */
+      const payload = data?.data || data;
+      const nextCollections = Array.isArray(payload?.collections)
+        ? payload.collections
+        : Array.isArray(payload?.items)
+          ? payload.items
+          : Array.isArray(payload)
+            ? payload
+            : [];
+      setCollections(nextCollections);
+    } catch (error) {
+      const message = getErrorMessage(error, 'Không thể tải bộ sưu tập');
+      setCollections([]);
+      setCollectionsError(message);
+      showToast(message, 'error');
     } finally {
       setLoadingCollections(false);
     }
@@ -142,8 +171,9 @@ export default function SavedPage() {
       await api.patch(`/saved-products/${id}`, { name: editName.trim() });
       setEditingId(null);
       fetchProducts();
-    } catch {
-      /* silent */
+      showToast('Đã đổi tên sản phẩm', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể đổi tên sản phẩm'), 'error');
     }
   };
 
@@ -152,8 +182,9 @@ export default function SavedPage() {
     try {
       await api.delete(`/saved-products/${id}`);
       fetchProducts();
-    } catch {
-      /* silent */
+      showToast('Đã xoá sản phẩm đã lưu', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể xoá sản phẩm'), 'error');
     }
   };
 
@@ -170,8 +201,9 @@ export default function SavedPage() {
       setNewDesc('');
       setNewSlug('');
       fetchCollections();
-    } catch {
-      showToast('Không thể tạo bộ sưu tập. Slug có thể đã tồn tại.', 'error');
+      showToast('Đã tạo bộ sưu tập', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể tạo bộ sưu tập. Slug có thể đã tồn tại.'), 'error');
     }
   };
 
@@ -181,8 +213,9 @@ export default function SavedPage() {
       await api.delete(`/collections/${id}`);
       if (selectedCollection?.id === id) setSelectedCollection(null);
       fetchCollections();
-    } catch {
-      /* silent */
+      showToast('Đã xoá bộ sưu tập', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể xoá bộ sưu tập'), 'error');
     }
   };
 
@@ -192,8 +225,9 @@ export default function SavedPage() {
       setCollections((prev) =>
         prev.map((c) => (c.id === id ? { ...c, isPublic: !currentPublic } : c)),
       );
-    } catch {
-      /* silent */
+      showToast(!currentPublic ? 'Bộ sưu tập đã công khai' : 'Bộ sưu tập đã chuyển riêng tư', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể đổi trạng thái bộ sưu tập'), 'error');
     }
   };
 
@@ -203,8 +237,9 @@ export default function SavedPage() {
       setAddingProductId(null);
       fetchCollections();
       if (selectedCollection?.id === collectionId) loadCollectionDetail(collectionId);
-    } catch {
-      showToast('Sản phẩm đã có trong bộ sưu tập', 'warning');
+      showToast('Đã thêm vào bộ sưu tập', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Sản phẩm đã có trong bộ sưu tập'), 'warning');
     }
   };
 
@@ -213,8 +248,9 @@ export default function SavedPage() {
       await api.delete(`/collections/${collectionId}/items/${itemId}`);
       loadCollectionDetail(collectionId);
       fetchCollections();
-    } catch {
-      /* silent */
+      showToast('Đã xoá khỏi bộ sưu tập', 'success');
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể xoá sản phẩm khỏi bộ sưu tập'), 'error');
     }
   };
 
@@ -222,9 +258,9 @@ export default function SavedPage() {
     setLoadingDetail(true);
     try {
       const { data } = await api.get(`/collections/${id}`);
-      setSelectedCollection(data.data);
-    } catch {
-      /* silent */
+      setSelectedCollection(data?.data || data);
+    } catch (error) {
+      showToast(getErrorMessage(error, 'Không thể tải chi tiết bộ sưu tập'), 'error');
     } finally {
       setLoadingDetail(false);
     }
@@ -270,20 +306,24 @@ export default function SavedPage() {
 
   /* ===== Render ===== */
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen vv-cookpad-page">
       <div className="mx-auto max-w-7xl px-4 py-6 space-y-5">
         {/* Header */}
-        <div className="flex flex-col gap-3 border-b border-gray-200 pb-5 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-gray-950">
-              <ShoppingBag className="h-5 w-5 text-orange-500" />
-              Sản phẩm & bộ sưu tập
-            </h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Lưu sản phẩm, gom thành bộ sưu tập và chia sẻ khi cần.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-gray-200 bg-white text-sm shadow-sm">
+        <div className="overflow-hidden rounded-[2rem] border border-vv-border bg-white p-5 shadow-sm shadow-[rgba(45,33,24,0.06)] md:p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-vv-cream px-3 py-1 text-xs font-bold text-vv-soil">
+                <ShoppingBag className="h-3.5 w-3.5" />
+                Kho vun vén của bạn
+              </p>
+              <h1 className="text-3xl font-black tracking-tight text-gray-950 md:text-4xl">
+                Sản phẩm đã lưu & bộ sưu tập
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-gray-600">
+                Giữ lại món muốn mua, gom thành danh sách và quay lại săn hạt gạo khi giá đẹp.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-vv-border bg-vv-cream text-sm shadow-sm">
             <div className="border-r border-gray-100 px-4 py-2">
               <p className="text-xs text-gray-500">Sản phẩm</p>
               <p className="font-semibold text-gray-950">{totalProducts}</p>
@@ -294,6 +334,20 @@ export default function SavedPage() {
             </div>
           </div>
         </div>
+        </div>
+
+        {(productsError || collectionsError) && (
+          <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p className="font-semibold">Có lỗi khi tải dữ liệu đã lưu.</p>
+            <p className="mt-1">{productsError || collectionsError}</p>
+            <button
+              onClick={() => { fetchProducts(); fetchCollections(); }}
+              className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-600 shadow-sm"
+            >
+              Thử tải lại
+            </button>
+          </div>
+        )}
 
         {/* ===== MOBILE TABS (lg:hidden) ===== */}
         <div className="lg:hidden">
@@ -302,7 +356,7 @@ export default function SavedPage() {
               onClick={() => setTab('products')}
               className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                 tab === 'products'
-                  ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-md'
+                  ? 'bg-vv-orange text-white shadow-md'
                   : 'text-gray-500'
               }`}
             >
@@ -313,7 +367,7 @@ export default function SavedPage() {
               onClick={() => setTab('collections')}
               className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                 tab === 'collections'
-                  ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-md'
+                  ? 'bg-vv-orange text-white shadow-md'
                   : 'text-gray-500'
               }`}
             >
@@ -327,7 +381,7 @@ export default function SavedPage() {
             <div className="space-y-3">
               {/* Filter pills */}
               <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                {['', 'shopee', 'lazada', 'tiktok'].map((p) => (
+                {['', 'shopee', 'lazada', 'tiki', 'tiktok'].map((p) => (
                   <button
                     key={p}
                     onClick={() => { setFilterPlatform(p); setProductPage(1); }}
@@ -560,7 +614,7 @@ export default function SavedPage() {
 
             {/* Platform filter */}
             <div className="flex gap-2">
-              {['', 'shopee', 'lazada', 'tiktok'].map((p) => (
+              {['', 'shopee', 'lazada', 'tiki', 'tiktok'].map((p) => (
                 <button
                   key={p}
                   onClick={() => { setFilterPlatform(p); setProductPage(1); }}

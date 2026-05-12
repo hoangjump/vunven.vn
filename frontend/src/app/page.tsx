@@ -63,10 +63,11 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://vunven.vn/og-image.jpg?v=20260501',
+        url: 'https://vunven.vn/og-image.svg?v=20260503',
         width: 1200,
         height: 630,
         alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
+        type: 'image/svg+xml',
       },
     ],
   },
@@ -74,7 +75,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Vun Vén - Tích hạt gạo khi mua sắm online',
     description: 'Dán link, mua sắm và theo dõi hạt gạo thưởng từ các cửa hàng đối tác.',
-    images: ['https://vunven.vn/og-image.jpg?v=20260501'],
+    images: ['https://vunven.vn/og-image.svg?v=20260503'],
   },
   alternates: {
     canonical: 'https://vunven.vn',

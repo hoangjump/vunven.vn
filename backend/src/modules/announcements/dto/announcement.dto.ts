@@ -22,6 +22,10 @@ export class CreateAnnouncementDto {
   icon?: string;
 
   @IsOptional()
+  @IsString()
+  imageUrl?: string;
+
+  @IsOptional()
   @IsBoolean()
   isPinned?: boolean;
 
@@ -46,6 +50,10 @@ export class UpdateAnnouncementDto {
   @IsOptional()
   @IsString()
   icon?: string;
+
+  @IsOptional()
+  @IsString()
+  imageUrl?: string;
 
   @IsOptional()
   @IsBoolean()

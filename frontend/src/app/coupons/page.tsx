@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://vunven.vn/og-image.jpg',
+        url: 'https://vunven.vn/og-image.svg?v=20260503',
         width: 1200,
         height: 630,
         alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Mã Giảm Giá Hot - Voucher Shopee, Lazada, Tiki',
     description: 'Tổng hợp mã giảm giá, voucher hot nhất. Tiết kiệm tối đa!',
-    images: ['https://vunven.vn/og-image.jpg'],
+    images: ['https://vunven.vn/og-image.svg?v=20260503'],
   },
   alternates: {
     canonical: 'https://vunven.vn/coupons',

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -24,6 +25,18 @@ export class CreateAccessTradeCampaignLinkDto {
   @IsString()
   @MaxLength(100)
   campaignId: string;
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  configId?: number;
+
+  @ApiPropertyOptional({ example: 'lazada', enum: ['lazada', 'tiktokshop', 'tiki'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['lazada', 'tiktokshop', 'tiki'])
+  platformCode?: 'lazada' | 'tiktokshop' | 'tiki';
 
   @ApiProperty({
     example: 'https://zalo.me/s/327411629127312067/games/affiliate',

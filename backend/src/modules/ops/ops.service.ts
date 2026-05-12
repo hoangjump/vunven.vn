@@ -1,6 +1,8 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AdminAuditLog } from '@modules/admin/entities/admin-audit-log.entity';
+import { AdminAuditService } from '@modules/admin/admin-audit.service';
+import { SessionService } from '@modules/auth/session.service';
 import { UserLoginHistory } from '@modules/auth/entities/user-login-history.entity';
 import { UserSession } from '@modules/auth/entities/user-session.entity';
 import { CashbackTransaction } from '@modules/cashback/entities/cashback-transaction.entity';
@@ -17,7 +19,7 @@ import { StaffPermission } from '@modules/users/entities/staff-permission.entity
 import { User } from '@modules/users/entities/user.entity';
 import { WithdrawalRequest } from '@modules/withdrawal/entities/withdrawal-request.entity';
 import { TransactionStatus, WithdrawalStatus } from '@common/interfaces';
-import { DataSource, In, MoreThan, Repository } from 'typeorm';
+import { DataSource, In, MoreThan, Not, Repository } from 'typeorm';
 import { OPS_DATA_INVENTORY } from './ops-data-inventory';
 
 type ViewerRole = 'super_admin' | 'admin' | 'support' | 'staff' | 'moderator' | string;
@@ -43,6 +45,8 @@ export class OpsService {
     @InjectRepository(AdminAuditLog) private readonly auditLogs: Repository<AdminAuditLog>,
     @InjectRepository(StaffPermission) private readonly staffPermissions: Repository<StaffPermission>,
     private readonly dataSource: DataSource,
+    private readonly sessionService: SessionService,
+    private readonly auditService: AdminAuditService,
   ) {}
 
   async assertPermission(
@@ -119,6 +123,27 @@ export class OpsService {
     };
   }
 
+  async getSecurityQueue(limit = 20) {
+    const [events, alerts] = await Promise.all([
+      this.securityEvents.find({
+        where: { resolved: false },
+        order: { createdAt: 'DESC' },
+        take: limit,
+      }),
+      this.securityAlerts.find({
+        where: { isResolved: false },
+        order: { createdAt: 'DESC' },
+        take: limit,
+      }),
+    ]);
+
+    return {
+      generatedAt: new Date().toISOString(),
+      events,
+      alerts,
+    };
+  }
+
   async getUserSummary(userId: number, viewerRole: ViewerRole) {
     const user = await this.users.findOne({ where: { userId } });
     if (!user) throw new NotFoundException('User not found');
@@ -189,6 +214,32 @@ export class OpsService {
     };
   }
 
+  async revokeUserSessions(
+    userId: number,
+    adminUser: { userId?: number; sub?: number },
+    reason: string | undefined,
+    requestInfo?: { ipAddress?: string; userAgent?: string },
+  ) {
+    const user = await this.users.findOne({ where: { userId } });
+    if (!user) throw new NotFoundException('User not found');
+
+    const activeBefore = await this.sessions.count({
+      where: { userId, isRevoked: false },
+    });
+    await this.sessionService.revokeAllSessionsForUser(userId);
+    await this.auditService.log({
+      adminUserId: adminUser.userId || adminUser.sub || 0,
+      action: 'ops_revoke_user_sessions',
+      targetType: 'user',
+      targetId: userId.toString(),
+      details: { reason: reason || null, activeBefore },
+      ipAddress: requestInfo?.ipAddress,
+      userAgent: requestInfo?.userAgent,
+    });
+
+    return { revokedSessions: activeBefore };
+  }
+
   async getUserTimeline(userId: number) {
     const user = await this.users.findOne({ where: { userId } });
     if (!user) throw new NotFoundException('User not found');
@@ -227,33 +278,151 @@ export class OpsService {
 
   async getRiskUsers(limit = 50) {
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const failedRows = await this.loginHistory
       .createQueryBuilder('h')
       .select('h.email', 'email')
       .addSelect('MAX(h.user_id)', 'userId')
       .addSelect('COUNT(*)', 'failedCount')
       .addSelect('COUNT(DISTINCT h.ip_address)', 'ipCount')
+      .addSelect('MAX(h.created_at)', 'lastRiskAt')
       .where('h.status IN (:...statuses)', { statuses: ['failed', 'locked', 'blocked'] })
       .andWhere('h.created_at > :since', { since: dayAgo })
       .groupBy('h.email')
       .orderBy('COUNT(*)', 'DESC')
       .limit(limit)
-      .getRawMany<{ email: string; userId: string | null; failedCount: string; ipCount: string }>();
+      .getRawMany<{ email: string; userId: string | null; failedCount: string; ipCount: string; lastRiskAt: Date }>();
 
-    const userIds = failedRows.map((row) => Number(row.userId)).filter(Boolean);
-    const users = userIds.length
-      ? await this.users.find({ where: { userId: In(userIds) }, select: ['userId', 'email', 'fullName', 'role', 'accountStatus', 'createdAt'] })
+    const failedUserIds = failedRows.map((row) => Number(row.userId)).filter(Boolean);
+    const eventRows = await this.securityEvents
+      .createQueryBuilder('event')
+      .select('event.user_id', 'userId')
+      .addSelect('COUNT(*)', 'unresolvedCount')
+      .addSelect('MAX(event.created_at)', 'lastRiskAt')
+      .where('event.resolved = false')
+      .andWhere('event.user_id IS NOT NULL')
+      .andWhere('event.created_at > :since', { since: weekAgo })
+      .groupBy('event.user_id')
+      .orderBy('COUNT(*)', 'DESC')
+      .limit(limit)
+      .getRawMany<{ userId: string; unresolvedCount: string; lastRiskAt: Date }>();
+    const eventUserIds = eventRows.map((row) => Number(row.userId)).filter(Boolean);
+
+    const deletionUsers = await this.users.find({
+      where: { accountStatus: 'deletion_scheduled' },
+      select: ['userId', 'email', 'fullName', 'role', 'accountStatus', 'createdAt'],
+      take: limit,
+      order: { scheduledDeletionAt: 'ASC' },
+    });
+
+    const riskUserIds = Array.from(
+      new Set([
+        ...failedUserIds,
+        ...eventUserIds,
+        ...deletionUsers.map((user) => user.userId),
+      ]),
+    ).slice(0, limit * 2);
+    const users = riskUserIds.length
+      ? await this.users.find({
+          where: { userId: In(riskUserIds) },
+          select: ['userId', 'email', 'fullName', 'role', 'accountStatus', 'createdAt'],
+        })
       : [];
     const usersById = new Map(users.map((user) => [user.userId, user]));
+    for (const user of deletionUsers) usersById.set(user.userId, user);
+
+    const failedByUserId = new Map(
+      failedRows
+        .filter((row) => row.userId)
+        .map((row) => [Number(row.userId), row]),
+    );
+    const unresolvedEventsByUserId = new Map(
+      eventRows.map((row) => [Number(row.userId), row]),
+    );
+    const sessionCounts = riskUserIds.length
+      ? await this.sessions
+          .createQueryBuilder('session')
+          .select('session.user_id', 'userId')
+          .addSelect('COUNT(*)', 'count')
+          .where('session.user_id IN (:...userIds)', { userIds: riskUserIds })
+          .andWhere('session.is_revoked = false')
+          .groupBy('session.user_id')
+          .getRawMany<{ userId: string; count: string }>()
+      : [];
+    const deviceCounts = riskUserIds.length
+      ? await this.devices
+          .createQueryBuilder('device')
+          .select('device.user_id', 'userId')
+          .addSelect('COUNT(*)', 'count')
+          .where('device.user_id IN (:...userIds)', { userIds: riskUserIds })
+          .andWhere('device.last_active_at > :since', { since: weekAgo })
+          .groupBy('device.user_id')
+          .getRawMany<{ userId: string; count: string }>()
+      : [];
+    const sessionCountByUserId = new Map(sessionCounts.map((row) => [Number(row.userId), Number(row.count)]));
+    const deviceCountByUserId = new Map(deviceCounts.map((row) => [Number(row.userId), Number(row.count)]));
+
+    const emailOnlyRisks = failedRows
+      .filter((row) => !row.userId)
+      .map((row) => ({
+        user: { email: row.email },
+        failedLoginCount24h: Number(row.failedCount),
+        distinctIpCount24h: Number(row.ipCount),
+        unresolvedSecurityEvents: 0,
+        activeSessions: 0,
+        activeDevices7d: 0,
+        deletionScheduled: false,
+        riskScore: Math.min(100, Number(row.failedCount) * 10 + Number(row.ipCount) * 5),
+        lastRiskAt: row.lastRiskAt,
+        reasons: ['failed_login_burst'],
+      }));
+
+    const userRisks = riskUserIds.map((userId) => {
+      const user = usersById.get(userId) || { userId, accountStatus: null };
+      const failed = failedByUserId.get(userId);
+      const unresolved = unresolvedEventsByUserId.get(userId);
+      const failedLoginCount24h = Number(failed?.failedCount || 0);
+      const distinctIpCount24h = Number(failed?.ipCount || 0);
+      const unresolvedSecurityEvents = Number(unresolved?.unresolvedCount || 0);
+      const activeSessions = sessionCountByUserId.get(userId) || 0;
+      const activeDevices7d = deviceCountByUserId.get(userId) || 0;
+      const deletionScheduled = user.accountStatus === 'deletion_scheduled';
+      const reasons = [
+        failedLoginCount24h > 0 ? 'failed_login_burst' : null,
+        unresolvedSecurityEvents > 0 ? 'unresolved_security_events' : null,
+        distinctIpCount24h >= 3 ? 'multi_ip_failures' : null,
+        deletionScheduled ? 'deletion_scheduled' : null,
+      ].filter(Boolean);
+      const riskScore = Math.min(
+        100,
+        failedLoginCount24h * 10 +
+          distinctIpCount24h * 5 +
+          unresolvedSecurityEvents * 20 +
+          (deletionScheduled ? 15 : 0),
+      );
+      const lastRiskAt = [failed?.lastRiskAt, unresolved?.lastRiskAt]
+        .filter(Boolean)
+        .sort((a, b) => new Date(b as Date).getTime() - new Date(a as Date).getTime())[0] || null;
+
+      return {
+        user,
+        failedLoginCount24h,
+        distinctIpCount24h,
+        unresolvedSecurityEvents,
+        activeSessions,
+        activeDevices7d,
+        deletionScheduled,
+        riskScore,
+        lastRiskAt,
+        reasons,
+      };
+    });
 
     return {
       generatedAt: new Date().toISOString(),
-      users: failedRows.map((row) => ({
-        user: row.userId ? usersById.get(Number(row.userId)) || { userId: Number(row.userId), email: row.email } : { email: row.email },
-        failedLoginCount24h: Number(row.failedCount),
-        distinctIpCount24h: Number(row.ipCount),
-        reasons: ['failed_login_burst'],
-      })),
+      users: [...userRisks, ...emailOnlyRisks]
+        .sort((a, b) => b.riskScore - a.riskScore)
+        .slice(0, limit),
     };
   }
 

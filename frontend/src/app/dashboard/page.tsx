@@ -74,6 +74,8 @@ export default function DashboardPage() {
   const [copied, setCopied] = useState(false);
   const [linkError, setLinkError] = useState('');
   const [showQr, setShowQr] = useState(false);
+  const [showLinkOptions, setShowLinkOptions] = useState(false);
+  const [showPriceHistory, setShowPriceHistory] = useState(false);
   const [rankInfo, setRankInfo] = useState<UserRankInfo | null>(null);
   const [coinBalance, setCoinBalance] = useState<CoinBalance | null>(null);
   const [isTikTokLink, setIsTikTokLink] = useState(false); // Track if current link is TikTok
@@ -94,6 +96,27 @@ export default function DashboardPage() {
   const avatarSrc = user?.avatar || (user?.email
     ? `https://www.gravatar.com/avatar/${encodeURIComponent(user.email.toLowerCase().trim())}?s=96&d=identicon`
     : '');
+  const availableRice = coinBalance?.coinBalance || 0;
+  const goalJars = [
+    {
+      name: 'Bữa cơm gia đình',
+      target: 120000,
+      current: Math.min(availableRice, 72000),
+      tone: 'from-orange-100 to-amber-50',
+    },
+    {
+      name: 'Tiết kiệm tháng này',
+      target: 200000,
+      current: Math.min(Math.floor(availableRice * 0.45), 98000),
+      tone: 'from-emerald-100 to-teal-50',
+    },
+    {
+      name: 'Món quà nhỏ',
+      target: 80000,
+      current: Math.min(Math.floor(availableRice * 0.28), 36000),
+      tone: 'from-rose-100 to-pink-50',
+    },
+  ];
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -214,6 +237,8 @@ export default function DashboardPage() {
     setIsTikTokLink(false);
     setIsLazadaLink(false);
     setTiktokProductInfo(null);
+    setShowLinkOptions(false);
+    setShowPriceHistory(false);
 
     try {
       let affiliateLink = '';
@@ -357,8 +382,8 @@ export default function DashboardPage() {
       <FadeIn direction="down" delay={0}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-muted-foreground">Trang chủ / Tổng quan</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">Tổng quan</h1>
+            <p className="text-sm text-muted-foreground">Trang chủ / Hũ gạo</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">Gom hạt gạo cho mục tiêu của bạn</h1>
           </div>
           <Button asChild variant="ghost" className="hidden rounded-xl sm:inline-flex">
             <Link href="/merchants">
@@ -397,11 +422,11 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <p className="mt-1 max-w-xl text-sm text-muted-foreground md:text-base">
-                  Dán link mua sắm, theo dõi hạt gạo chờ duyệt và quản lý cashback của bạn tại một nơi.
+                  Dán link mua sắm, theo dõi hạt gạo chờ về và chọn hũ mục tiêu để vun vén từng việc nhỏ trong nhà.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button asChild size="sm" className="rounded-xl bg-orange-500 hover:bg-orange-600">
-                    <Link href="/transactions">Xem giao dịch</Link>
+                    <Link href="/transactions">Lịch sử nhận gạo</Link>
                   </Button>
                   <Button asChild size="sm" variant="outline" className="rounded-xl">
                     <Link href="/rank">Xem hạng thành viên</Link>
@@ -483,139 +508,111 @@ export default function DashboardPage() {
           
           {/* Generated link */}
           {generatedLink && (
-            <motion.div 
-              className="mx-4 mb-4 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm md:mx-6 md:p-4"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
+            <motion.div
+              className="mx-4 mb-4 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-3 md:mx-6 md:p-4"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              {/* TikTok Product Info */}
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="min-w-0 flex-1">
+                  <p className="mb-1 text-sm font-semibold text-emerald-800">
+                    Link nhận hạt gạo {isTikTokLink ? 'TikTok Shop' : isLazadaLink ? 'Lazada' : ''} đã sẵn sàng
+                  </p>
+                  <a
+                    href={displayLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-xl border border-emerald-100 bg-white px-3 py-2 font-mono text-sm text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-50/60"
+                  >
+                    <span className="break-all">{displayLink}</span>
+                  </a>
+                </div>
+
+                <div className="flex flex-wrap gap-2 lg:justify-end">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCopyLink}
+                    className="h-10 rounded-xl bg-white"
+                  >
+                    {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                    {copied ? 'Đã copy' : 'Copy link'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-10 rounded-xl bg-green-600 hover:bg-green-700"
+                    asChild
+                  >
+                    <a href={displayLink} target="_blank" rel="noopener noreferrer">
+                      Mua ngay
+                    </a>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowLinkOptions(!showLinkOptions)}
+                    className="h-10 rounded-xl px-3 text-gray-600 hover:bg-white"
+                  >
+                    Thêm
+                  </Button>
+                </div>
+              </div>
+
+              {showLinkOptions && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-white p-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowQr(true)}
+                    className="h-9 rounded-lg"
+                  >
+                    <QrCode className="mr-2 h-4 w-4" />
+                    QR
+                  </Button>
+                  {!isTikTokLink && !isLazadaLink && facebookShortUrl && normalShortUrl && (
+                    <Button
+                      size="sm"
+                      variant={useFacebookMode ? 'default' : 'outline'}
+                      onClick={() => setUseFacebookMode(!useFacebookMode)}
+                      className="h-9 rounded-lg"
+                    >
+                      {useFacebookMode ? 'Đang dùng link Facebook' : 'Đổi sang Facebook'}
+                    </Button>
+                  )}
+                </div>
+              )}
+
               {isTikTokLink && tiktokProductInfo && (
-                <div className="mb-4 p-3 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg border border-pink-100">
+                <div className="mt-3 rounded-xl border border-pink-100 bg-white p-3">
                   <div className="flex gap-3">
                     {tiktokProductInfo.productImage && (
-                      <img 
-                        src={tiktokProductInfo.productImage} 
+                      <img
+                        src={tiktokProductInfo.productImage}
                         alt={tiktokProductInfo.productName}
-                        className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                        className="h-14 w-14 flex-shrink-0 rounded-lg object-cover"
                       />
                     )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-800 line-clamp-2 mb-1">
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm font-medium text-gray-800">
                         {tiktokProductInfo.productName}
                       </p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="text-pink-600 font-semibold">
-                          {parseInt(tiktokProductInfo.productPrice.minimum_amount).toLocaleString('vi-VN')}₫
-                          {tiktokProductInfo.productPrice.maximum_amount !== tiktokProductInfo.productPrice.minimum_amount && (
-                            <span> - {parseInt(tiktokProductInfo.productPrice.maximum_amount).toLocaleString('vi-VN')}₫</span>
-                          )}
-                        </span>
-                        <span className="px-1.5 py-0.5 bg-green-100 text-green-700 rounded font-medium">
-                          🎁 Hoàn ~{tiktokProductInfo.estimatedCashback.toLocaleString('vi-VN')}₫
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-gray-400 mt-1 italic">
-                        * Giá trị hạt gạo thưởng chỉ là ước tính, giá trị thật sẽ được thông báo khi ghi nhận
+                      <p className="mt-1 text-xs font-semibold text-pink-600">
+                        {parseInt(tiktokProductInfo.productPrice.minimum_amount).toLocaleString('vi-VN')}₫
+                        {tiktokProductInfo.productPrice.maximum_amount !== tiktokProductInfo.productPrice.minimum_amount && (
+                          <span> - {parseInt(tiktokProductInfo.productPrice.maximum_amount).toLocaleString('vi-VN')}₫</span>
+                        )}
                       </p>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Lazada Product Info */}
               {isLazadaLink && (
-                <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-orange-50 rounded-lg border border-orange-100">
-                  <div className="flex gap-3 items-center">
-                    <img 
-                      src="https://img.logo.dev/lazada.vn?token=pk_X-1ZO13GSgeOoUrIuJ6GMQ" 
-                      alt="Lazada"
-                      className="w-12 h-12 rounded-lg object-contain flex-shrink-0 bg-white p-1"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-800">Sản phẩm Lazada</p>
-                      <p className="text-xs text-gray-500 mt-0.5">Hạt gạo thưởng sẽ được ghi nhận sau khi đơn hàng hoàn tất</p>
-                    </div>
-                  </div>
+                <div className="mt-3 rounded-xl border border-orange-100 bg-white p-3 text-sm text-gray-600">
+                  Hạt gạo Lazada sẽ được ghi nhận sau khi đơn hàng hoàn tất.
                 </div>
               )}
-
-              {/* Header với toggle */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <p className="text-sm font-medium text-green-700">
-                  ✅ Link nhận hạt gạo {isTikTokLink ? 'TikTok Shop' : isLazadaLink ? 'Lazada' : ''} của bạn:
-                </p>
-                
-                {/* Facebook Mode Toggle - Chỉ hiển thị cho Shopee */}
-                {!isTikTokLink && !isLazadaLink && facebookShortUrl && normalShortUrl && (
-                  <button
-                    onClick={() => setUseFacebookMode(!useFacebookMode)}
-                    className="flex items-center gap-2 self-start sm:self-auto"
-                  >
-                    <span className="text-xs text-gray-500">Link thường</span>
-                    <div className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${
-                      useFacebookMode ? 'bg-blue-500' : 'bg-gray-300'
-                    }`}>
-                      <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 flex items-center justify-center ${
-                        useFacebookMode ? 'translate-x-6' : 'translate-x-0.5'
-                      }`}>
-                        {useFacebookMode && (
-                          <svg className="h-3 w-3 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-                    <span className={`text-xs font-medium ${useFacebookMode ? 'text-blue-600' : 'text-gray-500'}`}>
-                      Facebook
-                    </span>
-                  </button>
-                )}
-              </div>
-              
-              {/* Link display - full width, word break on mobile */}
-              <a 
-                href={displayLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block mb-3 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-100 hover:border-green-300 transition"
-              >
-                <p className="text-xs text-gray-500 mb-1">👆 Click để mở link:</p>
-                <p className="text-sm font-mono text-green-700 break-all leading-relaxed">
-                  {displayLink}
-                </p>
-              </a>
-              
-              {/* Action buttons - responsive grid */}
-              <div className="grid grid-cols-3 gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleCopyLink}
-                  className="h-10"
-                >
-                  {copied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
-                  <span className="text-xs">{copied ? 'Đã copy' : 'Copy'}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowQr(true)}
-                  className="h-10"
-                >
-                  <QrCode className="h-4 w-4 mr-1" />
-                  <span className="text-xs">QR</span>
-                </Button>
-                <Button
-                  size="sm"
-                  className="bg-green-600 hover:bg-green-700 h-10"
-                  asChild
-                >
-                  <a href={displayLink} target="_blank" rel="noopener noreferrer">
-                    <span className="text-xs">Mua ngay</span>
-                  </a>
-                </Button>
-              </div>
             </motion.div>
           )}
           
@@ -646,7 +643,24 @@ export default function DashboardPage() {
           {/* Price History - Chỉ hiển thị cho Shopee */}
           {generatedLink && productLink && !isTikTokLink && !isLazadaLink && (
             <div className="mx-4 mb-4 md:mx-6">
-              <PriceHistoryInline productUrl={productLink} />
+              <button
+                type="button"
+                onClick={() => setShowPriceHistory(!showPriceHistory)}
+                className="flex w-full items-center justify-between rounded-xl border border-amber-100 bg-amber-50/70 px-4 py-3 text-left transition hover:bg-amber-50"
+              >
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">Lịch sử giá sản phẩm</p>
+                  <p className="text-xs text-muted-foreground">Mở khi bạn muốn kiểm tra giá trước khi mua.</p>
+                </div>
+                <span className="text-sm font-medium text-orange-600">
+                  {showPriceHistory ? 'Ẩn' : 'Xem'}
+                </span>
+              </button>
+              {showPriceHistory && (
+                <div className="mt-3">
+                  <PriceHistoryInline productUrl={productLink} />
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -662,7 +676,7 @@ export default function DashboardPage() {
             <FadeIn direction="up" delay={0.1}>
               <Card className="relative overflow-hidden rounded-2xl border-orange-100 bg-orange-50/50 shadow-sm">
                 <CardHeader className="relative z-10 px-4 pb-2 pt-4 md:px-5">
-                  <CardDescription className="text-xs font-medium text-orange-700">Số dư hạt gạo</CardDescription>
+                  <CardDescription className="text-xs font-medium text-orange-700">Có thể gom vào hũ</CardDescription>
                   <CardTitle className="text-3xl font-bold text-gray-950">
                     <Counter
                       targetValue={coinBalance?.coinBalance || 0}
@@ -674,9 +688,9 @@ export default function DashboardPage() {
                 <CardContent className="relative z-10 px-4 pb-4 md:px-5">
                   <motion.div whileTap={{ scale: 0.98 }}>
                     <Button size="sm" className="h-9 rounded-xl bg-orange-500 hover:bg-orange-600" asChild>
-                      <Link href="/doi-thuong">
-                        <ArrowUpRight className="mr-1.5 h-4 w-4" />
-                        Đổi hạt gạo
+                      <Link href="/rewards">
+                        <Target className="mr-1.5 h-4 w-4" />
+                        Xem hũ mục tiêu
                       </Link>
                     </Button>
                   </motion.div>
@@ -690,7 +704,7 @@ export default function DashboardPage() {
                 <CardHeader className="px-4 pb-1 pt-4 md:px-5">
                   <CardDescription className="flex items-center gap-1.5 text-xs">
                     <Clock className="h-3.5 w-3.5 text-amber-500" />
-                    <span className="truncate">Hạt gạo chờ xác nhận</span>
+                    <span className="truncate">Đang chờ về hũ</span>
                   </CardDescription>
                   <CardTitle className="text-2xl">
                     <Counter 
@@ -714,7 +728,7 @@ export default function DashboardPage() {
                 <CardHeader className="px-4 pb-1 pt-4 md:px-5">
                   <CardDescription className="flex items-center gap-1.5 text-xs">
                     <CheckCircle className="h-3.5 w-3.5 text-green-500" />
-                    <span className="truncate">Tổng hạt gạo đã nhận</span>
+                    <span className="truncate">Tổng hạt gạo đã tích lũy</span>
                   </CardDescription>
                   <CardTitle className="text-2xl">
                     <Counter 
@@ -733,6 +747,49 @@ export default function DashboardPage() {
             </FadeIn>
           </StaggerContainer>
 
+          {/* Goal Jars Preview */}
+          <FadeIn direction="up" delay={0.34}>
+            <Card className="overflow-hidden rounded-2xl border-orange-100 bg-[#fffaf3] shadow-sm">
+              <CardHeader className="px-4 pb-3 md:px-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+                      <Target className="h-5 w-5 text-orange-600" />
+                      Hũ mục tiêu của bạn
+                    </CardTitle>
+                    <CardDescription className="mt-1">
+                      Bản xem trước: hũ chưa trừ số dư thật, giúp bạn hình dung cách gom hạt gạo.
+                    </CardDescription>
+                  </div>
+                  <Button asChild size="sm" variant="outline" className="hidden rounded-xl bg-white sm:inline-flex">
+                    <Link href="/rewards">Mở hũ</Link>
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="grid gap-3 px-4 pb-4 md:grid-cols-3 md:px-5">
+                {goalJars.map((jar) => {
+                  const progress = Math.min(100, Math.round((jar.current / jar.target) * 100));
+                  return (
+                    <div key={jar.name} className={`rounded-2xl bg-gradient-to-br ${jar.tone} p-4`}>
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <p className="font-semibold text-gray-950">{jar.name}</p>
+                        <span className="rounded-full bg-white/70 px-2 py-0.5 text-xs font-semibold text-orange-700">
+                          {progress}%
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-white/70">
+                        <div className="h-full rounded-full bg-orange-500" style={{ width: `${progress}%` }} />
+                      </div>
+                      <p className="mt-3 text-xs text-gray-600">
+                        {formatXu(jar.current)} / {formatXu(jar.target)}
+                      </p>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          </FadeIn>
+
           {/* Quick Actions */}
           <StaggerContainer className="grid grid-cols-2 gap-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm sm:grid-cols-4" staggerDelay={0.06}>
             <motion.div whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 300 }}>
@@ -743,8 +800,8 @@ export default function DashboardPage() {
                       <History className="h-4 w-4 text-blue-600" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold">Lịch sử</p>
-                      <p className="hidden text-xs text-muted-foreground md:block">Xem giao dịch</p>
+                      <p className="text-sm font-semibold">Lịch sử nhận gạo</p>
+                      <p className="hidden text-xs text-muted-foreground md:block">Theo dõi đơn hàng</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -759,8 +816,8 @@ export default function DashboardPage() {
                       <ClipboardList className="h-4 w-4 text-amber-600" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold">Nhập đơn</p>
-                      <p className="hidden text-xs text-muted-foreground md:block">Hạt gạo thưởng</p>
+                      <p className="text-sm font-semibold">Báo đơn thiếu</p>
+                      <p className="hidden text-xs text-muted-foreground md:block">Nhờ kiểm tra gạo</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -778,8 +835,8 @@ export default function DashboardPage() {
                       <Gift className="h-4 w-4 text-orange-600" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold">Giới thiệu</p>
-                      <p className="hidden text-xs text-muted-foreground md:block">Nhận 10%</p>
+                      <p className="text-sm font-semibold">Mời bạn nhận gạo</p>
+                      <p className="hidden text-xs text-muted-foreground md:block">Cùng vun vén</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -794,8 +851,8 @@ export default function DashboardPage() {
                       <Target className="h-4 w-4 text-red-600" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold">Nhiệm vụ</p>
-                      <p className="hidden text-xs text-muted-foreground md:block">Nhận hạt gạo thưởng</p>
+                      <p className="text-sm font-semibold">Kiếm thêm gạo</p>
+                      <p className="hidden text-xs text-muted-foreground md:block">Nhiệm vụ nhỏ</p>
                     </div>
                   </CardContent>
                 </Card>

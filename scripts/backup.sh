@@ -1,14 +1,14 @@
 #!/bin/bash
 
 # ===========================================
-# Database Backup Script for Cashback Platform
+# Database Backup Script for VunVen
 # ===========================================
 
 # Configuration
 BACKUP_DIR="$(dirname "$0")/../backups"
-CONTAINER_NAME="cashback_postgres"
-DB_USER="postgres"
-DB_NAME="cashback_platform"
+CONTAINER_NAME="${POSTGRES_CONTAINER_NAME:-vunven_postgres}"
+DB_USER="${POSTGRES_USER:-postgres}"
+DB_NAME="${POSTGRES_DB:-vunven_platform}"
 MAX_BACKUPS=30  # Giữ tối đa 30 bản backup
 
 # Create backup directory if not exists

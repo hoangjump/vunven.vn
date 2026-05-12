@@ -32,10 +32,10 @@ export class SecurityAlert {
   @Column({ type: 'jsonb', default: {} })
   metadata: Record<string, unknown>;
 
-  @Column({ default: false })
+  @Column({ name: 'is_read', default: false })
   isRead: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'is_resolved', default: false })
   isResolved: boolean;
 
   @Column({ name: 'resolved_by', nullable: true })

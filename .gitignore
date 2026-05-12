@@ -12,6 +12,9 @@ ios-app/.build/
 *.xcuserstate
 xcuserdata/
 backups/*.sql.gz
+backups/volumes/*.tar.gz
+backups/remote/*.dump
+backups/remote/*.sql
 *.zip
 
 # Logs
@@ -38,3 +41,4 @@ docker-compose.dev.yml
 
 # Test
 coverage/
+

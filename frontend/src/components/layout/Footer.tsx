@@ -17,26 +17,25 @@ export function Footer({ className = '' }: FooterProps) {
 
   const footerLinks = {
     about: [
-      { name: 'Về Chúng Tôi', href: '/about' },
-      { name: 'Cơ Hội Nghề Nghiệp', href: '/careers' },
-      { name: 'Tất Cả Đối Tác', href: '/partners' },
-      { name: 'Thông tin báo chí', href: '/press' },
-      { name: 'Blog', href: '/blog' },
+      { name: 'Về Vun Vén', href: '/about' },
+      { name: 'Cẩm nang', href: '/blog' },
+      { name: 'Báo chí', href: '/press' },
+      { name: 'Tuyển dụng', href: '/careers' },
+    ],
+    support: [
+      { name: 'Trung tâm hỗ trợ', href: '/support' },
+      { name: 'Liên hệ Vun Vén', href: '/contact' },
+      { name: 'Câu hỏi thường gặp', href: '/faq' },
+    ],
+    partners: [
+      { name: 'Đối tác & hợp tác', href: '/partnership' },
+      { name: 'Danh sách đối tác', href: '/partners' },
     ],
     tools: [
-      { name: 'Tải app qua iOS', href: '/download#ios' },
-      { name: 'Tải app qua Playstore', href: '/download#android' },
+      { name: 'Tải ứng dụng', href: '/download' },
       { name: 'Extension Chrome', href: '/extension' },
-    ],
-    howItWorks: [
-      { name: 'Tích hạt gạo', href: '/how-it-works' },
-      { name: 'Cách sử dụng', href: '/guide' },
-      { name: 'FAQ', href: '/faq' },
-    ],
-    contact: [
-      { name: 'Trò chuyện cùng chúng tôi', href: '/contact' },
-      { name: 'Hỗ Trợ & Hỏi Đáp', href: '/support' },
-      { name: 'Liên hệ hợp tác', href: '/partnership' },
+      { name: 'Cách tích hạt gạo', href: '/how-it-works' },
+      { name: 'Hướng dẫn sử dụng', href: '/guide' },
     ],
   };
 
@@ -53,31 +52,13 @@ export function Footer({ className = '' }: FooterProps) {
   return (
     <footer className={`bg-[#5a3823] text-[#fff9ea] ${className}`}>
       <div className="container py-12 mx-auto px-4">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 max-w-6xl mx-auto">
-          {/* Contact */}
-          <div>
-            <h3 className="font-semibold mb-4 text-[#fff9ea]">Liên Hệ</h3>
-            <ul className="space-y-3">
-              {footerLinks.contact.map((link) => (
-                <li key={link.name}>
-                  <Link 
-                    href={link.href}
-                    className="text-sm text-[#e8c88d] hover:text-white transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* About */}
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-5 max-w-6xl mx-auto">
           <div>
             <h3 className="font-semibold mb-4 text-[#fff9ea]">Vun Vén</h3>
             <ul className="space-y-3">
               {footerLinks.about.map((link) => (
                 <li key={link.name}>
-                  <Link 
+                  <Link
                     href={link.href}
                     className="text-sm text-[#e8c88d] hover:text-white transition-colors"
                   >
@@ -88,13 +69,44 @@ export function Footer({ className = '' }: FooterProps) {
             </ul>
           </div>
 
-          {/* Tools */}
+          <div>
+            <h3 className="font-semibold mb-4 text-[#fff9ea]">Hỗ trợ</h3>
+            <ul className="space-y-3">
+              {footerLinks.support.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-[#e8c88d] hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-semibold mb-4 text-[#fff9ea]">Đối tác</h3>
+            <ul className="space-y-3">
+              {footerLinks.partners.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-[#e8c88d] hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div>
             <h3 className="font-semibold mb-4 text-[#fff9ea]">Công cụ</h3>
             <ul className="space-y-3">
               {footerLinks.tools.map((link) => (
                 <li key={link.name}>
-                  <Link 
+                  <Link
                     href={link.href}
                     className="text-sm text-[#e8c88d] hover:text-white transition-colors"
                   >
@@ -105,24 +117,6 @@ export function Footer({ className = '' }: FooterProps) {
             </ul>
           </div>
 
-          {/* How it works */}
-          <div>
-            <h3 className="font-semibold mb-4 text-[#fff9ea]">Cách hoạt động</h3>
-            <ul className="space-y-3">
-              {footerLinks.howItWorks.map((link) => (
-                <li key={link.name}>
-                  <Link 
-                    href={link.href}
-                    className="text-sm text-[#e8c88d] hover:text-white transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Security Badge */}
           <div>
             <h3 className="font-semibold mb-4 text-[#fff9ea]">Nền tảng vận hành</h3>
             <div className="flex flex-col gap-3">
@@ -152,7 +146,9 @@ export function Footer({ className = '' }: FooterProps) {
 
         {/* Support Section */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 max-w-6xl mx-auto py-4 px-4 rounded-xl bg-[#6f4a2d] border border-[#8c6239]">
-          <span className="text-[#f8efd8] text-sm">Bạn cần hỗ trợ?</span>
+          <Link href="/support" className="text-sm font-semibold text-[#f8efd8] hover:text-white">
+            Bạn cần hỗ trợ?
+          </Link>
           <div className="flex gap-2">
             {socialLinks.facebook && (
               <a 

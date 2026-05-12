@@ -84,7 +84,7 @@ export async function generateMetadata({
               alt: name,
             },
             {
-              url: `${BASE_URL}/og-image.jpg`,
+              url: `${BASE_URL}/og-image.svg?v=20260503`,
               width: 1200,
               height: 630,
               alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
@@ -92,7 +92,7 @@ export async function generateMetadata({
           ]
         : [
             {
-              url: `${BASE_URL}/og-image.jpg`,
+              url: `${BASE_URL}/og-image.svg?v=20260503`,
               width: 1200,
               height: 630,
               alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
@@ -105,7 +105,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [merchant.logoUrl || `${BASE_URL}/og-image.jpg`],
+      images: [merchant.logoUrl || `${BASE_URL}/og-image.svg?v=20260503`],
     },
     alternates: {
       canonical: url,
@@ -133,7 +133,7 @@ function generateJsonLd(merchant: MerchantData, merchantId: string) {
     description:
       merchant.description ||
       `Hạt gạo thưởng khi mua sắm tại ${merchant.merchantName || merchant.name}`,
-    image: merchant.logoUrl || `${BASE_URL}/og-image.jpg`,
+    image: merchant.logoUrl || `${BASE_URL}/og-image.svg?v=20260503`,
     url: `${BASE_URL}/merchants/${merchantId}`,
     ...(merchant.websiteUrl && { sameAs: [merchant.websiteUrl] }),
     potentialAction: {

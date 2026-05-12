@@ -13,6 +13,8 @@ import {
 import { AccessTradeConfig } from './entities/accesstrade-config.entity';
 import { AccessTradeConversion } from './entities/accesstrade-conversion.entity';
 import { AccessTradeCampaignLink } from './entities/accesstrade-campaign-link.entity';
+import { AccessTradeConfigPlatform } from './entities/accesstrade-config-platform.entity';
+import { AccessTradeOrderProduct } from './entities/accesstrade-order-product.entity';
 import { User } from '../users/entities/user.entity';
 import { CashbackTransaction } from '../cashback/entities/cashback-transaction.entity';
 import { PlatformConfigModule } from '../platform-config/platform-config.module';
@@ -25,6 +27,8 @@ import { CoinsModule } from '../coins/coins.module';
       AccessTradeConfig,
       AccessTradeConversion,
       AccessTradeCampaignLink,
+      AccessTradeConfigPlatform,
+      AccessTradeOrderProduct,
       User,
       CashbackTransaction,
     ]),

@@ -10,6 +10,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 // Common interceptors
 import { IdempotencyInterceptor } from '@common/interceptors';
 import { AuditInterceptor } from '@modules/security/interceptors/audit.interceptor';
+import { SecurityInterceptor } from '@modules/security/interceptors/security.interceptor';
 
 // Global Cache Service
 import { CacheModule } from '@common/services/cache.module';
@@ -39,6 +40,7 @@ import { BankAccountsModule } from '@modules/bank-accounts/bank-accounts.module'
 // Hạt gạo System Modules
 import { CoinsModule } from '@modules/coins/coins.module';
 import { RewardsModule } from '@modules/rewards/rewards.module';
+import { GoalJarsModule } from '@modules/goal-jars/goal-jars.module';
 
 // Chatbot Modules
 import { FacebookAuthModule } from '@modules/facebook-auth/facebook-auth.module';
@@ -62,6 +64,7 @@ import { MediaModule } from '@modules/media/media.module';
 import { ShopeeModule } from '@modules/shopee/shopee.module';
 import { AccessTradeModule } from '@modules/accesstrade/accesstrade.module';
 import { LazadaModule } from '@modules/lazada/lazada.module';
+import { TikiModule } from '@modules/tiki/tiki.module';
 
 // External API (Shortcuts)
 import { ShortcutModule } from '@modules/shortcut/shortcut.module';
@@ -219,6 +222,7 @@ const eventsFeatureEnabled = isFeatureEnabled('FEATURE_EVENTS', true);
     // Hạt gạo System Modules
     CoinsModule,
     RewardsModule,
+    GoalJarsModule,
 
     // Chatbot Modules
     FacebookAuthModule,
@@ -241,6 +245,7 @@ const eventsFeatureEnabled = isFeatureEnabled('FEATURE_EVENTS', true);
     ShopeeModule,
     AccessTradeModule,
     LazadaModule,
+    TikiModule,
 
     // External API (Shortcuts)
     ShortcutModule,
@@ -318,10 +323,15 @@ const eventsFeatureEnabled = isFeatureEnabled('FEATURE_EVENTS', true);
       provide: APP_INTERCEPTOR,
       useClass: IdempotencyInterceptor,
     },
+    // SECURITY: Detect clear suspicious request patterns
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: SecurityInterceptor,
+    },
     // SECURITY: Audit logging for admin actions
     {
       provide: APP_INTERCEPTOR,
-      useClass: AuditInterceptor,
+      useExisting: AuditInterceptor,
     },
   ],
 })

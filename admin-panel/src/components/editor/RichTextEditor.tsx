@@ -123,7 +123,7 @@ function ImageUploadModal({ isOpen, onClose, onInsert }: ImageUploadModalProps) 
         if (storage) { const parsed = JSON.parse(storage); token = parsed.state?.token || null; }
       } catch {}
       const apiUrl = getApiBaseUrl();
-      const response = await fetch(`${apiUrl}/media/blog`, {
+      const response = await fetch(`${apiUrl}/announcements/admin/upload-image`, {
         method: 'POST',
         body: formData,
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -132,7 +132,7 @@ function ImageUploadModal({ isOpen, onClose, onInsert }: ImageUploadModalProps) 
       if (!response.ok) throw new Error('Upload failed');
 
       const result = await response.json();
-      const url = result.data?.url;
+      const url = result.url;
 
       if (url) {
         setImageUrl(url);
@@ -187,7 +187,7 @@ function ImageUploadModal({ isOpen, onClose, onInsert }: ImageUploadModalProps) 
             }`}
           >
             <Upload className="w-4 h-4 inline mr-2" />
-            Upload lên CDN
+            Upload lên Catbox
           </button>
           <button
             onClick={() => setActiveTab('url')}
@@ -218,14 +218,14 @@ function ImageUploadModal({ isOpen, onClose, onInsert }: ImageUploadModalProps) 
                     {uploadSuccess && (
                       <div className="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-full text-xs flex items-center gap-1">
                         <CheckCircle className="h-3 w-3" />
-                        Đã upload CDN
+                        Đã upload Catbox
                       </div>
                     )}
                   </div>
                 ) : isUploading ? (
                   <div className="flex flex-col items-center">
                     <Loader2 className="w-10 h-10 text-red-500 animate-spin" />
-                    <p className="mt-2 text-sm text-gray-500">Đang upload lên CDN...</p>
+                    <p className="mt-2 text-sm text-gray-500">Đang nén và upload lên Catbox...</p>
                   </div>
                 ) : (
                   <>

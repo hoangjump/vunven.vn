@@ -1,6 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
+import { UserLoginHistory } from '@modules/auth/entities/user-login-history.entity';
+import { AdminAuditLog } from '@modules/admin/entities/admin-audit-log.entity';
+
+type SecuritySeverity = 'low' | 'medium' | 'high' | 'critical';
 import { SecurityEvent } from './entities/security-event.entity';
 import { IpWhitelist } from './entities/ip-whitelist.entity';
 import { IpBlacklist } from './entities/ip-blacklist.entity';
@@ -39,6 +43,10 @@ export class SecurityService {
     private readonly securityAlertRepo: Repository<SecurityAlert>,
     @InjectRepository(ApprovalWorkflow)
     private readonly approvalWorkflowRepo: Repository<ApprovalWorkflow>,
+    @InjectRepository(UserLoginHistory)
+    private readonly loginHistoryRepo: Repository<UserLoginHistory>,
+    @InjectRepository(AdminAuditLog)
+    private readonly adminAuditRepo: Repository<AdminAuditLog>,
   ) {}
 
   // ═══════════════════════════════════════════════════════════
@@ -65,6 +73,7 @@ export class SecurityService {
       });
 
       const saved = await this.securityEventRepo.save(event);
+      await this.createAlertForEventIfNeeded(saved);
 
       // Auto-block for critical threats
       if (dto.severity === 'critical' && dto.ipAddress) {
@@ -447,24 +456,30 @@ export class SecurityService {
       whitelistedIPs,
       pendingApprovals,
       unreadAlerts,
-      bruteForce24h,
+      failedLogins24h,
       mfaEnabledUsers,
+      lastSecurityEvent,
+      lastAlert,
+      adminAuditLogs24h,
     ] = await Promise.all([
-      this.securityEventRepo.count({ where: { createdAt: today } }),
+      this.securityEventRepo.count({ where: { createdAt: MoreThan(today) } }),
       this.securityEventRepo.count({
         where: { severity: 'critical', resolved: false },
       }),
       this.ipBlacklistRepo.count({ where: { isActive: true } }),
       this.ipWhitelistRepo.count({ where: { isActive: true } }),
       this.approvalWorkflowRepo.count({ where: { status: 'pending' } }),
-      this.securityAlertRepo.count({ where: { isRead: false } }),
-      this.securityEventRepo.count({
+      this.securityAlertRepo.count({ where: { isResolved: false } }),
+      this.loginHistoryRepo.count({
         where: {
-          eventType: 'admin_brute_force',
-          createdAt: yesterday24h,
+          status: 'failed',
+          createdAt: MoreThan(yesterday24h),
         },
       }),
       this.getMfaEnabledUsersCount(),
+      this.securityEventRepo.find({ order: { createdAt: 'DESC' }, take: 1 }),
+      this.securityAlertRepo.find({ order: { createdAt: 'DESC' }, take: 1 }),
+      this.adminAuditRepo.count({ where: { createdAt: MoreThan(yesterday24h) } }),
     ]);
 
     return {
@@ -474,8 +489,11 @@ export class SecurityService {
       whitelistedIPs,
       pendingApprovals,
       unreadAlerts,
-      failedLogins24h: bruteForce24h,
+      failedLogins24h,
       mfaEnabledAdmins: mfaEnabledUsers,
+      lastSecurityEventAt: lastSecurityEvent[0]?.createdAt,
+      lastAlertAt: lastAlert[0]?.createdAt,
+      adminAuditLogs24h,
     };
   }
 
@@ -570,6 +588,67 @@ export class SecurityService {
   // ═══════════════════════════════════════════════════════════
   // Private Helpers
   // ═══════════════════════════════════════════════════════════
+
+  private async createAlertForEventIfNeeded(event: SecurityEvent): Promise<void> {
+    const alertDecision = this.getAlertDecision(event);
+    if (!alertDecision) return;
+
+    const existing = await this.securityAlertRepo
+      .createQueryBuilder('alert')
+      .where('alert.isResolved = :isResolved', { isResolved: false })
+      .andWhere("alert.metadata ->> 'dedupeKey' = :dedupeKey", {
+        dedupeKey: alertDecision.dedupeKey,
+      })
+      .getOne();
+
+    if (existing) return;
+
+    const alert = this.securityAlertRepo.create({
+      alertType: event.eventType,
+      severity: alertDecision.severity,
+      title: alertDecision.title,
+      description: alertDecision.description,
+      metadata: {
+        dedupeKey: alertDecision.dedupeKey,
+        eventId: event.id,
+        eventType: event.eventType,
+        userId: event.userId || null,
+        ipAddress: event.ipAddress || null,
+        source: 'security_events',
+      },
+    });
+
+    await this.securityAlertRepo.save(alert);
+  }
+
+  private getAlertDecision(event: SecurityEvent): {
+    severity: SecuritySeverity;
+    title: string;
+    description: string;
+    dedupeKey: string;
+  } | null {
+    if (event.severity === 'low' || event.severity === 'medium') return null;
+
+    const windowKey = this.getAlertWindowKey(event.createdAt || new Date());
+    const subject = event.ipAddress || event.userId?.toString() || 'global';
+    const title = this.getAlertTitle(event.eventType, event.severity);
+
+    return {
+      severity: event.severity,
+      title,
+      description: `${event.eventType} detected${event.ipAddress ? ` from ${event.ipAddress}` : ''}`,
+      dedupeKey: `${event.eventType}:${subject}:${windowKey}`,
+    };
+  }
+
+  private getAlertTitle(eventType: string, severity: SecuritySeverity): string {
+    const readableType = eventType.replace(/_/g, ' ');
+    return `${severity.toUpperCase()} security event: ${readableType}`;
+  }
+
+  private getAlertWindowKey(date: Date): string {
+    return date.toISOString().slice(0, 13);
+  }
 
   /**
    * Check if IP is in CIDR range (simplified)

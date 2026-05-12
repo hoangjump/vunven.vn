@@ -2,20 +2,18 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import api, { urlShortenerService } from '@/lib/api';
+import api from '@/lib/api';
 
 export default function GenerateLinkPage() {
   const router = useRouter();
   const [originalLink, setOriginalLink] = useState('');
   const [generatedLink, setGeneratedLink] = useState('');
-  const [shortUrl, setShortUrl] = useState(''); // Link rút gọn từ hệ thống
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<{ original: string; short: string; shortUrl?: string }[]>([]);
   
-  // Ưu tiên link rút gọn nếu có
-  const displayLink = shortUrl || generatedLink;
+  const displayLink = generatedLink;
 
   const handleGenerate = async () => {
     if (!originalLink.trim()) {
@@ -32,7 +30,6 @@ export default function GenerateLinkPage() {
     setLoading(true);
     setError('');
     setGeneratedLink('');
-    setShortUrl('');
 
     try {
       const response = await api.post('/shopee/generate-link', {
@@ -41,29 +38,12 @@ export default function GenerateLinkPage() {
       });
 
       if (response.data.success) {
-        const affiliateLink = response.data.shortLink;
-        setGeneratedLink(affiliateLink);
-        
-        // Tự động rút gọn link bằng URL shortener của hệ thống
-        let finalShortUrl = '';
-        try {
-          const shortUrlResponse = await urlShortenerService.createShortUrl({
-            originalUrl: affiliateLink,
-            title: `Shopee Hoàn Tiền - ${new Date().toLocaleDateString('vi-VN')}`,
-          });
-          
-          if (shortUrlResponse.success && shortUrlResponse.data?.shortUrl) {
-            finalShortUrl = shortUrlResponse.data.shortUrl;
-            setShortUrl(finalShortUrl);
-          }
-        } catch (shortErr) {
-          console.log('Could not shorten link, using original:', shortErr);
-        }
-        
-        // Add to history
-        setHistory(prev => [
-          { original: originalLink, short: affiliateLink, shortUrl: finalShortUrl },
-          ...prev.slice(0, 9), // Keep last 10
+        const generatedShortLink = response.data.shortLink;
+        setGeneratedLink(generatedShortLink);
+
+        setHistory((prev) => [
+          { original: originalLink, short: generatedShortLink },
+          ...prev.slice(0, 9),
         ]);
       } else {
         setError(response.data.message || 'Không thể tạo link');

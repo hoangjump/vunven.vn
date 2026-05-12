@@ -50,11 +50,11 @@ interface MarketingPageHeroProps {
 
 export function BrandWordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-baseline ${className}`}>
+    <span className={`inline-flex h-[1.18em] w-[3.05em] items-center overflow-hidden align-middle ${className}`}>
       <img
         src="/vunven.svg"
         alt="Vun Vén"
-        className="h-[0.9em] w-auto translate-y-[0.08em]"
+        className="block h-[3.05em] max-w-none translate-x-[-0.25em] translate-y-[0.02em]"
       />
     </span>
   );
@@ -71,31 +71,31 @@ export function MarketingPageHero({
   const Icon = icons[iconName];
 
   return (
-    <section className="border-b border-gray-100 bg-white">
+    <section className="border-b border-[#ddd4c6] bg-[#faf9f6]">
       <div className="container mx-auto px-4 py-8 md:py-10">
-        <div className="grid gap-6 rounded-3xl border border-orange-100 bg-[linear-gradient(135deg,#fffaf5_0%,#ffffff_58%,#fff7ed_100%)] p-5 shadow-sm md:p-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
+        <div className="grid gap-6 rounded-3xl border border-[#ddd4c6] bg-[linear-gradient(135deg,#fff9ea_0%,#fffdf8_56%,#fff7ed_100%)] p-5 shadow-sm shadow-[#5a3823]/5 md:p-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
           <div>
-            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-orange-100 bg-white text-orange-600 shadow-sm">
+            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#dec393] bg-white text-[#f47b20] shadow-sm shadow-[#5a3823]/5">
               <Icon className="h-5 w-5" />
             </div>
-            <h1 className="max-w-3xl text-3xl font-black tracking-tight text-gray-950 md:text-4xl">
+            <h1 className="max-w-3xl text-3xl font-black tracking-tight text-[#2b2118] md:text-4xl">
               {title}
-              {accent ? <span className="ml-2 inline-flex align-baseline text-orange-600">{accent}</span> : null}
+              {accent ? <span className="ml-3 inline-flex align-middle text-[#ad4b2d]">{accent}</span> : null}
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-gray-600 md:text-lg">
+            <p className="mt-3 max-w-2xl text-base leading-7 text-[#6b6258] md:text-lg">
               {description}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-gray-100 bg-white/80 p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#ddd4c6] bg-white/85 p-4 shadow-sm shadow-[#5a3823]/5">
             {children ? (
               children
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 {stats.map((stat) => (
-                  <div key={stat.label} className="rounded-2xl bg-gray-50 p-4">
-                    <div className="text-2xl font-black text-gray-950">{stat.value}</div>
-                    <div className="mt-1 text-xs font-medium uppercase tracking-wide text-gray-500">{stat.label}</div>
+                  <div key={stat.label} className="rounded-2xl bg-[#faf9f6] p-4">
+                    <div className="text-2xl font-black text-[#2b2118]">{stat.value}</div>
+                    <div className="mt-1 text-xs font-bold uppercase tracking-wide text-[#6b6258]">{stat.label}</div>
                   </div>
                 ))}
               </div>

@@ -1,9 +1,8 @@
 # Admin Panel Dockerfile
-FROM node:20-alpine AS base
+FROM node:20-bookworm-slim AS base
 
 # Dependencies stage
 FROM base AS deps
-RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Copy package files

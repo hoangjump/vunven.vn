@@ -128,7 +128,7 @@ export default function SeoManagementPage() {
         title: 'Blog Vun Vén - Mẹo Tiết Kiệm, Săn Deal, Cashback | VunVen.vn',
         description: 'Blog chia sẻ mẹo tiết kiệm, hướng dẫn săn deal, cách nhận cashback hiệu quả.',
         keywords: ['blog Vun Vén', 'mẹo tiết kiệm', 'săn deal shopee'],
-        ogImage: 'https://vunven.vn/og-blog.jpg',
+        ogImage: 'https://vunven.vn/og-image.svg?v=20260503',
         canonical: 'https://vunven.vn/blog',
       },
       deals: {
@@ -428,7 +428,7 @@ export default function SeoManagementPage() {
                       value={selectedPage.seo.ogImage || ''}
                       onChange={(e) => updateSeoField('ogImage', e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-                      placeholder="https://vunven.vn/og-image.jpg"
+                      placeholder="https://vunven.vn/og-image.svg?v=20260503"
                     />
                     <p className="text-xs text-gray-500 mt-1">
                       Kích thước khuyến nghị: 1200x630px

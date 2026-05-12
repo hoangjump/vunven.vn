@@ -25,6 +25,9 @@ export class Announcement {
   @Column({ type: 'varchar', length: 10, default: '📢' })
   icon: string;
 
+  @Column({ name: 'image_url', type: 'varchar', length: 500, nullable: true })
+  imageUrl: string | null;
+
   @Column({ name: 'is_pinned', type: 'boolean', default: false })
   isPinned: boolean;
 

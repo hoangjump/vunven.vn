@@ -4,7 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import { AccessTradeConfigPlatform } from './accesstrade-config-platform.entity';
 
 /**
  * AccessTrade Affiliate Configuration
@@ -150,6 +152,11 @@ export class AccessTradeConfig {
 
   @Column({ name: 'verifiedAt', type: 'timestamp', nullable: true })
   verifiedAt: Date;
+
+  @OneToMany(() => AccessTradeConfigPlatform, (platform) => platform.config, {
+    cascade: true,
+  })
+  platformMappings: AccessTradeConfigPlatform[];
 
   @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;

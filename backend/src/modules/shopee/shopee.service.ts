@@ -100,6 +100,8 @@ export class ShopeeService {
     userRefCode: string,
     platformName?: string,
     subId3?: string,
+    subId4?: string,
+    subId5?: string,
   ) {
     return this.linkService.generateAffiliateLink(
       region,
@@ -107,6 +109,8 @@ export class ShopeeService {
       userRefCode,
       platformName,
       subId3,
+      subId4,
+      subId5,
     );
   }
 
@@ -114,11 +118,13 @@ export class ShopeeService {
     region: string,
     originalLink: string,
     subId1?: string,
+    subId2?: string,
   ) {
     return this.linkService.generateAffiliateLinkForFacebook(
       region,
       originalLink,
       subId1,
+      subId2,
     );
   }
 

@@ -4,26 +4,34 @@
  
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 24 95% 53%;
+    --background: 40 23% 97%;
+    --foreground: 28 35% 12%;
+    --card: 48 38% 99%;
+    --card-foreground: 28 35% 12%;
+    --popover: 48 38% 99%;
+    --popover-foreground: 28 35% 12%;
+    --primary: 25 91% 54%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 24 95% 53%;
-    --radius: 0.5rem;
+    --secondary: 42 35% 91%;
+    --secondary-foreground: 28 35% 12%;
+    --muted: 38 25% 92%;
+    --muted-foreground: 28 14% 35%;
+    --accent: 151 54% 38%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 10 63% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 37 26% 84%;
+    --input: 37 26% 84%;
+    --ring: 25 91% 54%;
+    --radius: 0.75rem;
+    --vv-cream: #faf9f6;
+    --vv-rice: #fffdf8;
+    --vv-soil: #2b2118;
+    --vv-brown: #5a3823;
+    --vv-muted: #6b6258;
+    --vv-border: #ddd4c6;
+    --vv-orange: #f47b20;
+    --vv-sprout: #2f8f61;
   }
 }
  
@@ -33,6 +41,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-color: var(--vv-cream);
+    color: var(--vv-soil);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -46,11 +56,11 @@
   background: transparent;
 }
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(244, 213, 139, 0.22);
   border-radius: 100px;
 }
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(244, 213, 139, 0.36);
 }
 
 /* Smooth transitions for page content */

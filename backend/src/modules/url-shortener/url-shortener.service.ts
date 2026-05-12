@@ -278,13 +278,15 @@ export class UrlShortenerService {
   /**
    * Generate a unique short code
    */
-  private async generateUniqueCode(maxAttempts: number = 10): Promise<string> {
-    for (let i = 0; i < maxAttempts; i++) {
-      const code = generateShortCode(7);
-      const exists = await this.urlShortenerRepository.existsByShortCode(code);
+  private async generateUniqueCode(maxAttemptsPerLength: number = 10): Promise<string> {
+    for (let length = 7; length <= 10; length++) {
+      for (let attempt = 0; attempt < maxAttemptsPerLength; attempt++) {
+        const code = generateShortCode(length);
+        const exists = await this.urlShortenerRepository.existsByShortCode(code);
 
-      if (!exists) {
-        return code;
+        if (!exists) {
+          return code;
+        }
       }
     }
 

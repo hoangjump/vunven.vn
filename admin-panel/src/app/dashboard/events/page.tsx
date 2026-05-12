@@ -167,7 +167,14 @@ export default function EventsPage() {
       const params: Record<string, string | number> = {};
       if (statusFilter) params.status = statusFilter;
       const res = await eventsService.getAll(params);
-      setEvents(res.data || res || []);
+      const items = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(res.events)
+          ? res.events
+          : Array.isArray(res.items)
+            ? res.items
+            : [];
+      setEvents(items);
     } catch (err: unknown) {
       console.error('Failed to fetch events:', err);
       showNotification('error', 'Không thể tải danh sách events');

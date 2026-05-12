@@ -85,17 +85,17 @@ export function Header() {
   }, [router]);
 
   const navigation = [
-    { name: 'Cửa hàng', href: '/merchants' },
+    { name: 'Nhận hạt gạo', href: '/merchants' },
+    { name: 'Hũ mục tiêu', href: '/rewards' },
     { name: 'Deal mùa mới', href: 'https://vunven.vn/deals/1k', badge: 'HOT' },
-    { name: 'Đổi thưởng', href: '/doi-thuong' },
     { name: 'Cẩm nang', href: '/blog' },
   ];
 
   return (
     <header 
       className={cn(
-        "sticky top-0 z-50 w-full border-b border-[#e8dacd] bg-[#fffaf3]/95 backdrop-blur-md overflow-hidden transition-shadow duration-200",
-        isScrolled ? "shadow-[0_12px_30px_rgba(90,56,35,0.08)]" : "shadow-[0_2px_10px_rgba(90,56,35,0.04)]"
+        "sticky top-0 z-50 w-full border-b border-vv-border bg-vv-rice/95 backdrop-blur-md overflow-hidden transition-shadow duration-200",
+        isScrolled ? "shadow-[0_12px_30px_rgba(45,33,24,0.10)]" : "shadow-[0_2px_10px_rgba(45,33,24,0.05)]"
       )}
       style={{ 
         WebkitBackfaceVisibility: 'hidden',
@@ -108,7 +108,7 @@ export function Header() {
           {showBackButton && (
             <button
               onClick={handleBack}
-              className="p-2 -ml-2 rounded-full text-[#5a3823] hover:bg-[#fbf3ec] active:bg-[#f3e3d4] transition-colors touch-feedback"
+              className="p-2 -ml-2 rounded-full text-vv-soil hover:bg-vv-cream active:bg-[#f3e3d4] transition-colors touch-feedback"
               style={{ minWidth: '44px', minHeight: '44px' }}
             >
               <ArrowLeft className="h-5 w-5" />
@@ -150,13 +150,13 @@ export function Header() {
               key={item.name}
               href={item.href}
               className={cn(
-                "rounded-full px-2.5 py-2 text-[#6f4a2d] transition-colors hover:bg-white/75 hover:text-[#4b2f1d] xl:px-3",
+                "rounded-full px-2.5 py-2 text-vv-brown transition-colors hover:bg-white hover:text-vv-soil xl:px-3",
                 "flex shrink-0 items-center gap-1 whitespace-nowrap"
               )}
             >
               {item.name}
               {item.badge && (
-                <Badge className="bg-[#b96a37] text-white text-[10px] px-1.5 py-0 font-bold">
+                <Badge className="vv-hot-badge rounded-full px-2 py-0.5 text-[10px] font-bold leading-none">
                   {item.badge}
                 </Badge>
               )}
@@ -168,7 +168,7 @@ export function Header() {
         <div className="ml-auto flex min-w-0 items-center gap-1.5 md:ml-0 md:justify-self-end md:gap-2">
           {/* CTA Button */}
           <div className="hidden xl:flex items-center justify-end gap-2 pr-1">
-            <Button variant="outline" size="sm" className="h-9 rounded-full gap-1.5 border-[#d8c3b0] bg-white/70 px-3 text-sm font-semibold text-[#7b4d2c] shadow-[0_8px_20px_rgba(111,74,45,0.05)] hover:bg-white" asChild>
+            <Button variant="outline" size="sm" className="h-9 rounded-full gap-1.5 border-vv-border bg-white px-3 text-sm font-bold text-vv-soil shadow-[0_8px_20px_rgba(45,33,24,0.06)] hover:border-vv-orange hover:bg-vv-cream" asChild>
               <Link href="/referral">
                 <Users className="h-3.5 w-3.5" />
                 Mời bạn, nhận thêm hạt gạo
@@ -180,9 +180,9 @@ export function Header() {
             <>
               {/* Wallet Balance - Mobile: Compact, Desktop: Full */}
               <Link href="/dashboard" className="hidden sm:flex">
-                <Button variant="ghost" size="sm" className="h-9 gap-1.5 rounded-full bg-[#f2dfb8] px-3 hover:bg-[#ead2a3]">
-                  <Coins className="h-4 w-4 text-[#b76332]" />
-                  <span className="font-bold text-[#7b4d2c]">
+                <Button variant="ghost" size="sm" className="h-9 gap-1.5 rounded-full bg-[#f7e6c4] px-3 hover:bg-[#f0d6a4]">
+                  <Coins className="h-4 w-4 text-vv-orange" />
+                  <span className="font-bold text-vv-soil">
                     {(coinBalance?.coinBalance || 0).toLocaleString('vi-VN')} hạt gạo
                   </span>
                 </Button>
@@ -193,10 +193,10 @@ export function Header() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="gap-1 px-2.5 h-8 rounded-full bg-[#f2dfb8] hover:bg-[#ead2a3]"
+                  className="gap-1 px-2.5 h-8 rounded-full bg-[#f7e6c4] hover:bg-[#f0d6a4]"
                 >
-                  <Coins className="h-3.5 w-3.5 text-[#b76332]" />
-                  <span className="font-bold text-[#7b4d2c] text-xs leading-none">
+                  <Coins className="h-3.5 w-3.5 text-vv-orange" />
+                  <span className="font-bold text-vv-soil text-xs leading-none">
                     {(coinBalance?.coinBalance || 0).toLocaleString('vi-VN')}
                   </span>
                 </Button>
@@ -211,12 +211,12 @@ export function Header() {
                     className="gap-1 md:gap-2 rounded-full p-1 md:px-2 h-8 md:h-auto"
                     style={{ minWidth: '36px' }}
                   >
-                    <Avatar className="h-8 w-8 border-2 border-[#b76332]/20">
+                    <Avatar className="h-8 w-8 border-2 border-vv-orange/30">
                       <AvatarImage 
                         src={user.avatar || `https://www.gravatar.com/avatar/${encodeURIComponent(user.email?.toLowerCase().trim() || '')}?s=80&d=identicon`}
                         alt={user.fullName || 'User'}
                       />
-                      <AvatarFallback className="bg-[#b76332] text-white text-sm">
+                      <AvatarFallback className="bg-vv-orange text-white text-sm">
                         {user.fullName?.charAt(0) || user.email?.charAt(0) || 'U'}
                       </AvatarFallback>
                     </Avatar>
@@ -228,7 +228,7 @@ export function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent 
                   align="end" 
-                  className="w-56 bg-[#fff9ea] shadow-lg rounded-xl border border-[#dec393]"
+                  className="w-56 bg-white shadow-lg rounded-xl border border-vv-border"
                   sideOffset={8}
                 >
                   <DropdownMenuLabel className="font-normal">
@@ -244,19 +244,19 @@ export function Header() {
                     <DropdownMenuItem asChild>
                       <Link href="/dashboard" className="cursor-pointer">
                         <User />
-                        Dashboard
+                        Tổng quan hạt gạo
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/transactions" className="cursor-pointer">
                         <History />
-                        Lịch sử giao dịch
+                        Lịch sử nhận gạo
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href="/doi-thuong" className="cursor-pointer">
+                      <Link href="/rewards" className="cursor-pointer">
                         <Wallet />
-                        Đổi hạt gạo
+                        Hũ mục tiêu
                       </Link>
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
@@ -367,7 +367,7 @@ export function Header() {
               >
                 {item.name}
                 {item.badge && (
-                  <Badge variant="default" className="text-[10px]">
+                  <Badge className="vv-hot-badge rounded-full px-2 py-0.5 text-[10px] font-bold leading-none">
                     {item.badge}
                   </Badge>
                 )}

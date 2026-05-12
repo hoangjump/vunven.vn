@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://vunven.vn/og-image.jpg',
+        url: 'https://vunven.vn/og-image.svg?v=20260503',
         width: 1200,
         height: 630,
         alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Tạo Link Hoàn Tiền - Shopee, Lazada, TikTok Shop',
     description: 'Dán link sản phẩm, nhận hạt gạo thưởng lên đến 90% hoa hồng',
-    images: ['https://vunven.vn/og-image.jpg'],
+    images: ['https://vunven.vn/og-image.svg?v=20260503'],
   },
   alternates: {
     canonical: 'https://vunven.vn/merchants',

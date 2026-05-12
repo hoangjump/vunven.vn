@@ -12,12 +12,13 @@ import {
   Trash2,
   ArrowLeft,
   Check,
-  X,
+  AlertTriangle,
+  Search,
+  Clock,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog } from '@/components/ui/dialog';
 
 function PageLoading() {
   return (
@@ -29,6 +30,30 @@ function PageLoading() {
   );
 }
 
+function isValidIpOrCidr(value: string, allowCidr = true) {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+
+  const cidrParts = trimmed.split('/');
+  if (cidrParts.length > 2 || (!allowCidr && cidrParts.length > 1)) return false;
+
+  const ip = cidrParts[0];
+  const cidr = cidrParts[1];
+  const ipv4Parts = ip.split('.');
+  const validIpv4 = ipv4Parts.length === 4 && ipv4Parts.every((part) => {
+    if (!/^\d+$/.test(part)) return false;
+    const num = Number(part);
+    return num >= 0 && num <= 255;
+  });
+  const validIpv6 = ip.includes(':') && /^[0-9a-fA-F:]+$/.test(ip);
+  if (!validIpv4 && !validIpv6) return false;
+  if (!cidr) return true;
+
+  if (!/^\d+$/.test(cidr)) return false;
+  const prefix = Number(cidr);
+  return validIpv4 ? prefix >= 0 && prefix <= 32 : prefix >= 0 && prefix <= 128;
+}
+
 function IPManagementContent() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
@@ -36,8 +61,12 @@ function IPManagementContent() {
   const [whitelist, setWhitelist] = useState<IpWhitelist[]>([]);
   const [blacklist, setBlacklist] = useState<IpBlacklist[]>([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'expired'>('all');
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
-  // Dialog states
   const [showAddWhitelist, setShowAddWhitelist] = useState(false);
   const [showAddBlacklist, setShowAddBlacklist] = useState(false);
   const [newIp, setNewIp] = useState('');
@@ -56,78 +85,139 @@ function IPManagementContent() {
 
   const fetchData = useCallback(async () => {
     try {
+      setError(null);
       const [whitelistData, blacklistData] = await Promise.all([
         securityService.getWhitelist(),
         securityService.getBlacklist(),
       ]);
       setWhitelist(whitelistData);
       setBlacklist(blacklistData);
-    } catch (error) {
-      console.error('Failed to fetch IP lists:', error);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Không tải được danh sách IP');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const handleAddToWhitelist = async () => {
-    if (!newIp) return;
+  const resetForm = () => {
+    setNewIp('');
+    setNewCidr('');
+    setNewDescription('');
+    setNewReason('');
+    setNewThreatType('');
+  };
+
+  const runAction = async (action: () => Promise<void>, successMessage: string) => {
+    setActionLoading(true);
+    setError(null);
+    setMessage(null);
     try {
+      await action();
+      setMessage(successMessage);
+      await fetchData();
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Thao tác IP thất bại');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleAddToWhitelist = async () => {
+    const ipAddress = newIp.trim();
+    const cidr = newCidr.trim();
+    const description = newDescription.trim();
+    if (!isValidIpOrCidr(ipAddress, false)) {
+      setError('IP whitelist không hợp lệ.');
+      return;
+    }
+    if (cidr && !isValidIpOrCidr(cidr, true)) {
+      setError('CIDR whitelist không hợp lệ.');
+      return;
+    }
+    if (!description) {
+      setError('Whitelist cần ghi chú để audit false-positive/known-safe IP.');
+      return;
+    }
+    if (!window.confirm(`Whitelist ${cidr || ipAddress}? IP/range này có thể bypass một phần bảo vệ. Chỉ tiếp tục nếu đây là nguồn known-safe.`)) return;
+
+    await runAction(async () => {
       await securityService.addToWhitelist({
-        ipAddress: newIp,
-        cidr: newCidr || undefined,
-        description: newDescription || undefined,
+        ipAddress,
+        cidr: cidr || undefined,
+        description,
       });
       setShowAddWhitelist(false);
-      setNewIp('');
-      setNewCidr('');
-      setNewDescription('');
-      fetchData();
-    } catch (error) {
-      console.error('Failed to add to whitelist:', error);
-      alert('Failed to add IP to whitelist');
-    }
+      resetForm();
+    }, `Đã whitelist ${cidr || ipAddress}.`);
   };
 
   const handleAddToBlacklist = async () => {
-    if (!newIp) return;
-    try {
+    const ipAddress = newIp.trim();
+    const cidr = newCidr.trim();
+    const reason = newReason.trim();
+    if (!isValidIpOrCidr(ipAddress, false)) {
+      setError('IP blacklist không hợp lệ.');
+      return;
+    }
+    if (cidr && !isValidIpOrCidr(cidr, true)) {
+      setError('CIDR blacklist không hợp lệ.');
+      return;
+    }
+    if (!reason) {
+      setError('Block IP bắt buộc có reason để audit.');
+      return;
+    }
+    if (!window.confirm(`Block ${cidr || ipAddress}? Traffic từ nguồn này sẽ bị chặn.`)) return;
+
+    await runAction(async () => {
       await securityService.addToBlacklist({
-        ipAddress: newIp,
-        cidr: newCidr || undefined,
-        reason: newReason || undefined,
-        threatType: newThreatType || undefined,
+        ipAddress,
+        cidr: cidr || undefined,
+        reason,
+        threatType: newThreatType || 'manual',
       });
       setShowAddBlacklist(false);
-      setNewIp('');
-      setNewCidr('');
-      setNewReason('');
-      setNewThreatType('');
-      fetchData();
-    } catch (error) {
-      console.error('Failed to add to blacklist:', error);
-      alert('Failed to add IP to blacklist');
-    }
+      resetForm();
+    }, `Đã block ${cidr || ipAddress}.`);
   };
 
-  const handleRemoveFromWhitelist = async (id: number) => {
-    if (!confirm('Remove this IP from whitelist?')) return;
-    try {
-      await securityService.removeFromWhitelist(id);
-      fetchData();
-    } catch (error) {
-      console.error('Failed to remove from whitelist:', error);
-    }
+  const handleRemoveFromWhitelist = async (ipAddress: string) => {
+    if (!confirm(`Remove ${ipAddress} from whitelist? IP này sẽ không còn được bypass security checks.`)) return;
+    await runAction(async () => {
+      await securityService.removeFromWhitelist(ipAddress);
+    }, `Đã remove ${ipAddress} khỏi whitelist.`);
   };
 
-  const handleRemoveFromBlacklist = async (id: number) => {
-    if (!confirm('Remove this IP from blacklist?')) return;
-    try {
-      await securityService.removeFromBlacklist(id);
-      fetchData();
-    } catch (error) {
-      console.error('Failed to remove from blacklist:', error);
-    }
+  const handleRemoveFromBlacklist = async (ipAddress: string) => {
+    const reason = window.prompt(`Lý do unblock IP ${ipAddress}?`, 'False-positive hoặc threat đã hết');
+    if (!reason) return;
+    await runAction(async () => {
+      await securityService.removeFromBlacklist(ipAddress);
+    }, `Đã unblock ${ipAddress}.`);
   };
+
+  const normalize = (value?: string | null) => (value || '').toLowerCase();
+  const now = Date.now();
+  const filteredWhitelist = whitelist.filter((item) => {
+    const matchesSearch = [item.ipAddress, item.cidr, item.description]
+      .some((value) => normalize(value).includes(search.toLowerCase()));
+    const matchesStatus = statusFilter === 'all'
+      || (statusFilter === 'active' && item.isActive)
+      || (statusFilter === 'inactive' && !item.isActive)
+      || statusFilter === 'expired';
+    return matchesSearch && matchesStatus;
+  });
+  const filteredBlacklist = blacklist.filter((item) => {
+    const expiresAt = item.expiresAt ? new Date(item.expiresAt).getTime() : null;
+    const isExpired = expiresAt !== null && expiresAt < now;
+    const matchesSearch = [item.ipAddress, item.cidr, item.reason, item.threatType]
+      .some((value) => normalize(value).includes(search.toLowerCase()));
+    const matchesStatus = statusFilter === 'all'
+      || (statusFilter === 'active' && item.isActive && !isExpired)
+      || (statusFilter === 'inactive' && !item.isActive)
+      || (statusFilter === 'expired' && isExpired);
+    return matchesSearch && matchesStatus;
+  });
 
   if (!isAuthenticated) return null;
 
@@ -146,8 +236,18 @@ function IPManagementContent() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">IP Management</h1>
-              <p className="text-gray-500 text-sm">Manage IP whitelist and blacklist</p>
+              <p className="text-gray-500 text-sm">Quản lý whitelist/blacklist IP với reason, audit note và filter vận hành.</p>
             </div>
+          </div>
+        </div>
+
+        {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+        {message && <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{message}</div>}
+
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <div className="flex gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <p>Whitelist là thao tác nhạy cảm vì có thể bỏ qua block/rate-limit. Chỉ whitelist IP/range known-safe và luôn ghi chú lý do.</p>
           </div>
         </div>
 
@@ -182,21 +282,40 @@ function IPManagementContent() {
         {/* Content */}
         <div className="bg-white rounded-xl border">
           {/* Header */}
-          <div className="p-4 border-b flex items-center justify-between">
-            <h2 className="font-semibold text-gray-900">
-              {tab === 'whitelist' ? 'Allowed IPs' : 'Blocked IPs'}
-            </h2>
-            {tab === 'whitelist' ? (
-              <Button onClick={() => setShowAddWhitelist(true)} size="sm">
-                <Plus className="h-4 w-4 mr-1" />
-                Add to Whitelist
-              </Button>
-            ) : (
-              <Button onClick={() => setShowAddBlacklist(true)} size="sm" variant="destructive">
-                <Plus className="h-4 w-4 mr-1" />
-                Add to Blacklist
-              </Button>
-            )}
+          <div className="space-y-4 border-b p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h2 className="font-semibold text-gray-900">
+                  {tab === 'whitelist' ? 'Allowed IPs' : 'Blocked IPs'}
+                </h2>
+                <p className="text-sm text-gray-500">
+                  {tab === 'whitelist' ? 'Known-safe IP/range đang được cho phép.' : 'Nguồn traffic đang bị chặn hoặc đã hết hạn block.'}
+                </p>
+              </div>
+              {tab === 'whitelist' ? (
+                <Button onClick={() => { resetForm(); setShowAddWhitelist(true); }} size="sm">
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add to Whitelist
+                </Button>
+              ) : (
+                <Button onClick={() => { resetForm(); setShowAddBlacklist(true); }} size="sm" variant="destructive">
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add to Blacklist
+                </Button>
+              )}
+            </div>
+            <div className="grid gap-3 md:grid-cols-[1fr_180px]">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Input placeholder="Search IP, CIDR, reason, threat type..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
+              </div>
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className="rounded-lg border px-3 py-2 text-sm">
+                <option value="all">All status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="expired">Expired</option>
+              </select>
+            </div>
           </div>
 
           {/* List */}
@@ -207,22 +326,23 @@ function IPManagementContent() {
           ) : (
             <div className="divide-y">
               {tab === 'whitelist' ? (
-                whitelist.length === 0 ? (
+                filteredWhitelist.length === 0 ? (
                   <div className="p-8 text-center text-gray-500">
                     <Check className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-                    <p>No IPs in whitelist</p>
+                    <p>No whitelist IP matched</p>
                   </div>
                 ) : (
-                  whitelist.map((item) => (
+                  filteredWhitelist.map((item) => (
                     <div key={item.id} className="p-4 hover:bg-gray-50">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-medium text-gray-900 font-mono">{item.ipAddress}</p>
                           {item.cidr && <p className="text-sm text-gray-500">CIDR: {item.cidr}</p>}
-                          {item.description && <p className="text-sm text-gray-600">{item.description}</p>}
-                          <p className="text-xs text-gray-400 mt-1">
-                            Added: {new Date(item.createdAt).toLocaleDateString('vi-VN')}
-                          </p>
+                          {item.description && <p className="text-sm text-gray-600">Note: {item.description}</p>}
+                          <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-400">
+                            <span>Added: {new Date(item.createdAt).toLocaleString('vi-VN')}</span>
+                            {item.createdBy && <span>Created by: admin #{item.createdBy}</span>}
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           {item.isActive ? (
@@ -233,7 +353,9 @@ function IPManagementContent() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => handleRemoveFromWhitelist(item.id)}
+                            onClick={() => handleRemoveFromWhitelist(item.ipAddress)}
+                            disabled={actionLoading}
+                            title="Remove from whitelist"
                           >
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
@@ -243,13 +365,13 @@ function IPManagementContent() {
                   ))
                 )
               ) : (
-                blacklist.length === 0 ? (
+                filteredBlacklist.length === 0 ? (
                   <div className="p-8 text-center text-gray-500">
                     <Ban className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-                    <p>No IPs in blacklist</p>
+                    <p>No blacklist IP matched</p>
                   </div>
                 ) : (
-                  blacklist.map((item) => (
+                  filteredBlacklist.map((item) => (
                     <div key={item.id} className="p-4 hover:bg-gray-50">
                       <div className="flex items-center justify-between">
                         <div>
@@ -260,13 +382,14 @@ function IPManagementContent() {
                             <p className="text-sm text-red-600">Threat: {item.threatType}</p>
                           )}
                           {item.expiresAt && (
-                            <p className="text-xs text-gray-500">
-                              Expires: {new Date(item.expiresAt).toLocaleString('vi-VN')}
+                            <p className="flex items-center gap-1 text-xs text-gray-500">
+                              <Clock className="h-3 w-3" /> Expires: {new Date(item.expiresAt).toLocaleString('vi-VN')}
                             </p>
                           )}
-                          <p className="text-xs text-gray-400 mt-1">
-                            Added: {new Date(item.createdAt).toLocaleDateString('vi-VN')}
-                          </p>
+                          <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-400">
+                            <span>Added: {new Date(item.createdAt).toLocaleString('vi-VN')}</span>
+                            {item.createdBy && <span>Created by: admin #{item.createdBy}</span>}
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           {item.isActive ? (
@@ -277,7 +400,9 @@ function IPManagementContent() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => handleRemoveFromBlacklist(item.id)}
+                            onClick={() => handleRemoveFromBlacklist(item.ipAddress)}
+                            disabled={actionLoading}
+                            title="Unblock IP"
                           >
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
@@ -295,7 +420,8 @@ function IPManagementContent() {
         {showAddWhitelist && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-white rounded-xl p-6 w-full max-w-md">
-              <h3 className="text-lg font-semibold mb-4">Add IP to Whitelist</h3>
+              <h3 className="text-lg font-semibold mb-2">Add IP to Whitelist</h3>
+              <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Whitelist chỉ dành cho IP/range known-safe. Bắt buộc ghi chú để audit sau này.</p>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">IP Address *</label>
@@ -314,7 +440,7 @@ function IPManagementContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Description *</label>
                   <Input
                     placeholder="e.g., Office network"
                     value={newDescription}
@@ -323,8 +449,8 @@ function IPManagementContent() {
                 </div>
               </div>
               <div className="flex gap-2 mt-6">
-                <Button onClick={handleAddToWhitelist} className="flex-1">Add</Button>
-                <Button variant="outline" onClick={() => setShowAddWhitelist(false)} className="flex-1">
+                <Button onClick={handleAddToWhitelist} disabled={actionLoading} className="flex-1">Add</Button>
+                <Button variant="outline" onClick={() => { setShowAddWhitelist(false); resetForm(); }} className="flex-1">
                   Cancel
                 </Button>
               </div>
@@ -336,7 +462,8 @@ function IPManagementContent() {
         {showAddBlacklist && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-white rounded-xl p-6 w-full max-w-md">
-              <h3 className="text-lg font-semibold mb-4">Add IP to Blacklist</h3>
+              <h3 className="text-lg font-semibold mb-2">Add IP to Blacklist</h3>
+              <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">Block IP sẽ ảnh hưởng traffic thật. Reason là bắt buộc để điều tra/audit.</p>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">IP Address *</label>
@@ -355,7 +482,7 @@ function IPManagementContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Reason *</label>
                   <Input
                     placeholder="e.g., Brute force attack"
                     value={newReason}
@@ -379,10 +506,10 @@ function IPManagementContent() {
                 </div>
               </div>
               <div className="flex gap-2 mt-6">
-                <Button variant="destructive" onClick={handleAddToBlacklist} className="flex-1">
+                <Button variant="destructive" onClick={handleAddToBlacklist} disabled={actionLoading} className="flex-1">
                   Block IP
                 </Button>
-                <Button variant="outline" onClick={() => setShowAddBlacklist(false)} className="flex-1">
+                <Button variant="outline" onClick={() => { setShowAddBlacklist(false); resetForm(); }} className="flex-1">
                   Cancel
                 </Button>
               </div>

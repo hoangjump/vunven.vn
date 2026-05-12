@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const keywords = seo?.keywords || ['blog Vun Vén', 'mẹo tiết kiệm', 'săn deal shopee', 'cashback vietnam'];
   const ogTitle = seo?.ogTitle || title;
   const ogDescription = seo?.ogDescription || description;
-  const ogImage = seo?.ogImage || 'https://vunven.vn/og-blog.jpg';
+  const ogImage = seo?.ogImage || 'https://vunven.vn/og-image.svg?v=20260503';
   const canonical = seo?.canonical || 'https://vunven.vn/blog';
   
   return {

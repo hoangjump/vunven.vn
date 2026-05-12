@@ -222,24 +222,9 @@ export class ExtensionService {
         };
 
       case 'tiktokshop':
-        const tiktokResult = await this.accesstradeService.createTikTokShopLink(
-          productUrl,
-          referralCode,
-          { utmSource: 'vunven', utmMedium: referralCode },
-        );
-        return {
-          platform,
-          originalUrl: productUrl,
-          affiliateUrl:
-            tiktokResult.data?.shortUrl ||
-            tiktokResult.data?.affiliateUrl ||
-            '',
-          success: tiktokResult.success,
-          message: tiktokResult.message,
-        };
-
       case 'lazada':
-        const lazadaResult = await this.accesstradeService.createLazadaLink(
+        const accessTradeResult = await this.accesstradeService.createPlatformLink(
+          platform,
           productUrl,
           referralCode,
           { utmSource: 'vunven', utmMedium: referralCode },
@@ -248,11 +233,11 @@ export class ExtensionService {
           platform,
           originalUrl: productUrl,
           affiliateUrl:
-            lazadaResult.data?.shortUrl ||
-            lazadaResult.data?.affiliateUrl ||
+            accessTradeResult.data?.shortUrl ||
+            accessTradeResult.data?.affiliateUrl ||
             '',
-          success: lazadaResult.success,
-          message: lazadaResult.message,
+          success: accessTradeResult.success,
+          message: accessTradeResult.message,
         };
 
       default:

@@ -54,6 +54,7 @@ interface CollectionData {
 const platformStyle: Record<string, { label: string; color: string }> = {
   shopee: { label: 'Shopee', color: 'bg-orange-100 text-orange-700' },
   lazada: { label: 'Lazada', color: 'bg-blue-100 text-blue-700' },
+  tiki: { label: 'Tiki', color: 'bg-sky-100 text-sky-700' },
   tiktok: { label: 'TikTok', color: 'bg-gray-800 text-white' },
 };
 

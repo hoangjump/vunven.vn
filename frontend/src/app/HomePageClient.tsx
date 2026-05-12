@@ -405,13 +405,13 @@ export default function HomePageClient() {
     },
     {
       icon: ShoppingBag,
-      title: 'Mua như bình thường',
-      body: 'Bạn thanh toán tại sàn đối tác, không cần đổi thói quen.',
+      title: 'Đơn hợp lệ nhận gạo',
+      body: 'Bạn thanh toán tại sàn đối tác, hạt gạo sẽ chờ xác nhận từ đơn hàng.',
     },
     {
       icon: Gift,
-      title: 'Gặt hạt gạo',
-      body: 'Đơn hợp lệ được ghi nhận và chuyển thành hạt gạo thưởng.',
+      title: 'Gom vào hũ mục tiêu',
+      body: 'Khi hạt gạo sẵn sàng, bạn dùng để vun vén từng hũ nhỏ cho gia đình và bản thân.',
     },
   ];
 
@@ -427,38 +427,38 @@ export default function HomePageClient() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <img src={terracePhoto} alt="Ruộng bậc thang Sa Pa" className="h-full w-full object-cover object-center" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.84)_36%,rgba(255,255,255,0.38)_68%,rgba(255,255,255,0.58)_100%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.82),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(255,255,255,0.38),transparent_26%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,250,243,0.94)_0%,rgba(255,246,234,0.86)_36%,rgba(246,224,196,0.34)_68%,rgba(255,250,243,0.62)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,250,243,0.88),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(183,99,50,0.16),transparent_28%)]" />
         </div>
         <div className="vv-field-lines absolute inset-0 opacity-[0.12]" />
         <div className="container relative grid min-h-[calc(78vh-64px)] items-center gap-6 py-8 md:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 xl:min-h-[calc(82vh-72px)] xl:gap-10">
-          <div className="max-w-[620px] rounded-[28px] border border-white/75 bg-white/34 p-5 shadow-[0_18px_54px_rgba(89,61,39,0.07)] backdrop-blur-[5px] md:p-6 lg:p-7">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#6d7c63]">
+          <div className="max-w-[620px] rounded-[28px] border border-white/80 bg-[#fffaf3]/50 p-5 shadow-[0_18px_54px_rgba(90,56,35,0.09)] backdrop-blur-[6px] md:p-6 lg:p-7">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#8a5a35]">
               {isAuthenticated ? `Xin chào, ${user?.fullName || 'bạn'}` : 'Vun Vén'}
             </p>
-            <h1 className="max-w-[14ch] text-[2.25rem] font-black leading-[1.08] tracking-[-0.035em] text-[#1f3427] md:text-[3rem] xl:text-[3.25rem]">
-              Mua sắm như mọi ngày, nhận thêm hạt gạo.
+            <h1 className="max-w-[14ch] text-[2.25rem] font-black leading-[1.08] tracking-[-0.035em] text-[#213427] md:text-[3rem] xl:text-[3.25rem]">
+              Mua sắm online, nhận hạt gạo cho mục tiêu của bạn.
             </h1>
-            <p className="mt-4 max-w-[500px] text-sm leading-7 text-[#56675a] md:text-base">
-              Dán link Shopee, Lazada hoặc TikTok Shop vào Vun Vén, mở link mới rồi mua như bình thường. Khi đơn được xác nhận, hạt gạo sẽ tự cộng vào tài khoản của bạn.
+            <p className="mt-4 max-w-[500px] text-sm leading-7 text-[#6a5a4a] md:text-base">
+              Dán link Shopee, TikTok Shop hoặc Lazada qua Vun Vén. Đơn hợp lệ sẽ tích hạt gạo để bạn gom vào các hũ mục tiêu.
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-[#5d6d5f] md:text-sm">
-              {['Không mất thêm phí', 'Theo dõi hạt gạo dễ dàng', 'Hỗ trợ sàn quen thuộc'].map((item) => (
-                <span key={item} className="rounded-full border border-white/80 bg-white/88 px-3 py-1.5 shadow-[0_10px_25px_rgba(72,96,76,0.06)] backdrop-blur-sm">
+            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-[#7b4d2c] md:text-sm">
+              {['Không mất thêm phí', 'Mua tại sàn quen thuộc', 'Gom dần vào hũ mục tiêu'].map((item) => (
+                <span key={item} className="rounded-full border border-[#ead8c8] bg-[#fffaf3]/88 px-3 py-1.5 shadow-[0_10px_25px_rgba(111,74,45,0.06)] backdrop-blur-sm">
                   {item}
                 </span>
               ))}
             </div>
 
-            <div className="vv-soft-panel mt-6 rounded-[24px] border border-white/80 bg-white/88 p-3.5 shadow-[0_20px_48px_rgba(102,128,107,0.12)] backdrop-blur-xl md:p-4">
+            <div className="vv-soft-panel mt-6 rounded-[24px] border border-[#ead8c8] bg-[#fffaf3]/92 p-3.5 shadow-[0_20px_48px_rgba(111,74,45,0.11)] backdrop-blur-xl md:p-4">
               <div className="flex flex-col gap-3 md:flex-row">
                 <div className="relative flex-1">
-                  <ExternalLink className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7b907f]" />
+                  <ExternalLink className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9b6842]" />
                   <Input
                     type="url"
-                    placeholder="Dán link sản phẩm Shopee, Lazada, TikTok Shop"
-                    className="h-12 rounded-2xl border-[#d8e2d5] bg-white pl-12 pr-12 text-sm text-[#213427] shadow-inner placeholder:text-[#8c998d] focus:bg-white"
+                    placeholder="Dán link Shopee, Lazada hoặc TikTok Shop tại đây"
+                    className="h-12 rounded-2xl border-[#e6d3c1] bg-white pl-12 pr-12 text-sm text-[#213427] shadow-inner placeholder:text-[#a08b7a] focus:border-[#c99a73] focus:bg-white"
                     value={productLink}
                     onChange={(e) => {
                       setProductLink(e.target.value);
@@ -477,7 +477,7 @@ export default function HomePageClient() {
                         }
                       } catch {}
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[#7b907f] transition-colors hover:bg-[#edf4ea] hover:text-[#3f5946]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[#9b6842] transition-colors hover:bg-[#fbf0e5] hover:text-[#7b4d2c]"
                     title="Dán từ clipboard"
                   >
                     <ClipboardPaste className="h-5 w-5" />
@@ -485,12 +485,12 @@ export default function HomePageClient() {
                 </div>
                 <Button
                   size="lg"
-                  className="h-12 rounded-2xl bg-[#2f4a38] px-5 text-sm font-bold text-white shadow-[0_14px_26px_rgba(47,74,56,0.16)] hover:bg-[#213427]"
+                  className="h-12 rounded-2xl bg-[#7b4d2c] px-5 text-sm font-bold text-white shadow-[0_14px_26px_rgba(123,77,44,0.18)] hover:bg-[#5a3823]"
                   onClick={handleGetCashback}
                   disabled={generating || !productLink}
                 >
                   {generating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Sparkles className="mr-2 h-5 w-5" />}
-                  {generating ? 'Đang gieo link' : 'Tạo link tích hạt'}
+                  {generating ? 'Đang gieo link' : 'Tạo link nhận hạt gạo'}
                 </Button>
               </div>
 
@@ -587,21 +587,21 @@ export default function HomePageClient() {
               )}
 
               {!generatedLink && !linkError && (
-                <p className="mt-4 text-center text-sm text-[#78877a]">
-                  Hỗ trợ Shopee, Lazada, TikTok Shop. Đăng nhập để lưu lịch sử và theo dõi hạt gạo.
+                <p className="mt-4 text-center text-sm text-[#7b6a59]">
+                  Mở link mới để mua hàng. Vun Vén sẽ theo dõi đơn hợp lệ và cộng hạt gạo cho bạn.
                 </p>
               )}
             </div>
 
             {!isAuthenticated && (
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <Button className="rounded-full bg-[#2f4a38] px-7 text-white hover:bg-[#213427]" asChild>
+                <Button className="rounded-full bg-[#2f4a38] px-7 text-white shadow-[0_12px_24px_rgba(47,74,56,0.14)] hover:bg-[#213427]" asChild>
                   <Link href="/register">
-                    Bắt đầu tích hạt
+                    Bắt đầu nhận hạt gạo
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button variant="outline" className="rounded-full border-[#d3ddd3] bg-white/80 px-7 text-[#2f4a38] hover:bg-[#edf4ea]" asChild>
+                <Button variant="outline" className="rounded-full border-[#ead8c8] bg-[#fffaf3]/85 px-7 text-[#7b4d2c] hover:bg-white" asChild>
                   <Link href="/login">Đăng nhập</Link>
                 </Button>
               </div>
@@ -610,29 +610,29 @@ export default function HomePageClient() {
 
           <div className="relative mx-auto hidden h-[430px] w-full max-w-[560px] lg:block xl:h-[470px] xl:max-w-[620px]">
             <div className="absolute left-12 top-7 z-30 hidden xl:block">
-              <div className="relative rounded-full bg-white px-3.5 py-2 text-xs font-black text-[#2f4a38] shadow-[0_14px_24px_rgba(86,107,90,0.12)]">
+              <div className="relative rounded-full bg-[#fffaf3] px-3.5 py-2 text-xs font-black text-[#7b4d2c] shadow-[0_14px_24px_rgba(111,74,45,0.12)]">
                 {heroVisualMerchant.cashback}
-                <span className="absolute left-8 top-full h-4 w-4 -translate-y-1/2 rotate-45 rounded-[4px] bg-white" />
+                <span className="absolute left-8 top-full h-4 w-4 -translate-y-1/2 rotate-45 rounded-[4px] bg-[#fffaf3]" />
               </div>
             </div>
 
             {heroMerchantCards.map((card) => (
-              <div key={card.key} className={`absolute z-20 rounded-[24px] border border-white/90 bg-white/88 p-3.5 shadow-[0_14px_30px_rgba(106,72,45,0.1)] backdrop-blur-md ${card.className}`}>
+              <div key={card.key} className={`absolute z-20 rounded-[24px] border border-[#fff4e8]/90 bg-[#fffaf3]/88 p-3.5 shadow-[0_14px_30px_rgba(111,74,45,0.12)] backdrop-blur-md ${card.className}`}>
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#fff7f2] shadow-inner">
                     <img src={card.src} alt={card.name} className="h-6 w-6 object-contain" />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-lg font-black leading-none text-[#203326]">{card.name}</p>
-                    <p className="mt-1 text-[11px] text-[#728274]">{card.subtitle}</p>
+                    <p className="mt-1 text-[11px] text-[#8a7565]">{card.subtitle}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-2">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#93a596]">Tích hạt</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a06f49]">Tích hạt</p>
                     <p className="mt-1 text-base font-black text-[#203326]">{card.rate}</p>
                   </div>
-                  <span className="rounded-full bg-[#f4f7ef] px-2.5 py-1 text-[11px] font-bold text-[#657867]">{card.accent}</span>
+                  <span className="rounded-full bg-[#fff1df] px-2.5 py-1 text-[11px] font-bold text-[#8a5a35]">{card.accent}</span>
                 </div>
               </div>
             ))}
@@ -643,9 +643,9 @@ export default function HomePageClient() {
       <section className="vv-rice-paper py-14 md:py-20">
         <div className="container">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-black text-[#3f291d] md:text-5xl">Một flow nhẹ như đi chợ quen.</h2>
+            <h2 className="text-3xl font-black text-[#3f291d] md:text-5xl">Từ đơn mua sắm đến hũ mục tiêu.</h2>
             <p className="mt-4 text-base leading-8 text-[#7b5b45]">
-              Vun Vén giữ trải nghiệm mua sắm gọn: bạn chỉ cần đi qua link đã gieo, phần còn lại hệ thống tự theo dõi theo dữ liệu đối tác.
+              Vun Vén giữ trải nghiệm thật gọn: dán link, mua như bình thường, rồi dùng hạt gạo để vun vén từng mục tiêu nhỏ.
             </p>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">

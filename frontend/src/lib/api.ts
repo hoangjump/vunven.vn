@@ -98,6 +98,17 @@ api.interceptors.response.use(
   }
 );
 
+export function getErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { message?: unknown; error?: unknown } | undefined;
+    const message = data?.message || data?.error;
+    if (typeof message === 'string' && message.trim()) return message;
+  }
+
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return fallback;
+}
+
 export default api;
 
 /**
@@ -306,10 +317,11 @@ export const shopeeService = {
   /**
    * Generate affiliate link từ link Shopee (authenticated - có subid2)
    */
-  generateAffiliateLink: async (originalLink: string, region: string = 'vn') => {
+  generateAffiliateLink: async (originalLink: string, region: string = 'vn', subId3?: string) => {
     const response = await api.post('/shopee/generate-link', {
       originalLink,
       region,
+      ...(subId3 ? { subId3 } : {}),
     });
     return response.data;
   },
@@ -319,9 +331,9 @@ export const shopeeService = {
    * Dùng cho user chưa đăng nhập
    * Note: /facebook endpoint is excluded from /api/v1 prefix
    */
-  generatePublicLink: async (originalLink: string, subid1: string = 'VunVenDeals') => {
+  generatePublicLink: async (originalLink: string, subid1: string = 'VunVenDeals', subid2?: string) => {
     const response = await axios.get(`${getApiOrigin()}/facebook`, {
-      params: { url: originalLink, subid1 },
+      params: { url: originalLink, subid1, ...(subid2 ? { subid2 } : {}) },
     });
     return response.data;
   },
@@ -799,12 +811,18 @@ export const tiktokShopService = {
 };
 
 /**
- * Lazada Service
- * Tạo link affiliate cho sản phẩm Lazada qua AccessTrade
+ * Tiki Service
  */
+export const tikiService = {
+  generateAffiliateLink: async (originalLink: string) => {
+    const response = await api.post('/tiki/generate-link', { originalLink });
+    return response.data;
+  },
+};
+
 export const lazadaService = {
   /**
-   * Generate affiliate link từ link Lazada
+   * Generate AccessTrade-backed affiliate link từ link Lazada
    */
   generateAffiliateLink: async (productUrl: string, options?: {
     utmSource?: string;
@@ -883,10 +901,144 @@ export interface CoinCalculation {
   coins: number;
 }
 
+export interface GoalJar {
+  id: number;
+  userId: number;
+  name: string;
+  description: string | null;
+  icon: string | null;
+  color: string | null;
+  targetAmount: number;
+  currentAmount: number;
+  status: 'active' | 'completed' | 'archived';
+  sortOrder: number;
+  dueDate: string | null;
+  completedAt: string | null;
+  archivedAt: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GoalJarTransaction {
+  id: number;
+  jarId: number;
+  userId: number;
+  type: 'deposit' | 'withdraw' | 'auto_deposit' | 'adjustment';
+  amount: number;
+  jarBalanceAfter: number;
+  description: string | null;
+  createdAt: string;
+}
+
+export interface GoalJarSummary {
+  totalBalance: number;
+  reservedInJars: number;
+  availableBalance: number;
+  activeJarCount: number;
+  completedJarCount: number;
+}
+
+export interface CreateGoalJarPayload {
+  name: string;
+  targetAmount: number;
+  description?: string;
+  icon?: string;
+  color?: string;
+  dueDate?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface UpdateGoalJarPayload extends Partial<CreateGoalJarPayload> {
+  sortOrder?: number;
+}
+
+export interface GoalJarMovePayload {
+  amount: number;
+  description?: string;
+}
+
 /**
  * Coins Service
  * Manage coin (hạt gạo) balance and transactions
  */
+export const goalJarsService = {
+  getAll: async (params?: { status?: string }): Promise<{
+    jars: GoalJar[];
+    summary: GoalJarSummary;
+  }> => {
+    const response = await api.get('/goal-jars', { params });
+    return response.data;
+  },
+
+  getSummary: async (): Promise<GoalJarSummary> => {
+    const response = await api.get('/goal-jars/summary');
+    return response.data;
+  },
+
+  getById: async (id: number): Promise<{
+    jar: GoalJar;
+    transactions: GoalJarTransaction[];
+    summary: GoalJarSummary;
+  }> => {
+    const response = await api.get(`/goal-jars/${id}`);
+    return response.data;
+  },
+
+  create: async (payload: CreateGoalJarPayload): Promise<{
+    jar: GoalJar;
+    summary: GoalJarSummary;
+  }> => {
+    const response = await api.post('/goal-jars', payload);
+    return response.data;
+  },
+
+  update: async (id: number, payload: UpdateGoalJarPayload): Promise<GoalJar> => {
+    const response = await api.patch(`/goal-jars/${id}`, payload);
+    return response.data;
+  },
+
+  deposit: async (id: number, payload: GoalJarMovePayload): Promise<{
+    jar: GoalJar;
+    transaction: GoalJarTransaction;
+    summary: GoalJarSummary;
+  }> => {
+    const idempotencyKey = `goal-jar-deposit-${id}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const response = await api.post(`/goal-jars/${id}/deposit`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+    return response.data;
+  },
+
+  withdraw: async (id: number, payload: GoalJarMovePayload): Promise<{
+    jar: GoalJar;
+    transaction: GoalJarTransaction;
+    summary: GoalJarSummary;
+  }> => {
+    const idempotencyKey = `goal-jar-withdraw-${id}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const response = await api.post(`/goal-jars/${id}/withdraw`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+    return response.data;
+  },
+
+  archive: async (id: number): Promise<GoalJar> => {
+    const response = await api.post(`/goal-jars/${id}/archive`);
+    return response.data;
+  },
+
+  getTransactions: async (id: number, params?: { page?: number; limit?: number }): Promise<{
+    transactions: GoalJarTransaction[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> => {
+    const response = await api.get(`/goal-jars/${id}/transactions`, { params });
+    return response.data;
+  },
+};
+
 export const coinsService = {
   /**
    * Get coin system config

@@ -254,15 +254,25 @@ export class WithdrawalService {
         [userId],
       );
       const lockedXuBalance = Number(balanceRows?.[0]?.coin_balance) || 0;
+      const reservedRows = await manager.query(
+        `SELECT COALESCE(SUM(current_amount), 0) AS reserved
+         FROM goal_jars
+         WHERE user_id = $1 AND brand = $2 AND status IN ('active', 'completed')`,
+        [userId, this.brandContext.brandId],
+      );
+      const reservedInJars = Number(reservedRows?.[0]?.reserved) || 0;
+      const availableXuBalance = lockedXuBalance - reservedInJars;
       this.logTrace(requestId, 'transaction_locked_balance', {
         userId,
         lockedXuBalance,
+        reservedInJars,
+        availableXuBalance,
         requiredXu,
       });
 
-      if (lockedXuBalance < requiredXu) {
+      if (availableXuBalance < requiredXu) {
         throw new BadRequestException(
-          `Số dư không đủ. Bạn có ${lockedXuBalance} hạt gạo (≈${(lockedXuBalance * withdrawRate).toLocaleString()}đ), cần ${requiredXu} hạt gạo để rút ${amount.toLocaleString()}đ`,
+          `Số dư khả dụng không đủ. Bạn có ${availableXuBalance} hạt gạo có thể dùng (≈${(availableXuBalance * withdrawRate).toLocaleString()}đ), cần ${requiredXu} hạt gạo để rút ${amount.toLocaleString()}đ`,
         );
       }
 

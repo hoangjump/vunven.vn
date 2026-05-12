@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentService } from './payment.service';
 import { JwtAuthGuard } from '@modules/auth/guards/jwt-auth.guard';
@@ -24,9 +24,13 @@ export class PaymentAdminController {
     @Query('paymentType') paymentType?: string,
     @Query('search') search?: string,
   ) {
-    // For admin, we'll add a separate method in PaymentService
-    // For now, return empty result
-    return { payments: [], total: 0 };
+    return this.paymentService.getAdminPayments({
+      page: Number(page),
+      limit: Number(limit),
+      status,
+      paymentType,
+      search,
+    });
   }
 
   /**
@@ -36,13 +40,21 @@ export class PaymentAdminController {
   @Get('stats')
   @ApiOperation({ summary: 'Thống kê thanh toán' })
   async getStats() {
-    // TODO: Implement statistics
+    const { payments, total } = await this.paymentService.getAdminPayments({
+      page: 1,
+      limit: 1000,
+    });
+    const paidPayments = payments.filter((payment) => payment.paymentStatus === 'PAID');
+    const today = new Date().toISOString().slice(0, 10);
+
     return {
-      total: 0,
-      paid: 0,
-      pending: 0,
-      totalAmount: 0,
-      todayAmount: 0,
+      total,
+      paid: paidPayments.length,
+      pending: payments.filter((payment) => payment.paymentStatus === 'PENDING').length,
+      totalAmount: paidPayments.reduce((sum, payment) => sum + Number(payment.amount), 0),
+      todayAmount: paidPayments
+        .filter((payment) => payment.paidAt?.toISOString().slice(0, 10) === today)
+        .reduce((sum, payment) => sum + Number(payment.amount), 0),
     };
   }
 }

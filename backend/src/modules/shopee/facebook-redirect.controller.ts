@@ -13,7 +13,7 @@ import { ConfigService } from '@nestjs/config';
 /**
  * Facebook Link Controller
  *
- * GET /facebook?url=...&subid1=...
+ * GET /facebook?url=...&subid1=...&subid2=...
  *
  * Public endpoint for Chrome Extension to generate affiliate links
  * No authentication required - used by guest users
@@ -68,6 +68,7 @@ export class FacebookRedirectController {
   async generateLink(
     @Query('url') url: string,
     @Query('subid1') subid1?: string,
+    @Query('subid2') subid2?: string,
   ) {
     if (!url) {
       throw new BadRequestException('Missing url parameter');
@@ -83,16 +84,17 @@ export class FacebookRedirectController {
     try {
       const region = 'vn';
       const trackingId = subid1 || 'ExtGuest';
+      const subTrackingId = subid2 || 'FB0000';
 
       this.logger.log(
-        `Extension link request: ${url.substring(0, 50)}... subid1=${trackingId}`,
+        `Extension link request: ${url.substring(0, 50)}... subid1=${trackingId} subid2=${subTrackingId}`,
       );
 
-      // Generate affiliate link with subId1
       const result = await this.shopeeService.generateAffiliateLinkForFacebook(
         region,
         url,
         trackingId,
+        subTrackingId,
       );
 
       if (!result.success) {

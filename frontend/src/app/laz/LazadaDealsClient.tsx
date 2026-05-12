@@ -295,7 +295,7 @@ export default function LazadaDealsPage({
         <div className="max-w-4xl mx-auto relative">
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white/90 text-xs font-medium px-3 py-1.5 rounded-full mb-4 border border-white/20">
             <TrendingUp className="w-3.5 h-3.5 text-[#ff9a3c]" />
-            VunVen x Lazada Affiliate
+            VunVen x Lazada via AccessTrade
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2 leading-tight">

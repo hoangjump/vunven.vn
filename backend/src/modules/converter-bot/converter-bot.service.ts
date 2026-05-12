@@ -1006,17 +1006,10 @@ export class ConverterBotService {
     let affiliateUrl: string | null = null;
 
     // Determine link type and convert
-    if (this.accessTradeService.isTikTokUrl(originalUrl)) {
-      const result = await this.accessTradeService.createTikTokShopLink(
-        originalUrl,
-        subId,
-        { utmSource: 'vunven', utmMedium: subId },
-      );
-      if (result.success && result.data) {
-        affiliateUrl = result.data.shortUrl || result.data.affiliateUrl;
-      }
-    } else if (this.accessTradeService.isLazadaUrl(originalUrl)) {
-      const result = await this.accessTradeService.createLazadaLink(
+    const accessTradePlatform = this.accessTradeService.detectPlatform(originalUrl);
+    if (accessTradePlatform) {
+      const result = await this.accessTradeService.createPlatformLink(
+        accessTradePlatform,
         originalUrl,
         subId,
         { utmSource: 'vunven', utmMedium: subId },
@@ -1025,7 +1018,6 @@ export class ConverterBotService {
         affiliateUrl = result.data.shortUrl || result.data.affiliateUrl;
       }
     } else {
-      // Shopee
       const result = await this.shopeeService.generateAffiliateLink(
         'vn',
         originalUrl,

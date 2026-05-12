@@ -67,10 +67,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/fav.svg?v=20260501', type: 'image/svg+xml' },
-      { url: '/favicon.png?v=20260501', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.ico?v=20260503', type: 'image/x-icon', sizes: 'any' },
+      { url: '/vunven_ico.svg?v=20260503', type: 'image/svg+xml' },
+      { url: '/favicon-32.png?v=20260503', type: 'image/png', sizes: '32x32' },
     ],
-    apple: '/apple-icon.png?v=20260501',
+    shortcut: '/favicon.ico?v=20260503',
+    apple: '/apple-touch-icon.png?v=20260503',
   },
   manifest: '/manifest.json',
   openGraph: {
@@ -82,11 +84,11 @@ export const metadata: Metadata = {
     description: 'Nhận hạt gạo đến 30% khi mua sắm tại Shopee, Lazada, Tiki và 1000+ cửa hàng online.',
     images: [
       {
-        url: `${BASE_URL}/og-image.jpg?v=20260501`,
+        url: `${BASE_URL}/og-image.svg?v=20260503`,
         width: 1200,
         height: 630,
         alt: 'Vun Vén - Hạt gạo thưởng mua sắm online',
-        type: 'image/jpeg',
+        type: 'image/svg+xml',
       },
     ],
   },
@@ -94,7 +96,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Vun Vén - Hạt gạo thưởng mua sắm online',
     description: 'Nhận hạt gạo đến 30% khi mua sắm tại Shopee, Lazada, Tiki.',
-    images: [`${BASE_URL}/og-image.jpg`],
+    images: [`${BASE_URL}/og-image.svg?v=20260503`],
     creator: '@vunven',
   },
   alternates: {

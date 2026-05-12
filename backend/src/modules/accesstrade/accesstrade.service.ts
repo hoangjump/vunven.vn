@@ -19,6 +19,11 @@ import { createHmac } from 'crypto';
 import { AccessTradeConfig } from './entities/accesstrade-config.entity';
 import { AccessTradeConversion } from './entities/accesstrade-conversion.entity';
 import { AccessTradeCampaignLink } from './entities/accesstrade-campaign-link.entity';
+import { AccessTradeOrderProduct } from './entities/accesstrade-order-product.entity';
+import {
+  AccessTradeConfigPlatform,
+  AccessTradePlatformCode,
+} from './entities/accesstrade-config-platform.entity';
 import { User } from '../users/entities/user.entity';
 import { CashbackTransaction } from '../cashback/entities/cashback-transaction.entity';
 import { TransactionStatus } from '@common/interfaces';
@@ -76,6 +81,7 @@ export type AccessTradeCampaignSurface =
   | 'web_homepage'
   | 'ios_dashboard'
   | 'ios_page';
+export type AccessTradePlatform = 'tiktokshop' | 'lazada' | 'tiki';
 const ACCESS_TRADE_CAMPAIGN_SURFACES: AccessTradeCampaignSurface[] = [
   'web_homepage',
   'ios_dashboard',
@@ -93,6 +99,10 @@ export class AccessTradeService {
     private conversionRepo: Repository<AccessTradeConversion>,
     @InjectRepository(AccessTradeCampaignLink)
     private campaignLinkRepo: Repository<AccessTradeCampaignLink>,
+    @InjectRepository(AccessTradeConfigPlatform)
+    private configPlatformRepo: Repository<AccessTradeConfigPlatform>,
+    @InjectRepository(AccessTradeOrderProduct)
+    private orderProductRepo: Repository<AccessTradeOrderProduct>,
     @InjectRepository(User)
     private userRepo: Repository<User>,
     @InjectRepository(CashbackTransaction)
@@ -118,6 +128,21 @@ export class AccessTradeService {
     }
   }
 
+  private getAuthHeaders(accessKey: string): Record<string, string> {
+    return {
+      Authorization: `token ${accessKey}`,
+      'Content-Type': 'application/json',
+    };
+  }
+
+  private getTikTokAuthHeaders(accessKey: string): Record<string, string> {
+    return {
+      authorization: `Token ${accessKey}`,
+      'content-type': 'application/json',
+      accept: 'application/json',
+    };
+  }
+
   // ===== AccessTrade API Signature =====
   generateSignature(
     secretKey: string,
@@ -139,6 +164,17 @@ export class AccessTradeService {
       isActive: config.isActive,
       verificationStatus: config.verificationStatus,
       verifiedAt: config.verifiedAt,
+      platformMappings: (config.platformMappings || []).map((platform) => ({
+        id: platform.id,
+        configId: platform.configId,
+        platformCode: platform.platformCode,
+        displayName: platform.displayName,
+        isActive: platform.isActive,
+        defaultCampaignId: platform.defaultCampaignId,
+        defaultRegionCode: platform.defaultRegionCode,
+        createdAt: platform.createdAt,
+        updatedAt: platform.updatedAt,
+      })),
 
       // Boolean flags only
       hasAccessKey: !!config.accessKey,
@@ -175,34 +211,71 @@ export class AccessTradeService {
     };
   }
 
+  private async syncPlatformMappings(
+    configId: number,
+    mappings: CreateAccessTradeConfigDto['platformMappings'],
+  ): Promise<void> {
+    if (!mappings) return;
+
+    await this.configPlatformRepo.delete({ configId });
+
+    if (mappings.length === 0) return;
+
+    const entities = mappings.map((mapping) =>
+      this.configPlatformRepo.create({
+        configId,
+        platformCode: mapping.platformCode,
+        displayName: mapping.displayName,
+        isActive: mapping.isActive ?? true,
+        defaultCampaignId: mapping.defaultCampaignId || null,
+        defaultRegionCode: mapping.defaultRegionCode || null,
+      }),
+    );
+
+    await this.configPlatformRepo.save(entities);
+  }
+
   // ===== CRUD Operations =====
   async create(dto: CreateAccessTradeConfigDto): Promise<any> {
+    const { platformMappings, ...configDto } = dto;
     const config = this.configRepo.create({
-      ...dto,
+      ...configDto,
       accessKey: dto.accessKey ? this.encode(dto.accessKey) : null,
       secretKey: dto.secretKey ? this.encode(dto.secretKey) : null,
     });
 
     const saved = await this.configRepo.save(config);
-    return this.toSafeResponse(saved);
+    await this.syncPlatformMappings(saved.id, platformMappings);
+    const withMappings = await this.configRepo.findOne({
+      where: { id: saved.id },
+      relations: ['platformMappings'],
+    });
+    return this.toSafeResponse(withMappings || saved);
   }
 
   async findAll(): Promise<any[]> {
     const configs = await this.configRepo.find({
+      relations: ['platformMappings'],
       order: { region: 'ASC' },
     });
     return configs.map((c) => this.toSafeResponse(c));
   }
 
   async findOne(id: number): Promise<any> {
-    const config = await this.configRepo.findOne({ where: { id } });
+    const config = await this.configRepo.findOne({
+      where: { id },
+      relations: ['platformMappings'],
+    });
     if (!config)
       throw new NotFoundException(`AccessTrade config #${id} not found`);
     return this.toSafeResponse(config);
   }
 
   async findByRegion(region: string): Promise<any> {
-    const config = await this.configRepo.findOne({ where: { region } });
+    const config = await this.configRepo.findOne({
+      where: { region },
+      relations: ['platformMappings'],
+    });
     if (!config)
       throw new NotFoundException(`AccessTrade config for ${region} not found`);
     return this.toSafeResponse(config);
@@ -215,7 +288,10 @@ export class AccessTradeService {
     const config = await this.configRepo.findOne({ where: { region } });
     if (!config) return null;
 
-    // Decode sensitive fields
+    return this.decodeConfig(config);
+  }
+
+  private decodeConfig(config: AccessTradeConfig): AccessTradeConfig {
     return {
       ...config,
       accessKey: this.decode(config.accessKey),
@@ -223,19 +299,48 @@ export class AccessTradeService {
     };
   }
 
+  async findConfigByIdInternal(id: number): Promise<AccessTradeConfig | null> {
+    const config = await this.configRepo.findOne({ where: { id, isActive: true } });
+    return config ? this.decodeConfig(config) : null;
+  }
+
+  async findActiveConfigForPlatform(
+    platform: AccessTradePlatformCode,
+  ): Promise<AccessTradeConfig | null> {
+    const mapping = await this.configPlatformRepo.findOne({
+      where: {
+        platformCode: platform,
+        isActive: true,
+        config: { isActive: true },
+      },
+      relations: ['config'],
+      order: { id: 'ASC' },
+    });
+
+    if (mapping?.config) {
+      return this.decodeConfig(mapping.config);
+    }
+
+    return this.findByRegionInternal('vn');
+  }
+
   async update(id: number, dto: UpdateAccessTradeConfigDto): Promise<any> {
     const config = await this.configRepo.findOne({ where: { id } });
     if (!config)
       throw new NotFoundException(`AccessTrade config #${id} not found`);
 
-    // Encode sensitive fields if provided
-    const updateData: Partial<AccessTradeConfig> = { ...dto };
+    const { platformMappings, ...configDto } = dto;
+    const updateData: Partial<AccessTradeConfig> = { ...configDto };
     if (dto.accessKey) updateData.accessKey = this.encode(dto.accessKey);
     if (dto.secretKey) updateData.secretKey = this.encode(dto.secretKey);
 
     await this.configRepo.update(id, updateData);
-    const updated = await this.configRepo.findOne({ where: { id } });
-    return this.toSafeResponse(updated);
+    await this.syncPlatformMappings(id, platformMappings);
+    const updated = await this.configRepo.findOne({
+      where: { id },
+      relations: ['platformMappings'],
+    });
+    return this.toSafeResponse(updated || config);
   }
 
   async remove(id: number): Promise<void> {
@@ -251,6 +356,8 @@ export class AccessTradeService {
       slug: campaign.slug,
       name: campaign.name,
       campaignId: campaign.campaignId,
+      configId: campaign.configId,
+      platformCode: campaign.platformCode,
       targetUrl: campaign.targetUrl,
       fallbackUrl: campaign.fallbackUrl,
       coverImageUrl: campaign.coverImageUrl,
@@ -339,6 +446,8 @@ export class AccessTradeService {
   async createCampaignLink(dto: CreateAccessTradeCampaignLinkDto) {
     const entity = this.campaignLinkRepo.create({
       ...dto,
+      configId: dto.configId || null,
+      platformCode: dto.platformCode || 'lazada',
       fallbackUrl: dto.fallbackUrl || null,
       categorySlug: dto.categorySlug || 'uncategorized',
       categoryName: dto.categoryName || 'Khac',
@@ -365,6 +474,8 @@ export class AccessTradeService {
 
     Object.assign(campaign, {
       ...dto,
+      configId: dto.configId === undefined ? campaign.configId : dto.configId || null,
+      platformCode: dto.platformCode || campaign.platformCode,
       fallbackUrl:
         dto.fallbackUrl === undefined
           ? campaign.fallbackUrl
@@ -435,7 +546,9 @@ export class AccessTradeService {
       };
     }
 
-    const config = await this.findByRegionInternal('vn');
+    const config = campaign.configId
+      ? await this.findConfigByIdInternal(campaign.configId)
+      : await this.findActiveConfigForPlatform(campaign.platformCode || 'lazada');
     if (!config || !config.accessKey) {
       return {
         success: false,
@@ -450,10 +563,7 @@ export class AccessTradeService {
         `${config.apiBaseUrl}/v1/product_link/create`,
         {
           method: 'POST',
-          headers: {
-            Authorization: `Token ${config.accessKey}`,
-            'Content-Type': 'application/json',
-          },
+          headers: this.getAuthHeaders(config.accessKey),
           body: JSON.stringify({
             campaign_id: campaign.campaignId,
             urls: [campaign.targetUrl],
@@ -462,6 +572,10 @@ export class AccessTradeService {
             utm_medium: normalizedUserRefCode,
             utm_campaign: campaign.utmCampaign || campaign.slug,
             utm_content: campaign.utmContent || 'campaign_link',
+            sub1: 'vunven',
+            sub2: normalizedUserRefCode,
+            sub3: campaign.slug,
+            sub4: campaign.platformCode || 'lazada',
           }),
         },
       );
@@ -531,35 +645,29 @@ export class AccessTradeService {
     }
 
     try {
-      // Call AccessTrade API to verify using native fetch
-      const response = await fetch(`${config.apiBaseUrl}/v1/publishers/me`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Token ${accessKey}`,
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `${config.apiBaseUrl}/v2/tiktokshop_product_feeds?sort_field=RECOMMENDED&limit=1`,
+        {
+          method: 'GET',
+          headers: this.getTikTokAuthHeaders(accessKey),
         },
-      });
+      );
 
       if (response.ok) {
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         await this.configRepo.update(id, {
           verificationStatus: 'verified',
           verifiedAt: new Date(),
-          publisherId: data.id?.toString() || config.publisherId,
         });
         return {
           success: true,
           message: 'Xác thực thành công',
-          data: {
-            publisherId: data.id,
-            email: data.email,
-            name: data.name,
-          },
+          data,
         };
-      } else {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP ${response.status}`);
       }
+
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP ${response.status}`);
     } catch (error) {
       this.logger.error(`Verify failed for config #${id}:`, error.message);
       await this.configRepo.update(id, {
@@ -616,10 +724,7 @@ export class AccessTradeService {
 
         const response = await fetch(url, {
           method: 'GET',
-          headers: {
-            Authorization: `Token ${config.accessKey}`,
-            'Content-Type': 'application/json',
-          },
+          headers: this.getAuthHeaders(config.accessKey),
         });
 
         if (!response.ok) {
@@ -1396,10 +1501,7 @@ export class AccessTradeService {
         `${config.apiBaseUrl}/v1/merchants?limit=100`,
         {
           method: 'GET',
-          headers: {
-            Authorization: `Token ${config.accessKey}`,
-            'Content-Type': 'application/json',
-          },
+          headers: this.getAuthHeaders(config.accessKey),
         },
       );
 
@@ -1427,6 +1529,177 @@ export class AccessTradeService {
       return {
         success: false,
         message: error.message || 'Lỗi khi lấy danh sách merchants',
+      };
+    }
+  }
+
+  private getOrderProductStatus(item: any): string {
+    if (Number(item.commission?.approved || 0) > 0) return 'approved';
+    if (Number(item.commission?.reject || 0) > 0) return 'rejected';
+    return 'pending';
+  }
+
+  private toDate(value: string | null | undefined): Date | null {
+    return value ? new Date(value) : null;
+  }
+
+  async fetchProductDetail(
+    region: string,
+    merchant: string,
+    productId: string,
+    transactionId: string,
+  ): Promise<any> {
+    const config = await this.findByRegionInternal(region);
+    if (!config) throw new NotFoundException(`Config for ${region} not found`);
+
+    if (!config.accessKey) {
+      return { success: false, message: 'Access Key chưa được cấu hình' };
+    }
+
+    try {
+      const params = new URLSearchParams({
+        merchant,
+        product_id: productId,
+        transaction_id: transactionId,
+      });
+      const response = await fetch(
+        `${config.apiBaseUrl}/v1/product_detail?${params.toString()}`,
+        {
+          method: 'GET',
+          headers: this.getAuthHeaders(config.accessKey),
+        },
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      this.logger.error(
+        `Fetch product detail failed for ${region}/${merchant}/${productId}:`,
+        error.message,
+      );
+      return {
+        success: false,
+        message: error.message || 'Lỗi khi lấy chi tiết sản phẩm',
+      };
+    }
+  }
+
+  async syncOrderProducts(
+    region: string,
+    orderId: string,
+    merchant: string,
+  ): Promise<any> {
+    const config = await this.findByRegionInternal(region);
+    if (!config) throw new NotFoundException(`Config for ${region} not found`);
+
+    if (!config.accessKey) {
+      return { success: false, message: 'Access Key chưa được cấu hình' };
+    }
+
+    try {
+      const limit = 100;
+      const maxPages = 50;
+      let page = 1;
+      let total = 0;
+      let upserted = 0;
+
+      while (page <= maxPages) {
+        const params = new URLSearchParams({
+          order_id: orderId,
+          merchant,
+          page: page.toString(),
+          limit: limit.toString(),
+        });
+        const response = await fetch(
+          `${config.apiBaseUrl}/v1/order-products?${params.toString()}`,
+          {
+            method: 'GET',
+            headers: this.getAuthHeaders(config.accessKey),
+          },
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || `HTTP ${response.status}`);
+        }
+
+        const responseData = await response.json();
+        const items = responseData?.data || [];
+        total = Number(responseData?.total || total || items.length);
+
+        for (const item of items) {
+          const productLineId = (item._id || item._at?.seq_no || item._at?.goods_id)?.toString();
+          if (!productLineId) continue;
+
+          const existing = await this.orderProductRepo.findOne({
+            where: { region, orderId, merchant, productLineId },
+          });
+          const data: Partial<AccessTradeOrderProduct> = {
+            region,
+            orderId,
+            merchant,
+            productLineId,
+            campaignId: item.campaign_id?.toString() || null,
+            goodsId: item._at?.goods_id?.toString() || null,
+            resultId: item._at?.result_id?.toString() || null,
+            seqNo: item._at?.seq_no?.toString() || null,
+            vnClickId: item._at?.vn_click_id || null,
+            billingApproved: Number(item.billing?.approved || 0),
+            billingPending: Number(item.billing?.pending || 0),
+            billingReject: Number(item.billing?.reject || 0),
+            commissionApproved: Number(item.commission?.approved || 0),
+            commissionPending: Number(item.commission?.pending || 0),
+            commissionReject: Number(item.commission?.reject || 0),
+            quantityApproved: Number(item.quantity?.approved || 0),
+            quantityPending: Number(item.quantity?.pending || 0),
+            quantityReject: Number(item.quantity?.reject || 0),
+            productPrice: Number(item.product_price || 0),
+            productQuantity: Number(item.product_quantity || 0),
+            status: this.getOrderProductStatus(item),
+            reasonRejected: item.reason_rejected || null,
+            clickTime: this.toDate(item.click_time),
+            salesTime: this.toDate(item.sales_time),
+            confirmedTime: this.toDate(item.confirmed_time),
+            utmSource: item._extra?.parameters?.utm_source || null,
+            utmCampaign: item._extra?.parameters?.utm_campaign || null,
+            utmTool: item._extra?.parameters?.utm_tool || null,
+            rawData: item,
+          };
+
+          if (existing) {
+            await this.orderProductRepo.update(existing.id, data);
+          } else {
+            await this.orderProductRepo.save(this.orderProductRepo.create(data));
+          }
+          upserted++;
+        }
+
+        if (items.length < limit || upserted >= total) break;
+        page++;
+        await new Promise((resolve) => setTimeout(resolve, 7000));
+      }
+
+      return {
+        success: true,
+        message: `Đã import ${upserted}/${total || upserted} sản phẩm của đơn ${orderId}`,
+        data: { imported: upserted, total: total || upserted },
+      };
+    } catch (error) {
+      this.logger.error(
+        `Sync order products failed for ${region}/${merchant}/${orderId}:`,
+        error.message,
+      );
+      return {
+        success: false,
+        message: error.message || 'Lỗi khi import sản phẩm của đơn hàng',
       };
     }
   }
@@ -1643,8 +1916,7 @@ export class AccessTradeService {
       cashbackPercent: number;
     };
   }> {
-    // Get config for VN (TikTok Shop is VN only for now)
-    const config = await this.findByRegionInternal('vn');
+    const config = await this.findActiveConfigForPlatform('tiktokshop');
     if (!config || !config.accessKey) {
       return {
         success: false,
@@ -1664,23 +1936,22 @@ export class AccessTradeService {
       const requestBody: Record<string, string> = {
         product_url: productUrl,
         utm_source: options?.utmSource || 'vunven',
-        utm_medium: options?.utmMedium || userId, // User ref code
+        utm_medium: options?.utmMedium || userId,
+        utm_campaign: options?.utmCampaign || 'tiktokshop',
+        utm_content: options?.utmContent || 'product_link',
+        sub1: 'vunven',
+        sub2: userId,
+        sub3: options?.utmCampaign || 'tiktokshop',
+        sub4: 'tiktokshop',
       };
 
-      // Add optional params
       if (options?.productId) requestBody.product_id = options.productId;
-      if (options?.utmCampaign) requestBody.utm_campaign = options.utmCampaign;
-      if (options?.utmContent) requestBody.utm_content = options.utmContent;
 
       this.logger.log(`Creating TikTok Shop link for: ${productUrl}`);
 
       const response = await this.fetchWithRetry(apiUrl, {
         method: 'POST',
-        headers: {
-          Authorization: `Token ${config.accessKey}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: this.getTikTokAuthHeaders(config.accessKey),
         body: JSON.stringify(requestBody),
       });
 
@@ -1752,6 +2023,103 @@ export class AccessTradeService {
     }
   }
 
+  async searchTikTokShopProducts(options: {
+    keyword?: string;
+    sortField?: string;
+    limit?: number;
+    pageToken?: string;
+    productIds?: string[];
+  }): Promise<any> {
+    const config = await this.findActiveConfigForPlatform('tiktokshop');
+    if (!config || !config.accessKey) {
+      return {
+        success: false,
+        message: 'AccessTrade chưa được cấu hình cho TikTok Shop',
+      };
+    }
+
+    try {
+      const params = new URLSearchParams({
+        sort_field: options.sortField || 'RECOMMENDED',
+        limit: String(Math.min(Math.max(options.limit || 20, 1), 100)),
+      });
+
+      if (options.keyword) params.set('title_keywords', options.keyword);
+      if (options.pageToken) params.set('page_token', options.pageToken);
+      if (options.productIds?.length) {
+        params.set('product_ids', options.productIds.join(','));
+      }
+
+      const response = await this.fetchWithRetry(
+        `https://api.accesstrade.vn/v2/tiktokshop_product_feeds?${params.toString()}`,
+        {
+          method: 'GET',
+          headers: this.getTikTokAuthHeaders(config.accessKey),
+        },
+      );
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await response.text();
+        this.logger.warn(
+          `TikTok Shop search API returned non-JSON (${response.status}): ${text.substring(0, 200)}`,
+        );
+        return {
+          success: false,
+          message: `AT TikTok search API trả về lỗi (HTTP ${response.status})`,
+        };
+      }
+
+      const responseData = await response.json();
+      if (responseData.status !== true) {
+        return {
+          success: false,
+          message: responseData.message || 'Không thể tìm sản phẩm TikTok Shop',
+        };
+      }
+
+      const products = responseData.data?.products || [];
+      return {
+        success: true,
+        data: {
+          nextPageToken: responseData.data?.next_page_token || '',
+          totalCount: responseData.data?.total_count || products.length,
+          items: products.map((product: any) => ({
+            externalId: product.id,
+            title: product.title,
+            url: product.detail_link,
+            imageUrl: product.main_image_url,
+            shopName: product.shop?.name || '',
+            inStock: Boolean(product.has_inventory),
+            unitsSold: Number(product.units_sold || 0),
+            saleRegion: product.sale_region,
+            currency: product.sales_price?.currency || product.original_price?.currency || 'VND',
+            salePriceMin: product.sales_price?.minimum_amount || null,
+            salePriceMax: product.sales_price?.maximum_amount || null,
+            originalPriceMin: product.original_price?.minimum_amount || null,
+            originalPriceMax: product.original_price?.maximum_amount || null,
+            commissionAmount: product.commission?.amount || null,
+            commissionCurrency: product.commission?.currency || 'VND',
+            commissionRateRaw: Number(product.commission?.rate || 0),
+            commissionRatePercent: Number(product.commission?.rate || 0) / 100,
+            categories: product.category_chains || [],
+          })),
+        },
+      };
+    } catch (error) {
+      const isTimeout = error.name === 'AbortError';
+      this.logger.error(
+        `TikTok Shop search API ${isTimeout ? 'timeout' : 'error'} after retries: ${error.message}`,
+      );
+      return {
+        success: false,
+        message: isTimeout
+          ? 'AT TikTok search API timeout sau 3 lần thử'
+          : error.message || 'Lỗi tìm kiếm sản phẩm TikTok Shop',
+      };
+    }
+  }
+
   /**
    * Check if URL is TikTok/TikTok Shop URL
    */
@@ -1778,6 +2146,81 @@ export class AccessTradeService {
     return lazadaPatterns.some((pattern) => pattern.test(url));
   }
 
+  isTikiUrl(url: string): boolean {
+    const tikiPatterns = [/tiki\.vn/i, /tiki\.me/i];
+    return tikiPatterns.some((pattern) => pattern.test(url));
+  }
+
+  detectPlatform(url: string): AccessTradePlatform | null {
+    if (this.isTikTokUrl(url)) return 'tiktokshop';
+    if (this.isLazadaUrl(url)) return 'lazada';
+    if (this.isTikiUrl(url)) return 'tiki';
+    return null;
+  }
+
+  async createPlatformLink(
+    platform: AccessTradePlatform,
+    productUrl: string,
+    userId: string,
+    options?: {
+      productId?: string;
+      utmSource?: string;
+      utmMedium?: string;
+      utmCampaign?: string;
+      utmContent?: string;
+    },
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data?: {
+      affiliateUrl: string;
+      shortUrl: string;
+      originalUrl?: string;
+      productId?: string;
+      productName?: string;
+      productImage?: string;
+      productPrice?: { amount: string; currency: string };
+      commission?: { amount: string; currency: string; rate: number };
+      estimatedCashback?: number;
+      cashbackPercent?: number;
+    };
+  }> {
+    if (platform === 'tiktokshop') {
+      return this.createTikTokShopLink(productUrl, userId, options);
+    }
+
+    if (platform === 'lazada') {
+      return this.createLazadaLink(productUrl, userId, options);
+    }
+
+    return {
+      success: false,
+      message: 'Tiki hiện chưa có AccessTrade link flow riêng trong hệ thống',
+    };
+  }
+
+  async createLinkForUrl(
+    productUrl: string,
+    userId: string,
+    options?: {
+      productId?: string;
+      utmSource?: string;
+      utmMedium?: string;
+      utmCampaign?: string;
+      utmContent?: string;
+    },
+  ) {
+    const platform = this.detectPlatform(productUrl);
+    if (!platform) {
+      return {
+        success: false,
+        message: 'URL không thuộc nền tảng AccessTrade được hỗ trợ',
+      };
+    }
+
+    return this.createPlatformLink(platform, productUrl, userId, options);
+  }
+
   // ===== Lazada API Integration =====
   /**
    * Create Lazada affiliate link using AccessTrade API
@@ -1801,8 +2244,7 @@ export class AccessTradeService {
       originalUrl: string;
     };
   }> {
-    // Get config for VN
-    const config = await this.findByRegionInternal('vn');
+    const config = await this.findActiveConfigForPlatform('lazada');
     if (!config || !config.accessKey) {
       return {
         success: false,
@@ -1821,19 +2263,20 @@ export class AccessTradeService {
         urls: [productUrl],
         url_enc: true,
         utm_source: options?.utmSource || 'vunven',
-        utm_medium: options?.utmMedium || userId, // Use refcode as utm_medium
+        utm_medium: options?.utmMedium || userId,
         utm_campaign: options?.utmCampaign || '',
         utm_content: options?.utmContent || '',
+        sub1: 'vunven',
+        sub2: userId,
+        sub3: options?.utmCampaign || 'lazada',
+        sub4: 'lazada',
       };
 
       this.logger.log(`Creating Lazada link for: ${productUrl}`);
 
       const response = await this.fetchWithRetry(apiUrl, {
         method: 'POST',
-        headers: {
-          Authorization: `Token ${config.accessKey}`,
-          'Content-Type': 'application/json',
-        },
+        headers: this.getAuthHeaders(config.accessKey),
         body: JSON.stringify(requestBody),
       });
 
@@ -1922,29 +2365,38 @@ export class AccessTradeService {
     try {
       const since = startDate.toISOString();
       const until = endDate.toISOString();
-      const url = `${config.apiBaseUrl}/v1/order-list?since=${encodeURIComponent(since)}&until=${encodeURIComponent(until)}`;
+      const limit = 300;
+      const maxPages = 100;
+      let page = 1;
+      let total = 0;
+      const orders: any[] = [];
 
-      this.logger.log(`Fetching orders from AccessTrade: ${url}`);
+      while (page <= maxPages) {
+        const url = `${config.apiBaseUrl}/v1/order-list?since=${encodeURIComponent(since)}&until=${encodeURIComponent(until)}&limit=${limit}&page=${page}`;
 
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          Authorization: `Token ${config.accessKey}`,
-          'Content-Type': 'application/json',
-        },
-      });
+        this.logger.log(`Fetching orders from AccessTrade: ${url}`);
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP ${response.status}`);
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: this.getAuthHeaders(config.accessKey),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || `HTTP ${response.status}`);
+        }
+
+        const responseData = await response.json();
+        const pageOrders = responseData?.data || [];
+        total = Number(responseData?.total || total || pageOrders.length);
+        orders.push(...pageOrders);
+
+        if (pageOrders.length < limit || orders.length >= total) break;
+        page++;
       }
 
-      const responseData = await response.json();
-      const orders = responseData?.data || [];
-
-      // Filter orders from vunven (utm_source = 'vunven')
       const vunvenOrders = orders.filter(
-        (order: any) => order.utm_source?.toLowerCase() === 'vunven',
+        (order: any) => order.utm_source?.toLowerCase() === 'vunven' || order.sub1?.toLowerCase() === 'vunven',
       );
 
       this.logger.log(
@@ -1980,7 +2432,7 @@ export class AccessTradeService {
         message: `Lấy ${vunvenOrders.length}/${orders.length} đơn hàng từ vunven (read-only, không lưu DB)`,
         data: {
           orders: mappedOrders,
-          total: responseData.total || orders.length,
+          total: total || orders.length,
         },
       };
     } catch (error) {
@@ -2024,10 +2476,7 @@ export class AccessTradeService {
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {
-          Authorization: `Token ${config.accessKey}`,
-          'Content-Type': 'application/json',
-        },
+        headers: this.getAuthHeaders(config.accessKey),
       });
 
       if (!response.ok) {

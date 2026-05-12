@@ -142,6 +142,38 @@ export class AccessTradeController {
     return this.accessTradeService.fetchMerchants(region);
   }
 
+  @Get('config/:region/product-detail')
+  @ApiOperation({ summary: 'Fetch product detail from AccessTrade' })
+  @ApiQuery({ name: 'merchant', required: true })
+  @ApiQuery({ name: 'productId', required: true })
+  @ApiQuery({ name: 'transactionId', required: true })
+  async getProductDetail(
+    @Param('region') region: string,
+    @Query('merchant') merchant: string,
+    @Query('productId') productId: string,
+    @Query('transactionId') transactionId: string,
+  ) {
+    return this.accessTradeService.fetchProductDetail(
+      region,
+      merchant,
+      productId,
+      transactionId,
+    );
+  }
+
+  @Post('config/:region/order-products/sync')
+  @ApiOperation({ summary: 'Import product lines for an AccessTrade order' })
+  async syncOrderProducts(
+    @Param('region') region: string,
+    @Body() body: { orderId: string; merchant: string },
+  ) {
+    return this.accessTradeService.syncOrderProducts(
+      region,
+      body.orderId,
+      body.merchant,
+    );
+  }
+
   // ===== Statistics =====
   @Get('stats/:region')
   @ApiOperation({ summary: 'Get conversion statistics for a region' })
@@ -250,6 +282,31 @@ export class TikTokShopController {
         utmContent: body.utmContent,
       },
     );
+  }
+
+  @Get('products/search')
+  @ApiOperation({ summary: 'Search TikTok Shop products via AccessTrade v2' })
+  @ApiQuery({ name: 'keyword', required: false })
+  @ApiQuery({ name: 'sortField', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'pageToken', required: false })
+  @ApiQuery({ name: 'productIds', required: false })
+  async searchProducts(
+    @Query('keyword') keyword?: string,
+    @Query('sortField') sortField?: string,
+    @Query('limit') limit?: string,
+    @Query('pageToken') pageToken?: string,
+    @Query('productIds') productIds?: string,
+  ) {
+    return this.accessTradeService.searchTikTokShopProducts({
+      keyword,
+      sortField,
+      limit: limit ? parseInt(limit) : undefined,
+      pageToken,
+      productIds: productIds
+        ? productIds.split(',').map((id) => id.trim()).filter(Boolean)
+        : undefined,
+    });
   }
 
   @Get('check-url')

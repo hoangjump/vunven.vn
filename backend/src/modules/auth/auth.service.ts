@@ -634,10 +634,16 @@ export class AuthService {
 
         const payload = await verifyResponse.json();
 
-        // Verify audience matches our client ID
-        const expectedClientId =
-          this.configService.get<string>('GOOGLE_CLIENT_ID');
-        if (expectedClientId && payload.aud !== expectedClientId) {
+        const allowedClientIds = [
+          this.configService.get<string>('GOOGLE_CLIENT_ID'),
+          this.configService.get<string>('GOOGLE_WEB_CLIENT_ID'),
+          this.configService.get<string>('GOOGLE_IOS_CLIENT_ID'),
+        ]
+          .flatMap((value) => value?.split(',') ?? [])
+          .map((value) => value.trim())
+          .filter((value): value is string => value.length > 0);
+
+        if (allowedClientIds.length > 0 && !allowedClientIds.includes(payload.aud)) {
           throw new UnauthorizedException('Invalid Google credential audience');
         }
 
@@ -738,6 +744,10 @@ export class AuthService {
       if (error instanceof UnauthorizedException) {
         throw error;
       }
+
+      const message = error instanceof Error ? error.message : String(error);
+      const stack = error instanceof Error ? error.stack : undefined;
+      this.logger.error(`Google authentication failed: ${message}`, stack);
       throw new UnauthorizedException('Google authentication failed');
     }
   }

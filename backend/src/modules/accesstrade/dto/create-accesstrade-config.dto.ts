@@ -6,7 +6,37 @@ import {
   IsOptional,
   Min,
   Max,
+  IsArray,
+  ValidateNested,
+  IsIn,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class AccessTradePlatformMappingDto {
+  @ApiProperty({ example: 'lazada', enum: ['lazada', 'tiktokshop', 'tiki'] })
+  @IsString()
+  @IsIn(['lazada', 'tiktokshop', 'tiki'])
+  platformCode: 'lazada' | 'tiktokshop' | 'tiki';
+
+  @ApiProperty({ example: 'Lazada' })
+  @IsString()
+  displayName: string;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({ example: '123456789' })
+  @IsOptional()
+  @IsString()
+  defaultCampaignId?: string;
+
+  @ApiPropertyOptional({ example: 'vn' })
+  @IsOptional()
+  @IsString()
+  defaultRegionCode?: string;
+}
 
 export class CreateAccessTradeConfigDto {
   @ApiProperty({ example: 'vn' })
@@ -95,4 +125,11 @@ export class CreateAccessTradeConfigDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ type: [AccessTradePlatformMappingDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AccessTradePlatformMappingDto)
+  platformMappings?: AccessTradePlatformMappingDto[];
 }

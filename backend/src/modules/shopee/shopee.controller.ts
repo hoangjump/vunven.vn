@@ -23,7 +23,7 @@ import { ShopeeService } from './shopee.service';
 import { CreateShopeeConfigDto } from './dto/create-shopee-config.dto';
 import { UpdateShopeeConfigDto } from './dto/update-shopee-config.dto';
 
-@ApiTags('Shopee Affiliate')
+@ApiTags('Shopee Reports / Order Sync')
 @ApiBearerAuth()
 @Controller('admin/shopee')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -31,15 +31,15 @@ import { UpdateShopeeConfigDto } from './dto/update-shopee-config.dto';
 export class ShopeeController {
   constructor(private readonly shopeeService: ShopeeService) {}
 
-  // ===== Config CRUD =====
+  // ===== Report/Order Sync Config CRUD =====
   @Post('config')
-  @ApiOperation({ summary: 'Create Shopee config for a region' })
+  @ApiOperation({ summary: 'Create Shopee report sync config for a region' })
   async createConfig(@Body() dto: CreateShopeeConfigDto) {
     return this.shopeeService.create(dto);
   }
 
   @Get('configs')
-  @ApiOperation({ summary: 'Get all Shopee configs' })
+  @ApiOperation({ summary: 'Get all Shopee report sync configs' })
   async getAllConfigs() {
     return this.shopeeService.findAll();
   }
@@ -57,7 +57,7 @@ export class ShopeeController {
   }
 
   @Put('config/:id')
-  @ApiOperation({ summary: 'Update Shopee config' })
+  @ApiOperation({ summary: 'Update Shopee report sync config' })
   async updateConfig(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateShopeeConfigDto,

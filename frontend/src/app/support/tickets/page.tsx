@@ -11,7 +11,7 @@ import {
 import Link from 'next/link';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
-import api from '@/lib/api';
+import api, { getErrorMessage } from '@/lib/api';
 
 interface Ticket {
   id: number;
@@ -62,6 +62,7 @@ export default function SupportTicketsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<TicketDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
 
   // Create form
   const [createForm, setCreateForm] = useState({ subject: '', category: 'cashback', message: '' });
@@ -77,10 +78,22 @@ export default function SupportTicketsPage() {
   const fetchTickets = useCallback(async () => {
     try {
       setLoading(true);
+      setTicketsError(null);
       const res = await supportTicketService.getMyTickets();
-      setTickets(res.data || []);
-    } catch {
-      toast.error('Không thể tải danh sách yêu cầu hỗ trợ');
+      const payload = res?.data || res;
+      const nextTickets = Array.isArray(payload?.tickets)
+        ? payload.tickets
+        : Array.isArray(payload?.items)
+          ? payload.items
+          : Array.isArray(payload)
+            ? payload
+            : [];
+      setTickets(nextTickets);
+    } catch (error) {
+      const message = getErrorMessage(error, 'Không thể tải danh sách yêu cầu hỗ trợ');
+      setTickets([]);
+      setTicketsError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -145,8 +158,8 @@ export default function SupportTicketsPage() {
       setCreateForm({ subject: '', category: 'cashback', message: '' });
       setCreateAttachments([]);
       fetchTickets();
-    } catch {
-      toast.error('Không thể tạo yêu cầu');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Không thể tạo yêu cầu'));
     } finally {
       setCreating(false);
     }
@@ -157,8 +170,8 @@ export default function SupportTicketsPage() {
       setLoadingDetail(true);
       const res = await supportTicketService.getMyTicketDetail(id);
       setSelectedTicket(res.data);
-    } catch {
-      toast.error('Không thể tải chi tiết');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Không thể tải chi tiết'));
     } finally {
       setLoadingDetail(false);
     }
@@ -173,8 +186,8 @@ export default function SupportTicketsPage() {
       setReplyText('');
       setReplyAttachments([]);
       openTicket(selectedTicket.id);
-    } catch {
-      toast.error('Không thể gửi');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Không thể gửi'));
     } finally {
       setReplying(false);
     }
@@ -188,8 +201,8 @@ export default function SupportTicketsPage() {
       toast.success('Đã đóng yêu cầu');
       setSelectedTicket(null);
       fetchTickets();
-    } catch {
-      toast.error('Không thể đóng');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Không thể đóng'));
     }
   };
 
@@ -200,20 +213,26 @@ export default function SupportTicketsPage() {
   const statusInfo = (status: string) => STATUS_MAP[status] || STATUS_MAP.open;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center gap-3">
-            <Link href="/support" className="text-gray-400 hover:text-gray-600">
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Yêu cầu hỗ trợ</h1>
-              <p className="text-gray-500 mt-1">Quản lý các ticket hỗ trợ của bạn</p>
+    <div className="min-h-screen vv-cookpad-page">
+      <div className="container mx-auto max-w-5xl px-4 py-6">
+        <div className="rounded-[2rem] border border-vv-border bg-white p-5 shadow-sm shadow-[rgba(45,33,24,0.06)] md:p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-start gap-3">
+              <Link href="/support" className="mt-1 rounded-full bg-vv-cream p-2 text-vv-orange hover:bg-[#f7e6c4]">
+                <ArrowLeft className="w-5 h-5" />
+              </Link>
+              <div>
+                <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-vv-cream px-3 py-1 text-xs font-bold text-vv-soil">
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  Góc hỗ trợ Vun Vén
+                </p>
+                <h1 className="text-3xl font-black tracking-tight text-gray-950 md:text-4xl">Yêu cầu hỗ trợ</h1>
+                <p className="mt-2 max-w-2xl text-sm text-gray-600">Gửi vấn đề về hạt gạo, đổi thưởng hoặc tài khoản; đội hỗ trợ sẽ phản hồi trong cùng một luồng.</p>
+              </div>
             </div>
             <button
               onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-vv-orange px-5 py-3 font-bold text-white transition-colors hover:bg-vv-orangeHover"
             >
               <Plus className="w-4 h-4" />
               Tạo yêu cầu
@@ -222,18 +241,28 @@ export default function SupportTicketsPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <div className="container mx-auto px-4 pb-8 max-w-3xl">
+        {ticketsError && (
+          <div className="mb-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p className="font-semibold">Không tải được danh sách yêu cầu.</p>
+            <p className="mt-1">{ticketsError}</p>
+            <button onClick={fetchTickets} className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-600 shadow-sm">Thử tải lại</button>
+          </div>
+        )}
         {loading ? (
           <div className="flex justify-center py-20">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
           </div>
         ) : tickets.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
-            <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p className="mb-4">Bạn chưa có yêu cầu hỗ trợ nào</p>
+          <div className="rounded-[2rem] border border-orange-100 bg-white/85 px-6 py-16 text-center text-gray-500 shadow-sm">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50">
+              <MessageSquare className="h-8 w-8 text-orange-400" />
+            </div>
+            <p className="text-lg font-bold text-gray-900">Bạn chưa có yêu cầu hỗ trợ nào</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-gray-500">Khi gặp lỗi hoàn hạt gạo, đổi thưởng hoặc tài khoản, tạo yêu cầu để Vun Vén theo dõi giúp bạn.</p>
             <button
               onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-vv-orange px-5 py-3 font-bold text-white transition-colors hover:bg-vv-orangeHover"
             >
               <Plus className="w-4 h-4" />
               Tạo yêu cầu đầu tiên
@@ -247,7 +276,7 @@ export default function SupportTicketsPage() {
                 <button
                   key={ticket.id}
                   onClick={() => openTicket(ticket.id)}
-                  className="w-full bg-white rounded-xl border p-4 flex items-center gap-4 hover:bg-gray-50 transition-colors text-left"
+                  className="w-full rounded-2xl border border-orange-100 bg-white/90 p-4 flex items-center gap-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">

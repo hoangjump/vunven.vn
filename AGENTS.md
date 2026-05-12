@@ -275,13 +275,20 @@ docker exec cashback_postgres psql -U postgres -d vunven_platform -c "SQL HERE"
 ## 8. Docker Commands
 
 ```bash
-# Build & restart service
-docker-compose build backend && docker-compose up -d backend
-docker-compose build frontend && docker-compose up -d frontend
+# Build & start the full local stack so web apps are visible
+docker compose build && docker compose up -d
+
+# Build & restart one service
+docker compose build backend && docker compose up -d backend
+docker compose build frontend && docker compose up -d frontend
 
 # View logs
-docker logs cashback_backend 2>&1 | tail -30
-docker logs cashback_backend 2>&1 | grep -i error | tail -10
+docker logs vunven_backend_web_1 2>&1 | tail -30
+docker logs vunven_backend_web_1 2>&1 | grep -i error | tail -10
+
+# Backup Postgres before risky DB/volume operations
+./scripts/backup.sh          # safe SQL dump
+./scripts/backup-volume.sh   # raw Docker volume tarball for quick copy
 ```
 
 ---

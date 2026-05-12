@@ -839,32 +839,32 @@ export default function ProfilePage() {
       </div>
 
       {/* ==================== DESKTOP LAYOUT ==================== */}
-      <div className="hidden md:block min-h-screen bg-gray-50">
+      <div className="hidden min-h-screen vv-cookpad-page md:block">
         {/* Header */}
-        <div className="bg-white border-b">
-          <div className="container mx-auto px-4 py-6">
-            <h2 className="text-2xl font-bold text-gray-900">Cài đặt tài khoản</h2>
-            <p className="text-gray-500 mt-1">Quản lý thông tin cá nhân và cài đặt bảo mật</p>
+        <div className="border-b border-vv-border bg-vv-rice/75">
+          <div className="container mx-auto max-w-6xl px-4 py-6">
+            <h2 className="text-2xl font-bold text-vv-soil">Cài đặt tài khoản</h2>
+            <p className="text-vv-muted mt-1">Quản lý thông tin cá nhân và cài đặt bảo mật</p>
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="container mx-auto max-w-6xl px-4 py-6">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_1fr]">
             {/* Left Column - Profile Card */}
-            <div className="lg:col-span-1">
-              <Card>
+            <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+              <Card className="border-vv-border bg-vv-rice vv-card-shadow">
                 <CardContent className="pt-6">
                   <div className="flex flex-col items-center text-center">
-                    <Avatar className="h-24 w-24 mb-4">
+                    <Avatar className="h-24 w-24 mb-4 border-2 border-vv-border bg-vv-cream">
                       <AvatarImage src={profile?.avatar} />
-                      <AvatarFallback className="bg-orange-100 text-orange-600 text-2xl">
+                      <AvatarFallback className="bg-vv-cream text-vv-orange text-2xl">
                         {getInitials(profile?.fullName)}
                       </AvatarFallback>
                     </Avatar>
-                    <h2 className="text-xl font-semibold text-gray-900">
+                    <h2 className="text-xl font-semibold text-vv-soil">
                       {profile?.fullName || 'Chưa cập nhật'}
                     </h2>
-                    <p className="text-gray-500 text-sm mb-3">{profile?.email}</p>
+                    <p className="text-vv-muted text-sm mb-3">{profile?.email}</p>
                     {rankInfo ? (
                       <Link href="/rank">
                         <RankBadge rank={rankInfo.currentRank} size="md" />
@@ -876,22 +876,22 @@ export default function ProfilePage() {
                       </Badge>
                     )}
 
-                    <div className="w-full mt-6 pt-6 border-t">
+                    <div className="w-full mt-6 border-t border-vv-border pt-6">
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-gray-500 text-sm flex items-center gap-2">
+                        <span className="text-vv-muted text-sm flex items-center gap-2">
                           <Calendar className="h-4 w-4" />
                           Ngày tham gia
                         </span>
-                        <span className="text-gray-900 text-sm font-medium">
+                        <span className="text-vv-soil text-sm font-medium">
                           {profile?.createdAt ? formatDate(profile.createdAt) : 'N/A'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-gray-500 text-sm flex items-center gap-2">
+                        <span className="text-vv-muted text-sm flex items-center gap-2">
                           <User className="h-4 w-4" />
                           Mã giới thiệu
                         </span>
-                        <span className="text-orange-600 text-sm font-mono font-medium">
+                        <span className="text-vv-orange text-sm font-mono font-medium">
                           {profile?.referralCode || 'N/A'}
                         </span>
                       </div>
@@ -899,22 +899,62 @@ export default function ProfilePage() {
                   </div>
                 </CardContent>
               </Card>
+
+              <Card className="border-vv-border bg-vv-rice vv-card-shadow">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base text-vv-soil">Lối tắt tài khoản</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-2 p-4 pt-0">
+                  {[
+                    { icon: Gift, label: 'Mời bạn bè', href: '/referral' },
+                    { icon: Wallet, label: 'Đổi thưởng', href: '/rewards' },
+                    { icon: TrendingUp, label: 'Cấp bậc', href: '/rank' },
+                    { icon: HelpCircle, label: 'Hỗ trợ', href: '/support/tickets' },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="flex items-center justify-between rounded-2xl border border-vv-border bg-white/70 px-3 py-3 text-sm font-medium text-vv-soil transition-colors hover:bg-vv-cream"
+                    >
+                      <span className="flex items-center gap-2">
+                        <item.icon className="h-4 w-4 text-vv-orange" />
+                        {item.label}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-vv-muted/60" />
+                    </Link>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card className="border-vv-border bg-[#f6efe4] vv-card-shadow">
+                <CardContent className="p-4">
+                  <div className="flex gap-3">
+                    <Shield className="mt-0.5 h-5 w-5 flex-shrink-0 text-vv-sprout" />
+                    <div>
+                      <p className="font-semibold text-vv-soil">Thông tin được bảo vệ</p>
+                      <p className="mt-1 text-sm text-vv-muted">
+                        Tài khoản ngân hàng và token chỉ dùng cho đổi thưởng, rút tiền và tạo link nhanh.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
 
             {/* Right Column - Info Sections */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="space-y-5">
               {/* Personal Info */}
-              <Card>
+              <Card className="border-vv-border bg-vv-rice vv-card-shadow">
                 <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <User className="h-5 w-5 text-orange-500" />
+                  <CardTitle className="text-lg flex items-center gap-2 text-vv-soil">
+                    <User className="h-5 w-5 text-vv-orange" />
                     Thông tin cá nhân
                   </CardTitle>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setShowPersonalDialog(true)}
-                    className="flex items-center gap-1"
+                    className="flex items-center gap-1 border-vv-border bg-white text-vv-soil hover:border-vv-orange hover:bg-vv-cream"
                   >
                     <Pencil className="h-4 w-4" />
                     Sửa
@@ -923,23 +963,23 @@ export default function ProfilePage() {
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-gray-500 text-sm">Họ và tên</Label>
-                      <p className="text-gray-900 font-medium">
+                      <Label className="text-vv-muted text-sm">Họ và tên</Label>
+                      <p className="text-vv-soil font-medium">
                         {profile?.fullName || 'Chưa cập nhật'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-gray-500 text-sm">Email</Label>
+                      <Label className="text-vv-muted text-sm">Email</Label>
                       <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-gray-400" />
-                        <p className="text-gray-900">{profile?.email}</p>
+                        <Mail className="h-4 w-4 text-vv-muted" />
+                        <p className="text-vv-soil">{profile?.email}</p>
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-gray-500 text-sm">Số điện thoại</Label>
+                      <Label className="text-vv-muted text-sm">Số điện thoại</Label>
                       <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-gray-400" />
-                        <p className="text-gray-900">
+                        <Phone className="h-4 w-4 text-vv-muted" />
+                        <p className="text-vv-soil">
                           {profile?.phone || 'Chưa cập nhật'}
                         </p>
                         {profile?.phone && (
@@ -954,14 +994,14 @@ export default function ProfilePage() {
               </Card>
 
               {/* Security & Notifications */}
-              <Card>
+              <Card className="border-vv-border bg-vv-rice vv-card-shadow">
                 <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Settings className="h-5 w-5 text-orange-500" />
+                  <CardTitle className="text-lg flex items-center gap-2 text-vv-soil">
+                    <Settings className="h-5 w-5 text-vv-orange" />
                     Bảo mật & thông báo
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="divide-y divide-gray-100 p-0">
+                <CardContent className="divide-y divide-vv-border p-0">
                   {[
                     {
                       icon: Shield,
@@ -997,16 +1037,16 @@ export default function ProfilePage() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-gray-50"
+                      className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-vv-cream/80"
                     >
-                      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
+                      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-vv-cream text-vv-muted">
                         <item.icon className="h-4.5 w-4.5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-gray-900">{item.title}</p>
-                        <p className="mt-0.5 text-sm text-gray-500">{item.description}</p>
+                        <p className="font-medium text-vv-soil">{item.title}</p>
+                        <p className="mt-0.5 text-sm text-vv-muted">{item.description}</p>
                       </div>
-                      <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
+                      <ChevronRight className="h-4 w-4 flex-shrink-0 text-vv-muted/50" />
                     </Link>
                   ))}
                 </CardContent>
@@ -1015,259 +1055,112 @@ export default function ProfilePage() {
               {/* Bank Accounts */}
               <BankAccountsManager onToast={showToast} />
 
-              {/* Telegram Linking */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <MessageCircle className="h-5 w-5 text-blue-500" />
-                    Liên kết Telegram
-                  </CardTitle>
-                  {telegramLinked ? (
-                    <Badge className="bg-green-100 text-green-700">
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                      Đã liên kết
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className="bg-gray-100 text-gray-500">
-                      Chưa liên kết
-                    </Badge>
-                  )}
-                </CardHeader>
-                <CardContent>
-                  {telegramLinked ? (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center">
-                            <MessageCircle className="h-5 w-5 text-white" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {telegramLinkedName || 'Telegram đã được liên kết'}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                              {telegramLinkedEmail ? `📧 ${telegramLinkedEmail}` : 'Bạn sẽ nhận thông báo qua Telegram'}
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowUnlinkTelegramDialog(true)}
-                          className="text-red-600 border-red-200 hover:bg-red-50"
-                        >
+              <div className="grid gap-5 xl:grid-cols-3">
+                <Card className="border-vv-border bg-vv-rice vv-card-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between pb-3">
+                    <CardTitle className="text-base flex items-center gap-2 text-vv-soil">
+                      <MessageCircle className="h-5 w-5 text-vv-sprout" />
+                      Telegram
+                    </CardTitle>
+                    {telegramLinked ? (
+                      <Badge className="bg-vv-sproutSoft text-vv-sprout hover:bg-vv-sproutSoft">Đã liên kết</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="bg-vv-cream text-vv-muted">Chưa liên kết</Badge>
+                    )}
+                  </CardHeader>
+                  <CardContent>
+                    {telegramLinked ? (
+                      <div className="space-y-4">
+                        <p className="text-sm font-medium text-vv-soil">{telegramLinkedName || 'Telegram đã được liên kết'}</p>
+                        <p className="text-sm text-vv-muted">Bạn sẽ nhận thông báo qua Telegram.</p>
+                        <Button variant="outline" size="sm" onClick={() => setShowUnlinkTelegramDialog(true)} className="border-red-200 text-red-600 hover:bg-red-50">
                           Hủy liên kết
                         </Button>
                       </div>
-                      <p className="text-sm text-gray-500">
-                        💡 Telegram sẽ thông báo khi có cashback mới, đơn hàng được duyệt, hoặc khi bạn đổi thưởng thành công.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="text-center py-4">
-                        <MessageCircle className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                        <p className="text-gray-600 mb-2">
-                          Liên kết Telegram để nhận thông báo
-                        </p>
-                        <p className="text-sm text-gray-500 mb-4">
-                          Bạn sẽ nhận thông báo cashback, đơn hàng và đổi thưởng qua Telegram
-                        </p>
-                        <Button
-                          onClick={() => setShowTelegramDialog(true)}
-                          className="bg-blue-500 hover:bg-blue-600 text-white"
-                        >
+                    ) : (
+                      <div className="space-y-4">
+                        <p className="text-sm text-vv-muted">Nhận thông báo cashback, đơn hàng và đổi thưởng qua Telegram.</p>
+                        <Button onClick={() => setShowTelegramDialog(true)} className="w-full bg-vv-sprout text-white hover:bg-vv-sprout/90">
                           <LinkIcon className="h-4 w-4 mr-2" />
-                          Liên kết Telegram
+                          Liên kết
                         </Button>
                       </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                    )}
+                  </CardContent>
+                </Card>
 
-              {/* Messenger Linking */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <MessageCircle className="h-5 w-5 text-purple-500" />
-                    Liên kết Messenger
-                  </CardTitle>
-                  {messengerLinked ? (
-                    <Badge className="bg-green-100 text-green-700">
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                      Đã liên kết
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className="bg-gray-100 text-gray-500">
-                      Chưa liên kết
-                    </Badge>
-                  )}
-                </CardHeader>
-                <CardContent>
-                  {messengerLinked ? (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center">
-                            <MessageCircle className="h-5 w-5 text-white" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {messengerLinkedName || 'Messenger đã được liên kết'}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                              {messengerLinkedEmail ? `📧 ${messengerLinkedEmail}` : 'Bạn sẽ nhận thông báo qua Messenger'}
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowUnlinkMessengerDialog(true)}
-                          className="text-red-600 border-red-200 hover:bg-red-50"
-                        >
+                <Card className="border-vv-border bg-vv-rice vv-card-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between pb-3">
+                    <CardTitle className="text-base flex items-center gap-2 text-vv-soil">
+                      <MessageCircle className="h-5 w-5 text-vv-clay" />
+                      Messenger
+                    </CardTitle>
+                    {messengerLinked ? (
+                      <Badge className="bg-vv-sproutSoft text-vv-sprout hover:bg-vv-sproutSoft">Đã liên kết</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="bg-vv-cream text-vv-muted">Chưa liên kết</Badge>
+                    )}
+                  </CardHeader>
+                  <CardContent>
+                    {messengerLinked ? (
+                      <div className="space-y-4">
+                        <p className="text-sm font-medium text-vv-soil">{messengerLinkedName || 'Messenger đã được liên kết'}</p>
+                        <p className="text-sm text-vv-muted">Bạn sẽ nhận thông báo qua Messenger.</p>
+                        <Button variant="outline" size="sm" onClick={() => setShowUnlinkMessengerDialog(true)} className="border-red-200 text-red-600 hover:bg-red-50">
                           Hủy liên kết
                         </Button>
                       </div>
-                      <p className="text-sm text-gray-500">
-                        💡 Messenger sẽ thông báo khi có cashback mới, đơn hàng được duyệt, hoặc khi bạn đổi thưởng thành công.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="text-center py-4">
-                        <MessageCircle className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                        <p className="text-gray-600 mb-2">
-                          Liên kết Messenger để nhận thông báo
-                        </p>
-                        <p className="text-sm text-gray-500 mb-4">
-                          Nhắn tin cho <strong>@Vun Vén</strong> trên Messenger và bấm &quot;Đăng nhập&quot;
-                        </p>
-                        <Button
-                          onClick={() => window.open('https://m.me/VunVenVN', '_blank')}
-                          className="bg-purple-500 hover:bg-purple-600 text-white"
-                        >
+                    ) : (
+                      <div className="space-y-4">
+                        <p className="text-sm text-vv-muted">Nhắn tin cho @Vun Vén và bấm “Đăng nhập”.</p>
+                        <Button onClick={() => window.open('https://m.me/VunVenVN', '_blank')} className="w-full bg-vv-clay text-white hover:bg-vv-clay/90">
                           <ExternalLink className="h-4 w-4 mr-2" />
                           Mở Messenger
                         </Button>
                       </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                    )}
+                  </CardContent>
+                </Card>
 
-              {/* API Token for iPhone Shortcuts */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Key className="h-5 w-5 text-orange-500" />
-                    API Token (Shortcuts)
-                  </CardTitle>
-                  {hasApiToken ? (
-                    <Badge className="bg-green-100 text-green-700">
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                      Đã tạo
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className="bg-gray-100 text-gray-500">
-                      Chưa tạo
-                    </Badge>
-                  )}
-                </CardHeader>
-                <CardContent>
-                  {hasApiToken ? (
-                    <div className="space-y-4">
-                      <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm font-medium text-gray-700">Token của bạn:</span>
-                          <div className="flex gap-2">
-                            {showFullToken && apiToken ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => copyToClipboard(apiToken, 'Đã sao chép token')}
-                                className="h-8"
-                              >
-                                <Copy className="h-4 w-4 mr-1" />
-                                Sao chép
-                              </Button>
-                            ) : (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={handleGenerateApiToken}
-                                disabled={generatingToken}
-                                className="h-8 text-orange-600"
-                              >
-                                Tạo token mới
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                        <div className="font-mono text-sm bg-gray-900 text-green-400 p-3 rounded break-all">
+                <Card className="border-vv-border bg-vv-rice vv-card-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between pb-3">
+                    <CardTitle className="text-base flex items-center gap-2 text-vv-soil">
+                      <Key className="h-5 w-5 text-vv-orange" />
+                      API Token
+                    </CardTitle>
+                    {hasApiToken ? (
+                      <Badge className="bg-vv-sproutSoft text-vv-sprout hover:bg-vv-sproutSoft">Đã tạo</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="bg-vv-cream text-vv-muted">Chưa tạo</Badge>
+                    )}
+                  </CardHeader>
+                  <CardContent>
+                    {hasApiToken ? (
+                      <div className="space-y-4">
+                        <div className="rounded-xl border border-vv-border bg-vv-cream p-3 font-mono text-xs text-vv-soil break-all">
                           {showFullToken && apiToken ? apiToken : maskedToken || '••••••••••••••••'}
                         </div>
-                        {showFullToken && apiToken && (
-                          <p className="text-xs text-orange-600 mt-2">
-                            ⚠️ Token chỉ hiển thị một lần. Hãy lưu lại ngay!
-                          </p>
-                        )}
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm" onClick={handleGenerateApiToken} disabled={generatingToken} className="flex-1 border-vv-border text-vv-orange hover:bg-vv-cream">
+                            Tạo mới
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={handleRevokeApiToken} className="border-red-200 text-red-600 hover:bg-red-50">
+                            Hủy
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <p className="text-sm text-gray-500">
-                          Sử dụng token này trong iPhone Shortcuts & Extension
-                        </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleRevokeApiToken}
-                          className="text-red-600 border-red-200 hover:bg-red-50"
-                        >
-                          Hủy token
-                        </Button>
-                      </div>
-
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="text-center py-4">
-                        <Key className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                        <p className="text-gray-600 mb-2">
-                          Tạo API Token để dùng với iPhone Shortcuts
-                        </p>
-                        <p className="text-sm text-gray-500 mb-4">
-                          Token cho phép bạn tạo affiliate link nhanh từ Shortcuts mà không cần đăng nhập
-                        </p>
-                        <Button
-                          onClick={handleGenerateApiToken}
-                          disabled={generatingToken}
-                          className="bg-orange-500 hover:bg-orange-600 text-white"
-                        >
+                    ) : (
+                      <div className="space-y-4">
+                        <p className="text-sm text-vv-muted">Tạo affiliate link nhanh từ Shortcuts mà không cần đăng nhập.</p>
+                        <Button onClick={handleGenerateApiToken} disabled={generatingToken} className="w-full bg-vv-orange text-white hover:bg-vv-orangeHover">
                           <Key className="h-4 w-4 mr-2" />
                           {generatingToken ? 'Đang tạo...' : 'Tạo API Token'}
                         </Button>
                       </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Security Note */}
-              <Card className="bg-blue-50 border-blue-100">
-                <CardContent className="pt-4">
-                  <div className="flex gap-3">
-                    <Shield className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-blue-900">Bảo mật thông tin</h4>
-                      <p className="text-sm text-blue-700 mt-1">
-                        Thông tin ngân hàng của bạn được mã hóa và chỉ sử dụng cho mục đích đổi thưởng.
-                        Chúng tôi cam kết bảo mật thông tin của bạn theo tiêu chuẩn cao nhất.
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
         </div>

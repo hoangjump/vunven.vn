@@ -149,12 +149,12 @@ export const platformConfigService = {
     return response.data;
   },
 
-  async create(data: Partial<PlatformConfig>) {
+  async create(data: PlatformConfigFormData) {
     const response = await api.post('/admin/platform-config', data);
     return response.data;
   },
 
-  async update(id: number, data: Partial<PlatformConfig>) {
+  async update(id: number, data: PlatformConfigFormData) {
     const response = await api.put(`/admin/platform-config/${id}`, data);
     return response.data;
   },
@@ -319,6 +319,20 @@ export const adminService = {
 
   async changeRank(id: number | string, rankCode: string) {
     const response = await api.put(`/admin/users/${id}/rank`, { rankCode });
+    return response.data;
+  },
+
+  async updateAccountStatus(
+    id: number | string,
+    status: 'active' | 'deletion_scheduled' | 'deleted',
+    reason?: string,
+  ) {
+    const response = await api.put(`/admin/users/${id}/account-status`, { status, reason });
+    return response.data;
+  },
+
+  async cancelAccountDeletion(id: number | string) {
+    const response = await api.post(`/admin/users/${id}/cancel-deletion`);
     return response.data;
   },
 
@@ -591,8 +605,8 @@ export const cmsAdminService = {
     return response.data;
   },
 
-  async updatePartnershipStatus(id: number, status: string, note?: string): Promise<{ success: boolean }> {
-    const response = await api.put(`/admin/cms/partnerships/${id}/status`, { status, note });
+  async updatePartnershipStatus(id: number, status: string, notes?: string): Promise<{ success: boolean }> {
+    const response = await api.put(`/admin/cms/partnerships/${id}/status`, { status, notes });
     return response.data;
   },
 
@@ -650,7 +664,15 @@ export interface CoinStats {
   totalCoinsIssued: number;
   totalCoinsRedeemed: number;
   totalCoinsWithdrawn: number;
+  activeCoins: number;
   activeUsers: number;
+}
+
+export interface RewardStats {
+  totalRewards: number;
+  activeRewards: number;
+  totalRedemptions: number;
+  totalCoinsSpent: number;
 }
 
 export interface Reward {
@@ -739,7 +761,7 @@ export const rewardsService = {
   },
 
   // Stats
-  async getStats() {
+  async getStats(): Promise<RewardStats> {
     const response = await api.get('/rewards/stats');
     return response.data;
   },
@@ -857,6 +879,7 @@ export interface Announcement {
   content: string;
   type: 'info' | 'update' | 'promo' | 'warning' | 'maintenance';
   icon?: string;
+  imageUrl?: string | null;
   isPinned: boolean;
   isActive: boolean;
   authorId: number;
@@ -883,6 +906,7 @@ export const announcementsAdminService = {
     content: string;
     type?: string;
     icon?: string;
+    imageUrl?: string | null;
     isPinned?: boolean;
   }) {
     const response = await api.post('/announcements', data);
@@ -894,6 +918,7 @@ export const announcementsAdminService = {
     content?: string;
     type?: string;
     icon?: string;
+    imageUrl?: string | null;
     isPinned?: boolean;
     isActive?: boolean;
   }) {
@@ -903,6 +928,15 @@ export const announcementsAdminService = {
 
   async delete(id: number) {
     const response = await api.delete(`/announcements/${id}`);
+    return response.data;
+  },
+
+  async uploadImage(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post('/announcements/admin/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   },
 };
@@ -1114,10 +1148,15 @@ export const referralTierAdminService = {
 export interface SecurityMetrics {
   activeThreats: number;
   blockedIPs: number;
+  whitelistedIPs: number;
   pendingApprovals: number;
+  unreadAlerts: number;
   todayEvents: number;
   failedLogins24h: number;
   mfaEnabledAdmins: number;
+  lastSecurityEventAt?: string;
+  lastAlertAt?: string;
+  adminAuditLogs24h?: number;
 }
 
 export interface SecurityEvent {
@@ -1192,17 +1231,17 @@ export const securityService = {
   },
 
   // Events
-  async getEvents(params?: { page?: number; limit?: number; severity?: string; resolved?: boolean }): Promise<{ events: SecurityEvent[]; total: number }> {
+  async getEvents(params?: { page?: number; limit?: number; severity?: string; resolved?: boolean; eventType?: string; ipAddress?: string; userId?: number }): Promise<{ events: SecurityEvent[]; total: number }> {
     const response = await api.get('/security/events', { params });
     return response.data.data;
   },
 
   async resolveEvent(id: number): Promise<void> {
-    await api.put(`/security/events/${id}/resolve`);
+    await api.put('/security/events/resolve', { eventId: id });
   },
 
   // Alerts
-  async getAlerts(params?: { page?: number; limit?: number; unread?: boolean }): Promise<{ alerts: SecurityAlert[]; total: number }> {
+  async getAlerts(params?: { page?: number; limit?: number; unread?: boolean; resolved?: boolean; severity?: string }): Promise<{ alerts: SecurityAlert[]; total: number }> {
     const response = await api.get('/security/alerts', { params });
     return response.data.data;
   },
@@ -1226,8 +1265,8 @@ export const securityService = {
     return response.data.data;
   },
 
-  async removeFromWhitelist(id: number): Promise<void> {
-    await api.delete(`/security/ip/whitelist/${id}`);
+  async removeFromWhitelist(ipAddress: string): Promise<void> {
+    await api.delete('/security/ip/whitelist', { data: { ipAddress } });
   },
 
   async getBlacklist(): Promise<IpBlacklist[]> {
@@ -1240,14 +1279,25 @@ export const securityService = {
     return response.data.data;
   },
 
-  async removeFromBlacklist(id: number): Promise<void> {
-    await api.delete(`/security/ip/blacklist/${id}`);
+  async removeFromBlacklist(ipAddress: string): Promise<void> {
+    await api.post('/security/ip/unblock', { ipAddress });
   },
 
   // Threat feed
   async getThreatFeed(limit: number = 20): Promise<SecurityEvent[]> {
     const response = await api.get('/security/threats', { params: { limit } });
     return response.data.data;
+  },
+
+  async getDashboardQueue(): Promise<{
+    events: SecurityEvent[];
+    alerts: SecurityAlert[];
+  }> {
+    const [events, alerts] = await Promise.all([
+      this.getEvents({ limit: 8, resolved: false }),
+      this.getAlerts({ limit: 6, unread: true, resolved: false }),
+    ]);
+    return { events: events.events, alerts: alerts.alerts };
   },
 };
 
@@ -1300,7 +1350,7 @@ export const mfaService = {
   },
 };
 
-// Payment Service (PayOS)
+// Payment Service (SePay)
 export const paymentService = {
   // Get all payments (admin)
   async getPayments(params?: {
@@ -1311,7 +1361,7 @@ export const paymentService = {
     search?: string;
   }): Promise<{ payments: PaymentRecord[]; total: number }> {
     const response = await api.get('/admin/payments', { params });
-    return response.data.data;
+    return response.data.data || response.data;
   },
 
   // Get payment by order code
@@ -1546,8 +1596,102 @@ export const extensionLicenseService = {
   },
 };
 
+export interface OpsOverview {
+  generatedAt: string;
+  queues: {
+    pendingReports: number;
+    openTickets: number;
+    pendingWithdrawals: number;
+    pendingTransactions: number;
+    pendingClaims: number;
+    pendingDeletions: number;
+  };
+  security: {
+    suspiciousLogins24h: number;
+    unresolvedSecurityEvents: number;
+    unreadSecurityAlerts: number;
+  };
+  users: {
+    totalUsers: number;
+    activeDevices30d: number;
+    activeSessions: number;
+  };
+}
+
+export interface OpsUserRef {
+  userId?: number;
+  email?: string;
+  fullName?: string;
+  role?: string;
+  accountStatus?: string;
+  createdAt?: string;
+}
+
+export interface OpsRiskUser {
+  user: OpsUserRef;
+  failedLoginCount24h: number;
+  distinctIpCount24h: number;
+  unresolvedSecurityEvents: number;
+  activeSessions: number;
+  activeDevices7d: number;
+  deletionScheduled: boolean;
+  riskScore: number;
+  lastRiskAt: string | null;
+  reasons: string[];
+}
+
+export interface OpsRiskUsersResponse {
+  generatedAt: string;
+  users: OpsRiskUser[];
+}
+
+export interface OpsSecurityQueue {
+  generatedAt: string;
+  events: SecurityEvent[];
+  alerts: SecurityAlert[];
+}
+
+export interface OpsUserSummary {
+  user: OpsUserRef & {
+    phone?: string;
+    balance?: number;
+    coinBalance?: number;
+    isVerified?: boolean;
+    referralCode?: string;
+    rankCode?: string;
+    deletionRequestedAt?: string | null;
+    scheduledDeletionAt?: string | null;
+    hasGoogleId?: boolean;
+    hasFacebookId?: boolean;
+    hasApiToken?: boolean;
+  };
+  risk: {
+    failedLogins24h: number;
+    reportsMade: number;
+    blocksMade: number;
+    blocksReceived: number;
+    unresolvedSecurityEvents: number;
+    deletionScheduled: boolean;
+  };
+  devices: Array<Record<string, unknown>>;
+  sessions: Array<Record<string, unknown>>;
+  loginHistory: Array<Record<string, unknown>>;
+  support: Array<Record<string, unknown>>;
+  moderation: Record<string, unknown>;
+  cashback: Record<string, unknown>;
+  notifications: Record<string, unknown>;
+  securityEvents: SecurityEvent[];
+}
+
+export interface OpsTimelineEvent {
+  type: string;
+  at: string;
+  title: string;
+  data: Record<string, unknown>;
+}
+
 export const opsService = {
-  async getOverview(): Promise<{ success: boolean; data: any }> {
+  async getOverview(): Promise<{ success: boolean; data: OpsOverview }> {
     const response = await api.get('/admin/ops/overview');
     return response.data;
   },
@@ -1557,19 +1701,31 @@ export const opsService = {
     return response.data;
   },
 
-  async getRiskUsers(limit = 50): Promise<{ success: boolean; data: any }> {
+  async getRiskUsers(limit = 50): Promise<{ success: boolean; data: OpsRiskUsersResponse }> {
     const response = await api.get('/admin/ops/risk/users', {
       params: { limit },
     });
     return response.data;
   },
 
-  async getUserSummary(userId: number | string): Promise<{ success: boolean; data: any }> {
+  async getSecurityQueue(limit = 20): Promise<{ success: boolean; data: OpsSecurityQueue }> {
+    const response = await api.get('/admin/ops/security-queue', {
+      params: { limit },
+    });
+    return response.data;
+  },
+
+  async revokeUserSessions(userId: number | string, reason?: string): Promise<{ success: boolean; data: { revokedSessions: number } }> {
+    const response = await api.post(`/admin/ops/users/${userId}/revoke-sessions`, { reason });
+    return response.data;
+  },
+
+  async getUserSummary(userId: number | string): Promise<{ success: boolean; data: OpsUserSummary }> {
     const response = await api.get(`/admin/ops/users/${userId}/summary`);
     return response.data;
   },
 
-  async getUserTimeline(userId: number | string): Promise<{ success: boolean; data: any }> {
+  async getUserTimeline(userId: number | string): Promise<{ success: boolean; data: OpsTimelineEvent[] }> {
     const response = await api.get(`/admin/ops/users/${userId}/timeline`);
     return response.data;
   },

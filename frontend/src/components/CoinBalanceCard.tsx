@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { coinsService, CoinBalance } from '@/lib/api';
-import { Coins, ArrowUpRight, Gift, Info } from 'lucide-react';
+import { Coins, ArrowUpRight, Target, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Counter from '@/components/animata/text/counter';
@@ -47,7 +47,7 @@ export default function CoinBalanceCard({
     return (
       <Card className={`bg-gradient-to-br from-amber-500 to-orange-600 text-white ${className}`}>
         <CardHeader className="pb-2">
-          <CardDescription className="text-white/70">Số dư hạt gạo</CardDescription>
+          <CardDescription className="text-white/70">Hạt gạo có thể gom</CardDescription>
           <CardTitle className="text-3xl font-bold">
             <span className="animate-pulse">...</span>
           </CardTitle>
@@ -86,7 +86,7 @@ export default function CoinBalanceCard({
         <div className="flex items-center justify-between">
           <CardDescription className="text-white/80 flex items-center gap-2">
             <Coins className="h-4 w-4" />
-            Số dư hạt gạo
+            Hạt gạo có thể gom
           </CardDescription>
           <TooltipProvider>
             <Tooltip>
@@ -117,7 +117,7 @@ export default function CoinBalanceCard({
           <span className="text-2xl">hạt gạo</span>
         </CardTitle>
         <p className="text-sm text-white/70 mt-1">
-          ≈ {balance.vndEquivalent.toLocaleString()}đ khi đổi thưởng
+          Có thể gom vào hũ hoặc đổi thưởng · ≈ {balance.vndEquivalent.toLocaleString()}đ
         </p>
       </CardHeader>
       
@@ -125,9 +125,9 @@ export default function CoinBalanceCard({
         <CardContent className="flex gap-2">
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Button variant="secondary" size="sm" asChild>
-              <Link href="/doi-thuong">
-                <ArrowUpRight className="mr-2 h-4 w-4" />
-                Đổi thưởng
+              <Link href="/rewards">
+                <Target className="mr-2 h-4 w-4" />
+                Gom vào hũ
               </Link>
             </Button>
           </motion.div>
@@ -138,9 +138,9 @@ export default function CoinBalanceCard({
               asChild
               className="bg-white/10 border-white/20 text-white hover:bg-white/20"
             >
-              <Link href="/rewards">
-                <Gift className="mr-2 h-4 w-4" />
-                Đổi quà
+              <Link href="/doi-thuong">
+                <ArrowUpRight className="mr-2 h-4 w-4" />
+                Đổi thưởng
               </Link>
             </Button>
           </motion.div>

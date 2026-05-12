@@ -7,13 +7,9 @@ import {
 } from 'typeorm';
 
 /**
- * Shopee Affiliate Program Configuration
- * 2 cách integrate:
- * 1. Cookie: Crawl từ Shopee Dashboard
- * 2. OAuth: Dùng AppID + Secret
- *
- * Commission được lấy từ Shopee API
- * Chỉ cấu hình % cashback trả cho user
+ * Shopee report/order-sync configuration.
+ * User-facing Shopee link generation is handled by the direct an_redir flow.
+ * These credentials are kept for affiliate dashboard reports, order sync, and commission reconciliation.
  */
 @Entity('shopee_configs')
 export class ShopeeConfig {

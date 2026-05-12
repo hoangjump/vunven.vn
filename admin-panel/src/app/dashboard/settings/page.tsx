@@ -5,15 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import AdminLayout from '@/components/layout/AdminLayout';
 import {
-  Settings, Sliders, Trophy, ShoppingCart, Link2, Shield
+  Settings, Sliders, ShoppingCart, Link2, Shield, Coins
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
 // Dynamic imports to reduce initial bundle
 const GeneralSettings = dynamic(() => import('@/components/settings/GeneralSettings'), {
-  loading: () => <TabLoading />,
-});
-const RankSettings = dynamic(() => import('@/components/settings/RankSettings'), {
   loading: () => <TabLoading />,
 });
 const ShopeeSettings = dynamic(() => import('@/components/settings/ShopeeSettings'), {
@@ -63,18 +60,11 @@ const tabs: Tab[] = [
     description: 'Cấu hình hệ thống, cashback, thông báo'
   },
   {
-    id: 'rank',
-    name: 'Cấu hình Rank',
-    icon: Trophy,
-    color: 'yellow',
-    description: 'Điều chỉnh weighted cashback theo rank'
-  },
-  {
     id: 'shopee',
-    name: 'Shopee Affiliate',
+    name: 'Shopee Reports',
     icon: ShoppingCart,
     color: 'orange',
-    description: 'Quản lý tích hợp Shopee'
+    description: 'Cookie/API cho báo cáo và order sync'
   },
   {
     id: 'accesstrade',
@@ -116,6 +106,10 @@ function SettingsContent() {
   // Get tab from URL query parameter
   useEffect(() => {
     const tab = searchParams.get('tab') as TabId;
+    if (tab === 'rank') {
+      setActiveTab('rank');
+      return;
+    }
     if (tab && tabs.find(t => t.id === tab)) {
       setActiveTab(tab);
     }
@@ -181,7 +175,27 @@ function SettingsContent() {
         {/* Tab Content */}
         <div className="bg-white rounded-xl border p-6">
           {activeTab === 'general' && <GeneralSettings />}
-          {activeTab === 'rank' && <RankSettings />}
+          {activeTab === 'rank' && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
+              <div className="flex items-start gap-3">
+                <div className="rounded-lg bg-amber-100 p-2">
+                  <Coins className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold">Cấu hình Rank đã chuyển sang Hạt gạo</h2>
+                  <p className="mt-2 text-sm">
+                    Rank cashback hiện được quản lý cùng tỷ giá và quà tặng tại trang Quản lý hạt gạo để tránh chỉnh trùng nhiều nơi.
+                  </p>
+                  <button
+                    onClick={() => router.push('/dashboard/coins')}
+                    className="mt-4 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700"
+                  >
+                    Mở Quản lý hạt gạo
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
           {activeTab === 'shopee' && <ShopeeSettings />}
           {activeTab === 'accesstrade' && <AccessTradeSettings />}
           {activeTab === 'security' && <SecuritySettings />}

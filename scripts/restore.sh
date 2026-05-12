@@ -1,13 +1,13 @@
 #!/bin/bash
 
 # ===========================================
-# Database Restore Script for Cashback Platform
+# Database Restore Script for VunVen
 # ===========================================
 
 BACKUP_DIR="$(dirname "$0")/../backups"
-CONTAINER_NAME="cashback_postgres"
-DB_USER="postgres"
-DB_NAME="cashback_platform"
+CONTAINER_NAME="${POSTGRES_CONTAINER_NAME:-vunven_postgres}"
+DB_USER="${POSTGRES_USER:-postgres}"
+DB_NAME="${POSTGRES_DB:-vunven_platform}"
 
 # Check if backup file is provided
 if [ -z "$1" ]; then

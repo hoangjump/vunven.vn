@@ -19,27 +19,36 @@ import { CreateSecurityEventDto } from '../dto/security-event.dto';
 export class SecurityInterceptor implements NestInterceptor {
   private readonly logger = new Logger(SecurityInterceptor.name);
 
-  // Known good paths - skip monitoring
-  private readonly WHITELIST_PATHS = [
+  private readonly MONITORED_PREFIXES = [
+    '/api/v1/auth',
+    '/api/v1/admin',
+    '/api/v1/security',
+    '/api/v1/users',
+    '/api/v1/payment',
+    '/api/v1/withdrawals',
+    '/api/v1/s/',
+    '/auth',
+    '/admin',
+    '/security',
+    '/users',
+    '/payment',
+    '/withdrawals',
+    '/s/',
+  ];
+
+  private readonly SKIP_PREFIXES = [
     '/health',
     '/docs',
     '/status',
     '/api/v1/health',
-    '/api/v1/auth/login',
-    '/api/v1/auth/register',
-    '/api/v1/auth/google',
-    '/api/v1/auth/refresh',
-    '/api/v1/users',
-    '/api/v1/admin',
-    '/api/v1/merchants',
-    '/api/v1/categories',
-    '/api/v1/cashback',
-    '/api/v1/transactions',
-    '/api/v1/withdrawals',
-    '/api/v1/coins',
-    '/api/v1/events',
-    '/api/v1/s/',
+    '/api/v1/payment/sepay-webhook',
     '/api/v1/facebook',
+    '/api/v1/messenger',
+    '/api/v1/telegram',
+    '/payment/sepay-webhook',
+    '/facebook',
+    '/messenger',
+    '/telegram',
   ];
 
   // Suspicious patterns - only CLEAR attacks
@@ -58,8 +67,7 @@ export class SecurityInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest<Request>();
 
-    // Skip whitelisted paths
-    if (this.isWhitelisted(request.path)) {
+    if (!this.shouldMonitor(request.path)) {
       return next.handle();
     }
 
@@ -88,10 +96,11 @@ export class SecurityInterceptor implements NestInterceptor {
         dto.ipAddress = ip;
         dto.userAgent = request.headers['user-agent'] || null;
         dto.details = {
-          url: request.url,
+          path: request.path,
           method: request.method,
-          query: request.query,
+          queryKeyCount: Object.keys(request.query || {}).length,
           reason: suspicious.reason,
+          matchedPattern: suspicious.pattern,
         };
         dto.actionTaken = 'logged';
         await this.securityService.createEvent(dto);
@@ -107,28 +116,27 @@ export class SecurityInterceptor implements NestInterceptor {
    */
   private analyzeRequest(
     request: Request,
-  ): { type: string; severity: string; reason: string } | null {
+  ): { type: string; severity: string; reason: string; pattern?: string } | null {
     const { url, method, query, body } = request;
 
-    // Check query string and body only (not URL path)
     const queryString = new URLSearchParams(query as any).toString();
     const bodyStr = this.sanitizeBody(body);
-    const combined = `${queryString} ${bodyStr}`;
+    const combined = `${url} ${queryString} ${bodyStr}`;
 
-    // Check each pattern
     for (const pattern of this.SUSPICIOUS_PATTERNS) {
       if (pattern.test(combined)) {
         return {
-          type: 'suspicious_request',
-          severity: 'medium',
+          type: this.getEventTypeForPattern(pattern),
+          severity: this.getSeverityForPattern(pattern),
           reason: `Pattern matched: ${pattern.source}`,
+          pattern: pattern.source,
         };
       }
     }
 
     // Detect unusual query parameters
     const queryParams = Object.keys(query);
-    if (queryParams.length > 10) {
+    if (queryParams.length > 20) {
       return {
         type: 'unusual_request',
         severity: 'low',
@@ -148,11 +156,24 @@ export class SecurityInterceptor implements NestInterceptor {
     return null;
   }
 
-  /**
-   * Check if path is whitelisted
-   */
-  private isWhitelisted(path: string): boolean {
-    return this.WHITELIST_PATHS.some((whitelist) => path.startsWith(whitelist));
+  private shouldMonitor(path: string): boolean {
+    if (this.SKIP_PREFIXES.some((prefix) => path.startsWith(prefix))) return false;
+    return this.MONITORED_PREFIXES.some((prefix) => path.startsWith(prefix));
+  }
+
+  private getEventTypeForPattern(pattern: RegExp): string {
+    const source = pattern.source;
+    if (source.includes('etc') || source.includes('root') || source.includes('\\.\\.')) return 'path_traversal_attempt';
+    if (source.includes('script') || source.includes('javascript')) return 'xss_probe';
+    if (source.includes('rm|wget|curl|nc|bash|sh|cmd')) return 'command_injection_probe';
+    return 'suspicious_request';
+  }
+
+  private getSeverityForPattern(pattern: RegExp): string {
+    const source = pattern.source;
+    if (source.includes('rm|wget|curl|nc|bash|sh|cmd')) return 'critical';
+    if (source.includes('etc') || source.includes('root')) return 'high';
+    return 'medium';
   }
 
   /**

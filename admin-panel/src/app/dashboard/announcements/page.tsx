@@ -12,6 +12,7 @@ import {
   Plus,
   Edit,
   Trash2,
+  Image as ImageIcon,
   Pin,
   Eye,
   EyeOff,
@@ -42,6 +43,7 @@ const defaultFormData = {
   content: '',
   type: 'info' as 'info' | 'update' | 'promo' | 'warning' | 'maintenance',
   icon: '',
+  imageUrl: '',
   isPinned: false,
   isActive: true,
 };
@@ -56,6 +58,7 @@ export default function AnnouncementsPage() {
   const [editingItem, setEditingItem] = useState<Announcement | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -109,10 +112,31 @@ export default function AnnouncementsPage() {
       content: item.content,
       type: item.type,
       icon: item.icon || '',
+      imageUrl: item.imageUrl || '',
       isPinned: item.isPinned,
       isActive: item.isActive,
     });
     setShowModal(true);
+  };
+
+  const handleImageUpload = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('error', 'Vui lòng chọn file ảnh');
+      return;
+    }
+
+    try {
+      setUploadingImage(true);
+      const response = await announcementsAdminService.uploadImage(file);
+      setFormData((prev) => ({ ...prev, imageUrl: response.url }));
+      showToast('success', 'Đã nén ảnh và upload lên Catbox');
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      showToast('error', error.response?.data?.message || 'Không upload được ảnh');
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleSave = async () => {
@@ -128,6 +152,7 @@ export default function AnnouncementsPage() {
         content: formData.content.trim(),
         type: formData.type,
         icon: formData.icon.trim() || undefined,
+        imageUrl: formData.imageUrl.trim() || null,
         isPinned: formData.isPinned,
         ...(editingItem ? { isActive: formData.isActive } : {}),
       };
@@ -284,9 +309,17 @@ export default function AnnouncementsPage() {
                         {/* Title & Content */}
                         <td className="py-3 px-4">
                           <div className="flex items-start gap-3">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border ${typeInfo.bg}`}>
-                              <TypeIcon className={`w-4 h-4 ${typeInfo.color}`} />
-                            </div>
+                            {item.imageUrl ? (
+                              <img
+                                src={item.imageUrl}
+                                alt=""
+                                className="h-10 w-10 flex-shrink-0 rounded-lg object-cover"
+                              />
+                            ) : (
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border ${typeInfo.bg}`}>
+                                <TypeIcon className={`w-4 h-4 ${typeInfo.color}`} />
+                              </div>
+                            )}
                             <div className="min-w-0">
                               <p className="font-medium text-gray-900 text-sm truncate max-w-[300px]">
                                 {item.icon && <span className="mr-1">{item.icon}</span>}
@@ -455,6 +488,61 @@ export default function AnnouncementsPage() {
                     placeholder="Bắt đầu viết nội dung thông báo..."
                   />
                 </Suspense>
+              </div>
+
+              {/* Image */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Hình ảnh
+                </label>
+                <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4">
+                  {formData.imageUrl ? (
+                    <div className="space-y-3">
+                      <img
+                        src={formData.imageUrl}
+                        alt="Announcement preview"
+                        className="max-h-52 w-full rounded-lg object-cover"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={formData.imageUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-medium text-blue-600 hover:underline"
+                        >
+                          {formData.imageUrl}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, imageUrl: '' })}
+                          className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
+                        >
+                          Xóa ảnh
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2 py-6 text-center text-sm text-gray-500">
+                      <ImageIcon className="h-8 w-8 text-gray-400" />
+                      <p>Ảnh sẽ được backend nén WebP rồi upload lên Catbox.moe</p>
+                    </div>
+                  )}
+                  <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-gray-200 hover:bg-gray-50">
+                    {uploadingImage ? (
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+                    ) : (
+                      <ImageIcon className="h-4 w-4" />
+                    )}
+                    {uploadingImage ? 'Đang nén & upload...' : 'Chọn ảnh upload'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingImage}
+                      onChange={(event) => handleImageUpload(event.target.files?.[0])}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
               </div>
 
               {/* Type & Icon */}
