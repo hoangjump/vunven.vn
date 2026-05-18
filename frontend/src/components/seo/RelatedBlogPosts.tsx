@@ -59,8 +59,8 @@ export default async function RelatedBlogPosts({
   if (filtered.length === 0) return null;
 
   return (
-    <section className="bg-gray-50 rounded-2xl p-6 mt-8">
-      <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+    <section className="bg-surface-soft rounded-md p-6 mt-8">
+      <h3 className="text-lg font-bold text-ink mb-4 flex items-center gap-2">
         📝 {title}
       </h3>
       <div className="space-y-4">
@@ -68,9 +68,9 @@ export default async function RelatedBlogPosts({
           <Link
             key={post.postId}
             href={`/blog/${post.slug}`}
-            className="flex gap-4 bg-white rounded-xl p-3 hover:shadow-md transition-all group"
+            className="flex gap-4 bg-canvas rounded-md p-3 hover:shadow-card transition-all group border border-hairline-soft"
           >
-            <div className="relative w-20 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+            <div className="relative w-20 h-16 rounded-sm overflow-hidden bg-surface-soft flex-shrink-0">
               {post.featuredImage ? (
                 <Image
                   src={post.featuredImage}
@@ -80,16 +80,16 @@ export default async function RelatedBlogPosts({
                   sizes="80px"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
-                  <span className="text-white text-xs font-bold">TV</span>
+                <div className="w-full h-full bg-vv-orange flex items-center justify-center">
+                  <span className="text-on-primary text-xs font-bold">TV</span>
                 </div>
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-sm font-medium text-gray-900 line-clamp-2 group-hover:text-orange-600 transition-colors">
+              <h4 className="text-sm font-medium text-ink line-clamp-2 group-hover:text-vv-orange transition-colors">
                 {post.title}
               </h4>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-vv-textMuted mt-1">
                 {formatDate(post.publishedAt)}
                 {post.category && ` • ${post.category.name}`}
               </p>
@@ -99,7 +99,7 @@ export default async function RelatedBlogPosts({
       </div>
       <Link
         href="/blog"
-        className="inline-flex items-center gap-1 text-sm text-orange-600 hover:text-orange-700 font-medium mt-4"
+        className="inline-flex items-center gap-1 text-sm text-vv-orange hover:text-vv-orangeHover font-medium mt-4"
       >
         Xem thêm bài viết →
       </Link>

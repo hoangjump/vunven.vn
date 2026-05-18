@@ -4,7 +4,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import { loginHistoryService } from '@/lib/api';
-import { ArrowLeft, Monitor, Smartphone, Globe, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ArrowLeft, Monitor, Smartphone, Globe,
+  AlertTriangle, CheckCircle, ChevronLeft, ChevronRight,
+  User, Bell, Shield, History, Key, Smartphone as SmartphoneIcon, LogOut,
+} from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 
@@ -62,95 +66,120 @@ export default function LoginHistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b">
-        <div className="container mx-auto px-4 py-6">
+    <div className="min-h-screen bg-canvas">
+      {/* Mobile header */}
+      <div className="md:hidden bg-canvas border-b border-hairline">
+        <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-3">
-            <Link href="/profile" className="text-gray-400 hover:text-gray-600">
+            <Link href="/profile" className="text-vv-textMuted hover:text-ink">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Lịch sử đăng nhập</h1>
-              <p className="text-gray-500 mt-1">Xem tất cả hoạt động đăng nhập vào tài khoản</p>
+              <h1 className="text-display-sm text-ink">Lịch sử đăng nhập</h1>
+              <p className="text-body-sm text-vv-textMuted mt-0.5">Xem tất cả hoạt động đăng nhập</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
-        {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
-          </div>
-        ) : records.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
-            <Globe className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p>Chưa có lịch sử đăng nhập</p>
-          </div>
-        ) : (
-          <>
-            <div className="space-y-3">
-              {records.map((record) => (
-                <div
-                  key={record.id}
-                  className={`bg-white rounded-xl border p-4 flex items-start gap-4 ${record.status !== 'success' ? 'border-red-200 bg-red-50/30' : ''}`}
-                >
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${record.status === 'success' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'}`}>
-                    {getDeviceIcon(record.deviceType)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      {record.status === 'success' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
-                          <CheckCircle className="w-3 h-3" /> Thành công
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
-                          <AlertTriangle className="w-3 h-3" /> Thất bại
-                        </span>
-                      )}
-                      {record.loginMethod && (
-                        <span className="text-xs text-gray-400 capitalize">{record.loginMethod}</span>
-                      )}
-                      <span className="text-xs text-gray-400">{formatDate(record.createdAt)}</span>
-                    </div>
-                    <p className="text-sm font-medium text-gray-900 truncate">
-                      {record.browser || 'Unknown'}{record.browserVersion ? ` ${record.browserVersion}` : ''} trên {record.os || 'Unknown'}{record.osVersion ? ` ${record.osVersion}` : ''}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      IP: {record.ipAddress}
-                      {record.city ? ` • ${record.city}` : ''}
-                      {record.country ? `, ${record.country}` : ''}
-                    </p>
-                    {record.failureReason && (
-                      <p className="text-xs text-red-500 mt-1">Lý do: {record.failureReason}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
+      <div className="container mx-auto px-4 py-8 max-w-[1280px]">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-[240px_1fr]">
+          {/* Left sidebar */}
+          <aside className="hidden desktop:block">
+            <nav className="sticky top-24 space-y-1">
+              <Link href="/profile" className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-ink hover:bg-surface-soft">
+                <User className="h-4 w-4" />Hồ sơ
+              </Link>
+              <Link href="/settings/notifications" className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-ink hover:bg-surface-soft">
+                <Bell className="h-4 w-4" />Thông báo
+              </Link>
+              <Link href="/settings/sessions" className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-ink hover:bg-surface-soft">
+                <Shield className="h-4 w-4" />Phiên đăng nhập
+              </Link>
+              <Link href="/settings/devices" className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-ink hover:bg-surface-soft">
+                <SmartphoneIcon className="h-4 w-4" />Thiết bị
+              </Link>
+              <Link href="/settings/login-history" className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm font-medium text-ink bg-surface-soft">
+                <History className="h-4 w-4" />Lịch sử đăng nhập
+              </Link>
+              <Link href="/change-password" className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-ink hover:bg-surface-soft">
+                <Key className="h-4 w-4" />Đổi mật khẩu
+              </Link>
+              <div className="pt-2 border-t border-hairline mt-2">
+                <Link href="/profile" className="flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-vv-error hover:bg-surface-soft">
+                  <LogOut className="h-4 w-4" />Đăng xuất
+                </Link>
+              </div>
+            </nav>
+          </aside>
+
+          {/* Content */}
+          <div className="space-y-6">
+            <div className="hidden desktop:block">
+              <h1 className="text-display-lg text-ink">Lịch sử đăng nhập</h1>
+              <p className="text-body-sm text-vv-textMuted mt-1">Xem tất cả hoạt động đăng nhập vào tài khoản</p>
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-6">
-                <button
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="p-2 rounded-lg border bg-white disabled:opacity-50 hover:bg-gray-50"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <span className="text-sm text-gray-600">Trang {page}/{totalPages}</span>
-                <button
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  className="p-2 rounded-lg border bg-white disabled:opacity-50 hover:bg-gray-50"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+            {loading ? (
+              <div className="flex justify-center py-20">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-vv-orange"></div>
               </div>
+            ) : records.length === 0 ? (
+              <div className="rounded-md border border-hairline bg-canvas p-12 shadow-card text-center">
+                <Globe className="w-12 h-12 mx-auto mb-4 text-vv-textMuted" />
+                <p className="text-body-md text-vv-textMuted">Chưa có lịch sử đăng nhập</p>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-md border border-hairline bg-canvas shadow-card overflow-hidden">
+                  <div className="divide-y divide-hairline">
+                    {records.map((record) => (
+                      <div key={record.id} className={`p-4 flex items-start gap-4 ${record.status !== 'success' ? 'bg-surface-soft/50' : ''}`}>
+                        <div className={`w-10 h-10 rounded-sm flex items-center justify-center flex-shrink-0 ${record.status === 'success' ? 'bg-surface-soft text-vv-success' : 'bg-surface-soft text-vv-error'}`}>
+                          {getDeviceIcon(record.deviceType)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            {record.status === 'success' ? (
+                              <span className="inline-flex items-center gap-1 text-caption-sm font-medium text-vv-success bg-surface-soft px-2 py-0.5 rounded-full">
+                                <CheckCircle className="w-3 h-3" />Thành công
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-caption-sm font-medium text-vv-error bg-surface-soft px-2 py-0.5 rounded-full">
+                                <AlertTriangle className="w-3 h-3" />Thất bại
+                              </span>
+                            )}
+                            {record.loginMethod && <span className="text-caption-sm text-vv-textMuted capitalize">{record.loginMethod}</span>}
+                            <span className="text-caption-sm text-vv-textMuted">{formatDate(record.createdAt)}</span>
+                          </div>
+                          <p className="text-body-sm font-medium text-ink truncate">
+                            {record.browser || 'Unknown'}{record.browserVersion ? ` ${record.browserVersion}` : ''} trên {record.os || 'Unknown'}{record.osVersion ? ` ${record.osVersion}` : ''}
+                          </p>
+                          <p className="text-caption-sm text-vv-textMuted mt-0.5">
+                            IP: {record.ipAddress}{record.city ? ` • ${record.city}` : ''}{record.country ? `, ${record.country}` : ''}
+                          </p>
+                          {record.failureReason && <p className="text-caption-sm text-vv-error mt-1">Lý do: {record.failureReason}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2">
+                    <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="p-2 rounded-sm border border-hairline bg-canvas disabled:opacity-50 hover:bg-surface-soft">
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="text-body-sm text-vv-textMuted">Trang {page}/{totalPages}</span>
+                    <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="p-2 rounded-sm border border-hairline bg-canvas disabled:opacity-50 hover:bg-surface-soft">
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </div>
     </div>
   );

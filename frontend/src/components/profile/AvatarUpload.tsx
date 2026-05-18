@@ -91,7 +91,7 @@ export function AvatarUpload({
       <div
         className={cn(
           'relative rounded-full overflow-hidden cursor-pointer group',
-          'ring-2 ring-white shadow-lg',
+          'ring-2 ring-canvas shadow-card',
           config.container
         )}
         onClick={handleClick}
@@ -109,7 +109,7 @@ export function AvatarUpload({
         {/* Overlay on hover */}
         <div
           className={cn(
-            'absolute inset-0 bg-black/50 flex items-center justify-center',
+            'absolute inset-0 bg-scrim flex items-center justify-center',
             'opacity-0 group-hover:opacity-100 transition-opacity',
             isUploading && 'opacity-100'
           )}
@@ -124,7 +124,7 @@ export function AvatarUpload({
               )}
             </div>
           ) : uploadSuccess ? (
-            <Check className={cn('text-green-400', config.icon)} />
+            <Check className={cn('text-vv-success', config.icon)} />
           ) : (
             <Camera className={cn('text-white', config.icon)} />
           )}
@@ -138,8 +138,8 @@ export function AvatarUpload({
         disabled={isUploading}
         className={cn(
           'absolute -bottom-1 -right-1 p-1.5 rounded-full',
-          'bg-orange-500 text-white shadow-lg',
-          'hover:bg-orange-600 transition-colors',
+          'bg-vv-orange text-white shadow-card',
+          'hover:bg-vv-orangeHover transition-colors',
           'disabled:opacity-50 disabled:cursor-not-allowed'
         )}
       >
@@ -185,7 +185,7 @@ export function AvatarUploadField({
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <label className="text-sm font-medium text-gray-700">{label}</label>
+      <label className="text-caption text-vv-textMuted">{label}</label>
       
       <AvatarUpload
         currentAvatar={value}
@@ -196,13 +196,13 @@ export function AvatarUploadField({
       />
 
       {(error || localError) && (
-        <p className="text-sm text-red-500 flex items-center gap-1">
+        <p className="text-caption-sm text-vv-error flex items-center gap-1">
           <X className="h-4 w-4" />
           {error || localError}
         </p>
       )}
 
-      <p className="text-xs text-gray-500">
+      <p className="text-caption-sm text-vv-textMuted">
         Nhấn vào ảnh để thay đổi. Tối đa 5MB.
       </p>
     </div>

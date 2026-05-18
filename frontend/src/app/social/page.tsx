@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ExternalLink, Users, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { getApiBaseUrl } from '@/lib/utils';
 
 interface SocialChannel {
@@ -55,15 +55,15 @@ export default function SocialPage() {
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-orange-500 to-red-500 text-white">
+    <div className="min-h-screen bg-canvas">
+      {/* Header — use vv-orange brand color */}
+      <div className="bg-vv-orange text-white">
         <div className="max-w-2xl mx-auto px-4 py-10 text-center">
           <h1 className="text-2xl font-bold mb-2">
             Kênh thông tin Vun Vén
           </h1>
           <p className="text-white/70 text-sm">
-            Tham gia cộng đồng, cập nhật deal hot & nhận hỗ trợ nhanh
+            Tham gia cộng đồng, cập nhật deal hot &amp; nhận hỗ trợ nhanh
           </p>
         </div>
       </div>
@@ -71,9 +71,9 @@ export default function SocialPage() {
       {/* Content */}
       <div className="max-w-2xl mx-auto px-4 py-6">
         {loading ? (
-          <div className="text-center py-20 text-gray-400 text-sm">Đang tải...</div>
+          <div className="text-center py-20 text-vv-textMuted text-sm">Đang tải...</div>
         ) : grouped.length === 0 ? (
-          <div className="text-center py-20 text-gray-400 text-sm">Chưa có kênh nào</div>
+          <div className="text-center py-20 text-vv-textMuted text-sm">Chưa có kênh nào</div>
         ) : (
           <div className="space-y-6">
             {grouped.map((group) => (
@@ -81,7 +81,7 @@ export default function SocialPage() {
                 {/* Platform label */}
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <div
-                    className="w-2.5 h-2.5 rounded-full shadow-sm"
+                    className="w-2.5 h-2.5 rounded-full shadow-card"
                     style={{ backgroundColor: group.color }}
                   />
                   <span
@@ -90,7 +90,7 @@ export default function SocialPage() {
                   >
                     {group.label}
                   </span>
-                  <div className="flex-1 h-px bg-gray-200" />
+                  <div className="flex-1 h-px bg-hairline" />
                 </div>
 
                 {/* Channel list */}
@@ -101,17 +101,17 @@ export default function SocialPage() {
                       href={ch.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 bg-white rounded-xl px-4 py-3.5 border border-gray-100 hover:border-orange-200 hover:shadow-md transition-all group"
+                      className="flex items-center gap-3 bg-canvas rounded-md px-4 py-3.5 border border-hairline hover:border-vv-orange hover:shadow-card transition-all group"
                     >
                       {/* Emoji icon */}
-                      <span className="text-2xl flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl group-hover:scale-105 transition-transform" style={{ backgroundColor: `${group.color}12` }}>
+                      <span className="text-2xl flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-md group-hover:scale-105 transition-transform" style={{ backgroundColor: `${group.color}12` }}>
                         {ch.icon}
                       </span>
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-gray-900 text-sm truncate">
+                          <span className="font-semibold text-ink text-sm truncate">
                             {ch.name}
                           </span>
                           {ch.badge && (
@@ -124,7 +124,7 @@ export default function SocialPage() {
                           )}
                         </div>
                         {ch.description && (
-                          <p className="text-xs text-gray-400 mt-0.5 truncate">
+                          <p className="text-xs text-vv-textMuted mt-0.5 truncate">
                             {ch.description}
                           </p>
                         )}
@@ -133,11 +133,11 @@ export default function SocialPage() {
                       {/* Right side */}
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {ch.members && (
-                          <span className="text-xs text-gray-300 hidden sm:block">
+                          <span className="text-xs text-vv-textMuted hidden sm:block">
                             {ch.members}
                           </span>
                         )}
-                        <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-orange-500 transition-colors" />
+                        <ChevronRight className="h-4 w-4 text-vv-textMuted group-hover:text-vv-orange transition-colors" />
                       </div>
                     </a>
                   ))}
@@ -148,12 +148,12 @@ export default function SocialPage() {
         )}
 
         {/* Footer CTA */}
-        <div className="mt-8 mb-8 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-center text-white">
+        <div className="mt-8 mb-8 bg-vv-orange rounded-md p-6 text-center text-white">
           <p className="font-bold text-lg mb-1">Chưa có tài khoản?</p>
           <p className="text-white/70 text-sm mb-4">Đăng ký miễn phí, nhận hạt gạo thưởng ngay hôm nay</p>
           <a
             href="/register"
-            className="inline-flex items-center gap-1.5 bg-white text-orange-600 font-bold text-sm px-6 py-2.5 rounded-full hover:shadow-lg transition-all"
+            className="inline-flex items-center gap-1.5 bg-canvas text-vv-orange font-bold text-sm px-6 py-2.5 rounded-full hover:shadow-card transition-all"
           >
             Đăng ký ngay
             <ChevronRight className="h-4 w-4" />

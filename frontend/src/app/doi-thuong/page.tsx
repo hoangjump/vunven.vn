@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import FadeIn from '@/components/animata/effects/fade-in';
+import { FadeInView } from '@/components/ui/fade-in-view';
 import {
   Building2,
   Smartphone,
@@ -230,28 +231,28 @@ export default function WithdrawalPage() {
     switch (status) {
       case 'completed':
         return (
-          <Badge className="bg-green-100 text-green-700 border border-green-200">
+          <Badge className="bg-surface-soft text-vv-success border border-hairline">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             Hoàn thành
           </Badge>
         );
       case 'processing':
         return (
-          <Badge className="bg-blue-100 text-blue-700 border border-blue-200">
+          <Badge className="bg-surface-soft text-ink border border-hairline">
             <Loader2 className="h-3 w-3 mr-1 animate-spin" />
             Đang xử lý
           </Badge>
         );
       case 'pending':
         return (
-          <Badge className="bg-yellow-100 text-yellow-700 border border-yellow-200">
+          <Badge className="bg-surface-soft text-vv-warning border border-hairline">
             <Clock className="h-3 w-3 mr-1" />
             Chờ duyệt
           </Badge>
         );
       default:
         return (
-          <Badge className="bg-red-100 text-red-700 border border-red-200">
+          <Badge className="bg-surface-soft text-vv-error border border-hairline">
             <XCircle className="h-3 w-3 mr-1" />
             Từ chối
           </Badge>
@@ -264,72 +265,81 @@ export default function WithdrawalPage() {
   }
 
   return (
-    <div className="container max-w-7xl px-4 py-5 md:px-6 md:py-8">
-      <FadeIn direction="down" duration={0.5}>
-        <div className="mb-5">
-          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Link href="/dashboard" className="hover:text-foreground">Tổng quan</Link>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-medium text-foreground">Đổi hạt gạo</span>
-          </nav>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl">Đổi hạt gạo</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Đổi hạt gạo thành tiền thật. Tỷ giá hiện tại: 1 hạt gạo = {withdrawRate.toLocaleString()}đ</p>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* ─── Hero Band ─── */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="down">
+            <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-body-sm text-vv-textMuted">
+              <Link href="/dashboard" className="hover:text-ink">Tổng quan</Link>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="font-medium text-ink">Đổi hạt gạo</span>
+            </nav>
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div>
+                <h1 className="text-display-xl text-ink">Đổi hạt gạo</h1>
+                <p className="mt-2 text-body-md text-vv-textMuted">Đổi hạt gạo thành tiền thật. Tỷ giá hiện tại: 1 hạt gạo = {withdrawRate.toLocaleString()}đ</p>
+              </div>
+              <Button asChild variant="pill" size="pill">
+                <Link href="/profile">
+                  <Settings className="mr-2 h-4 w-4" />
+                  Quản lý tài khoản
+                </Link>
+              </Button>
             </div>
-            <Button asChild variant="outline" size="sm" className="h-10 rounded-xl">
-              <Link href="/profile">
-                <Settings className="mr-2 h-4 w-4" />
-                Quản lý tài khoản
-              </Link>
-            </Button>
+          </FadeInView>
+        </div>
+      </section>
+
+      {/* ─── 3-col Benefit Grid ─── */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <div className="grid grid-cols-1 overflow-hidden rounded-md border border-hairline bg-canvas shadow-card sm:grid-cols-3">
+            {[
+              ['Số dư khả dụng', balance.toLocaleString('vi-VN'), 'hạt gạo', 'text-vv-orange'],
+              ['Quy đổi VND', (balance * withdrawRate).toLocaleString('vi-VN'), 'đ', 'text-vv-success'],
+              ['Tối thiểu rút', minWithdraw.toLocaleString('vi-VN'), 'hạt gạo', 'text-ink'],
+            ].map(([label, value, unit, color]) => (
+              <div key={label} className="border-b border-hairline-soft p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
+                <p className="text-caption text-vv-textMuted uppercase tracking-wide">{label}</p>
+                <p className={`mt-1 text-display-sm ${color}`}>{value}</p>
+                <p className="mt-0.5 text-body-sm text-vv-textMuted">{unit}</p>
+              </div>
+            ))}
           </div>
         </div>
-      </FadeIn>
+      </section>
 
-      <div>
+      {/* ─── Main Content ─── */}
+      <div className="mx-auto max-w-[1280px] px-4 py-section">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           {/* Left Column */}
           <div className="space-y-5">
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm sm:grid-cols-3">
-              {[
-                ['Số dư khả dụng', balance.toLocaleString('vi-VN'), 'hạt gạo', 'text-orange-600'],
-                ['Quy đổi VND', (balance * withdrawRate).toLocaleString('vi-VN'), 'đ', 'text-green-600'],
-                ['Tối thiểu rút', minWithdraw.toLocaleString('vi-VN'), 'hạt gạo', 'text-gray-950'],
-              ].map(([label, value, unit, color]) => (
-                <div key={label} className="border-b border-gray-100 p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-                  <p className={`mt-1 text-2xl font-bold ${color}`}>{value}</p>
-                  <p className="mt-0.5 text-xs text-gray-400">{unit}</p>
-                </div>
-              ))}
-            </div>
 
             {/* Withdrawal Limits Info */}
             {withdrawLimits && (
               <FadeIn direction="up" delay={0.15}>
-                <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-sm">
-                  <Info className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                <div className="flex items-center gap-3 rounded-md border border-hairline bg-surface-soft p-3 text-body-sm">
+                  <Info className="h-4 w-4 text-ink flex-shrink-0" />
                   <div className="flex-1">
-                    <span className="text-blue-800">
+                    <span className="text-ink">
                       Hạn mức rút: <strong>{(withdrawLimits.dailyUsed || 0).toLocaleString('vi-VN')}</strong>/{(withdrawLimits.dailyLimit || 0).toLocaleString('vi-VN')} hạt gạo/ngày
                       {withdrawLimits.monthlyLimit > 0 && (
                         <> • <strong>{(withdrawLimits.monthlyUsed || 0).toLocaleString('vi-VN')}</strong>/{(withdrawLimits.monthlyLimit || 0).toLocaleString('vi-VN')} hạt gạo/tháng</>
                       )}
                     </span>
                   </div>
-                  <Shield className="h-4 w-4 text-blue-400 flex-shrink-0" />
+                  <Shield className="h-4 w-4 text-vv-textMuted flex-shrink-0" />
                 </div>
               </FadeIn>
             )}
 
             {/* Amount Input Card */}
             <FadeIn direction="up" delay={0.2}>
-              <Card className="rounded-xl border-gray-200 shadow-sm">
-                <CardHeader className="border-b border-gray-100">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Coins className="h-5 w-5 text-orange-500" />
+              <Card className="rounded-md border-hairline shadow-card">
+                <CardHeader className="border-b border-hairline-soft">
+                  <CardTitle className="flex items-center gap-2 text-title-md text-ink">
+                    <Coins className="h-5 w-5 text-vv-orange" />
                     Số hạt gạo muốn rút
                   </CardTitle>
                 </CardHeader>
@@ -343,25 +353,25 @@ export default function WithdrawalPage() {
                         placeholder="Nhập số hạt gạo"
                         min={minWithdraw}
                         max={balance}
-                        className="h-14 rounded-xl border-gray-200 bg-white text-center text-2xl font-bold focus:border-orange-400"
+                        className="h-14 rounded-sm border-hairline bg-canvas text-center text-display-sm font-bold focus:border-ink"
                       />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">hạt gạo</span>
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-vv-textMuted text-body-sm">hạt gạo</span>
                     </div>
                   </div>
 
                   {numAmount >= minWithdraw && (
-                    <div className="rounded-xl border border-green-100 bg-green-50 p-4 text-center">
-                      <p className="text-sm text-green-600 mb-1">Bạn sẽ nhận về</p>
-                      <p className="text-3xl font-bold text-green-700">
+                    <div className="rounded-md border border-hairline bg-surface-soft p-4 text-center">
+                      <p className="text-body-sm text-vv-textMuted mb-1">Bạn sẽ nhận về</p>
+                      <p className="text-display-md text-vv-success">
                         {(numAmount * withdrawRate).toLocaleString('vi-VN')}đ
                       </p>
                     </div>
                   )}
 
                   {balance < minWithdraw && (
-                    <div className="flex items-center gap-3 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
-                      <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0" />
-                      <p className="text-sm text-yellow-700">
+                    <div className="flex items-center gap-3 rounded-md border border-hairline bg-surface-soft p-4">
+                      <AlertTriangle className="h-5 w-5 text-vv-warning flex-shrink-0" />
+                      <p className="text-body-sm text-ink">
                         Tối thiểu để rút là {formatXu(minWithdraw)}. Tiếp tục mua sắm để tích lũy thêm!
                       </p>
                     </div>
@@ -373,11 +383,9 @@ export default function WithdrawalPage() {
                       <Button
                         key={quickAmount}
                         type="button"
-                        variant={numAmount === quickAmount ? 'default' : 'outline'}
+                        variant={numAmount === quickAmount ? 'primary' : 'outline'}
+                        size="sm"
                         onClick={() => setAmount(quickAmount.toString())}
-                        className={numAmount === quickAmount 
-                          ? 'bg-orange-500 hover:bg-orange-600' 
-                          : 'border-gray-200 text-orange-600 hover:bg-orange-50'}
                       >
                         {formatXu(quickAmount)}
                       </Button>
@@ -385,11 +393,9 @@ export default function WithdrawalPage() {
                     {balance >= minWithdraw && (
                       <Button
                         type="button"
-                        variant={numAmount === balance ? 'default' : 'outline'}
+                        variant={numAmount === balance ? 'primary' : 'outline'}
+                        size="sm"
                         onClick={() => setAmount(balance.toString())}
-                        className={numAmount === balance 
-                          ? 'bg-orange-500 hover:bg-orange-600' 
-                          : 'border-gray-200 text-orange-600 hover:bg-orange-50'}
                       >
                         Tất cả
                       </Button>
@@ -401,10 +407,10 @@ export default function WithdrawalPage() {
 
             {/* Payment Method */}
             <FadeIn direction="up" delay={0.3}>
-              <Card className="rounded-xl border-gray-200 shadow-sm">
-                <CardHeader className="border-b border-gray-100">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <CreditCard className="h-5 w-5 text-orange-500" />
+              <Card className="rounded-md border-hairline shadow-card">
+                <CardHeader className="border-b border-hairline-soft">
+                  <CardTitle className="flex items-center gap-2 text-title-md text-ink">
+                    <CreditCard className="h-5 w-5 text-vv-orange" />
                     Phương thức nhận tiền
                   </CardTitle>
                 </CardHeader>
@@ -415,23 +421,23 @@ export default function WithdrawalPage() {
                         key={m.value}
                         type="button"
                         onClick={() => setMethod(m.value)}
-                          className={`relative flex items-center gap-3 rounded-xl border p-4 text-left transition-all hover:border-gray-300 ${
-                            method === m.value
-                            ? 'border-orange-300 bg-orange-50'
-                            : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+                        className={`relative flex items-center gap-3 rounded-md border p-4 text-left transition-all ${
+                          method === m.value
+                            ? 'border-vv-orange bg-surface-soft'
+                            : 'border-hairline bg-canvas hover:border-hairline'
                         }`}
                       >
-                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                          method === m.value ? 'bg-white text-orange-600' : 'bg-white text-gray-500'
+                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-hairline bg-canvas ${
+                          method === m.value ? 'text-vv-orange' : 'text-vv-textMuted'
                         }`}>
                           {m.icon}
                         </div>
-                        <span className={`font-semibold ${method === m.value ? 'text-orange-600' : 'text-gray-700'}`}>
+                        <span className={`text-title-md ${method === m.value ? 'text-vv-orange' : 'text-ink'}`}>
                           {m.shortLabel}
                         </span>
                         {method === m.value && (
                           <div className="absolute top-3 right-3">
-                            <CheckCircle2 className="h-5 w-5 text-orange-500" />
+                            <CheckCircle2 className="h-5 w-5 text-vv-orange" />
                           </div>
                         )}
                       </button>
@@ -444,13 +450,13 @@ export default function WithdrawalPage() {
             {/* Bank Account Selection */}
             {method === 'bank_transfer' && (
               <FadeIn direction="up" delay={0.35}>
-              <Card className="rounded-xl border-gray-200 shadow-sm">
-                  <CardHeader className="border-b border-gray-100 flex flex-row items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Building2 className="h-5 w-5 text-orange-500" />
+              <Card className="rounded-md border-hairline shadow-card">
+                  <CardHeader className="border-b border-hairline-soft flex flex-row items-center justify-between">
+                    <CardTitle className="flex items-center gap-2 text-title-md text-ink">
+                      <Building2 className="h-5 w-5 text-vv-orange" />
                       Chọn tài khoản
                     </CardTitle>
-                    <Link href="/profile" className="text-sm text-orange-500 hover:text-orange-600 font-medium flex items-center gap-1">
+                    <Link href="/profile" className="text-body-sm text-vv-orange hover:text-vv-orangeHover font-medium flex items-center gap-1">
                       <Settings className="h-4 w-4" />
                       Quản lý
                     </Link>
@@ -458,16 +464,16 @@ export default function WithdrawalPage() {
                   <CardContent className="pt-6">
                     {loadingBankAccounts ? (
                       <div className="flex justify-center py-8">
-                        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+                        <Loader2 className="h-8 w-8 animate-spin text-vv-orange" />
                       </div>
                     ) : bankAccounts.length === 0 ? (
                       <div className="text-center py-8">
-                        <div className="h-16 w-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <CreditCard className="h-8 w-8 text-gray-400" />
+                        <div className="h-16 w-16 bg-surface-strong rounded-full flex items-center justify-center mx-auto mb-4">
+                          <CreditCard className="h-8 w-8 text-vv-textMuted" />
                         </div>
-                        <p className="text-gray-500 font-medium">Chưa có tài khoản ngân hàng</p>
+                        <p className="text-ink font-medium">Chưa có tài khoản ngân hàng</p>
                         <Link href="/profile">
-                          <Button className="mt-4 bg-orange-500 hover:bg-orange-600">
+                          <Button variant="primary" size="sm" className="mt-4">
                             <Plus className="h-4 w-4 mr-2" />
                             Thêm tài khoản
                           </Button>
@@ -483,35 +489,35 @@ export default function WithdrawalPage() {
                               setSelectedBankAccountId(account.bankAccountId);
                               setUseManualInput(false);
                             }}
-                            className={`w-full rounded-xl border p-4 text-left transition-all hover:border-gray-300 ${
+                            className={`w-full rounded-md border p-4 text-left transition-all ${
                               selectedBankAccountId === account.bankAccountId
-                                ? 'border-orange-300 bg-orange-50'
-                                : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+                                ? 'border-vv-orange bg-surface-soft'
+                                : 'border-hairline bg-canvas hover:border-hairline'
                             }`}
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 {account.bankLogo ? (
-                                  <img src={account.bankLogo} alt={account.bankShortName} className="w-12 h-12 object-contain rounded-lg bg-white p-1 border" />
+                                  <img src={account.bankLogo} alt={account.bankShortName} className="w-12 h-12 object-contain rounded-sm bg-canvas p-1 border border-hairline" />
                                 ) : (
-                                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                                    <Building2 className="h-6 w-6 text-gray-400" />
+                                  <div className="w-12 h-12 bg-surface-strong rounded-sm flex items-center justify-center">
+                                    <Building2 className="h-6 w-6 text-vv-textMuted" />
                                   </div>
                                 )}
                                 <div>
                                   <div className="flex items-center gap-2">
-                                    <span className="font-semibold text-gray-900">{account.bankShortName}</span>
+                                    <span className="text-title-md text-ink">{account.bankShortName}</span>
                                     {account.isDefault && (
-                                      <span className="px-2 py-0.5 bg-orange-100 text-orange-600 text-xs font-medium rounded">
+                                      <span className="px-2 py-0.5 bg-surface-soft text-vv-orange text-caption font-medium rounded-full">
                                         Mặc định
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-sm text-gray-500 font-mono">{account.accountNumber}</p>
+                                  <p className="text-body-sm text-vv-textMuted font-mono">{account.accountNumber}</p>
                                 </div>
                               </div>
                               {selectedBankAccountId === account.bankAccountId && (
-                                <CheckCircle2 className="h-6 w-6 text-orange-500" />
+                                <CheckCircle2 className="h-6 w-6 text-vv-orange" />
                               )}
                             </div>
                           </button>
@@ -523,32 +529,32 @@ export default function WithdrawalPage() {
                             setUseManualInput(true);
                             setSelectedBankAccountId(null);
                           }}
-                          className={`w-full rounded-xl border border-dashed p-4 text-left transition-all ${
+                          className={`w-full rounded-md border border-dashed p-4 text-left transition-all ${
                             useManualInput
-                              ? 'border-orange-300 bg-orange-50'
-                              : 'border-gray-300 bg-gray-50 hover:border-gray-400'
+                              ? 'border-vv-orange bg-surface-soft'
+                              : 'border-hairline bg-canvas hover:border-border-strong'
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center border">
-                              <Plus className="h-6 w-6 text-gray-400" />
+                            <div className="w-12 h-12 bg-canvas rounded-sm flex items-center justify-center border border-hairline">
+                              <Plus className="h-6 w-6 text-vv-textMuted" />
                             </div>
-                            <span className="font-medium text-gray-600">Nhập thông tin khác</span>
+                            <span className="text-body-md text-vv-textMuted">Nhập thông tin khác</span>
                           </div>
                         </button>
                       </div>
                     )}
 
                     {useManualInput && (
-                      <div className="mt-6 pt-6 border-t border-gray-200 space-y-4">
+                      <div className="mt-6 pt-6 border-t border-hairline-soft space-y-4">
                         {withdrawalMethods[0].fields.map((field) => (
                           <div key={field.name}>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                              {field.label} <span className="text-red-500">*</span>
+                            <label className="block text-caption text-vv-textMuted mb-2">
+                              {field.label} <span className="text-vv-error">*</span>
                             </label>
                             <Input
                               type="text"
-                              className="h-12 rounded-xl border-gray-200 focus:border-orange-400"
+                              className="h-12 rounded-sm border-hairline focus:border-ink"
                               placeholder={field.placeholder}
                               value={accountDetails[field.name] || ''}
                               onChange={(e) =>
@@ -570,23 +576,23 @@ export default function WithdrawalPage() {
             {/* E-wallet fields */}
             {method === 'ewallet' && selectedMethod && (
               <FadeIn direction="up" delay={0.35}>
-                <Card className="rounded-xl border-gray-200 shadow-sm">
-                  <CardHeader className="border-b border-gray-100">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Smartphone className="h-5 w-5 text-orange-500" />
+                <Card className="rounded-md border-hairline shadow-card">
+                  <CardHeader className="border-b border-hairline-soft">
+                    <CardTitle className="flex items-center gap-2 text-title-md text-ink">
+                      <Smartphone className="h-5 w-5 text-vv-orange" />
                       Thông tin MoMo
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6 space-y-4">
                     {selectedMethod.fields.map((field) => (
                       <div key={field.name}>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          {field.label} <span className="text-red-500">*</span>
+                        <label className="block text-caption text-vv-textMuted mb-2">
+                          {field.label} <span className="text-vv-error">*</span>
                         </label>
                         {field.type === 'select' && field.options ? (
                           <select
                             aria-label={field.label}
-                            className="h-12 w-full rounded-xl border border-gray-200 bg-white px-3 focus:border-orange-400"
+                            className="h-12 w-full rounded-sm border border-hairline bg-canvas px-3 focus:border-ink text-body-md text-ink"
                             value={accountDetails[field.name] || ''}
                             onChange={(e) =>
                               setAccountDetails({
@@ -603,7 +609,7 @@ export default function WithdrawalPage() {
                         ) : (
                           <Input
                             type="text"
-                            className="h-12 rounded-xl border-gray-200 focus:border-orange-400"
+                            className="h-12 rounded-sm border-hairline focus:border-ink"
                             placeholder={field.placeholder}
                             value={accountDetails[field.name] || ''}
                             onChange={(e) =>
@@ -625,9 +631,11 @@ export default function WithdrawalPage() {
             <FadeIn direction="up" delay={0.4}>
               <Button
                 type="button"
+                variant="primary"
+                size="md"
                 onClick={handleSubmit}
                 disabled={!canWithdraw || mutation.isPending}
-                className="h-12 w-full rounded-xl bg-orange-500 text-base font-semibold hover:bg-orange-600 disabled:opacity-50"
+                className="w-full"
               >
                 {mutation.isPending ? (
                   <>
@@ -647,17 +655,17 @@ export default function WithdrawalPage() {
           {/* Right Column - History */}
           <div className="lg:col-span-1">
             <FadeIn direction="left" delay={0.4}>
-              <Card className="sticky top-4 rounded-xl border-gray-200 shadow-sm">
-                <CardHeader className="border-b border-gray-100">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <History className="h-5 w-5 text-orange-500" />
+              <Card className="sticky top-4 rounded-md border-hairline shadow-card">
+                <CardHeader className="border-b border-hairline-soft">
+                  <CardTitle className="flex items-center gap-2 text-title-md text-ink">
+                    <History className="h-5 w-5 text-vv-orange" />
                     Lịch sử rút hạt gạo
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4">
                   {loadingHistory ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+                      <Loader2 className="h-8 w-8 animate-spin text-vv-orange" />
                     </div>
                   ) : Array.isArray(withdrawals) && withdrawals.length > 0 ? (
                     <div className="max-h-[560px] space-y-2 overflow-y-auto">
@@ -667,20 +675,20 @@ export default function WithdrawalPage() {
                         return (
                         <div
                           key={w.withdrawalId}
-	                          className="rounded-xl border border-gray-200 bg-gray-50 p-3 transition hover:border-gray-300"
+                          className="rounded-md border border-hairline bg-canvas p-3 transition hover:border-border-strong"
                         >
                           <div className="flex justify-between items-start">
                             <div className="flex items-center gap-3">
-	                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white">
-	                                <Building2 className={`h-5 w-5 ${
-	                                  w.status === 'completed' ? 'text-green-500' :
-	                                  w.status === 'pending' ? 'text-yellow-500' :
-                                  w.status === 'processing' ? 'text-blue-500' : 'text-red-500'
+                              <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-hairline bg-surface-soft">
+                                <Building2 className={`h-5 w-5 ${
+                                  w.status === 'completed' ? 'text-vv-success' :
+                                  w.status === 'pending' ? 'text-vv-warning' :
+                                  w.status === 'processing' ? 'text-ink' : 'text-vv-error'
                                 }`} />
                               </div>
                               <div>
-                                <p className="font-semibold text-gray-900">{formatXu(xuAmount)}</p>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-title-md text-ink">{formatXu(xuAmount)}</p>
+                                <p className="text-body-sm text-vv-textMuted">
                                   {new Date(w.requestedAt).toLocaleDateString('vi-VN', {
                                     day: '2-digit',
                                     month: '2-digit',
@@ -690,9 +698,9 @@ export default function WithdrawalPage() {
                               </div>
                             </div>
                           </div>
-	                          <div className="mt-3 flex items-center justify-between border-t border-gray-200 pt-3">
+                          <div className="mt-3 flex items-center justify-between border-t border-hairline-soft pt-3">
                             {getStatusBadge(w.status)}
-                            <span className="font-bold text-green-600">
+                            <span className="text-title-md text-vv-success">
                               {vndAmount.toLocaleString('vi-VN')}đ
                             </span>
                           </div>
@@ -702,9 +710,9 @@ export default function WithdrawalPage() {
                     </div>
                   ) : (
                     <div className="py-10 text-center">
-                      <CreditCard className="mx-auto mb-4 h-8 w-8 text-gray-400" />
-                      <p className="font-medium text-gray-600">Chưa có lịch sử rút hạt gạo</p>
-                      <p className="mt-1 text-sm text-gray-400">
+                      <CreditCard className="mx-auto mb-4 h-8 w-8 text-vv-textMuted" />
+                      <p className="text-title-md text-ink">Chưa có lịch sử rút hạt gạo</p>
+                      <p className="mt-1 text-body-sm text-vv-textMuted">
                         Yêu cầu rút hạt gạo sẽ hiển thị tại đây
                       </p>
                     </div>
@@ -718,15 +726,15 @@ export default function WithdrawalPage() {
 
       {/* OTP Verification Modal */}
       {showOtp && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-sm p-6">
+        <div className="fixed inset-0 bg-scrim z-50 flex items-center justify-center p-4">
+          <div className="bg-canvas rounded-md border border-hairline shadow-card w-full max-w-sm p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="h-12 w-12 bg-orange-100 rounded-full flex items-center justify-center">
-                <Shield className="h-6 w-6 text-orange-500" />
+              <div className="h-12 w-12 bg-surface-soft rounded-full flex items-center justify-center">
+                <Shield className="h-6 w-6 text-vv-orange" />
               </div>
               <div>
-                <h3 className="font-bold text-gray-900">Xác thực OTP</h3>
-                <p className="text-sm text-gray-500">Nhập mã OTP đã gửi qua Telegram</p>
+                <h3 className="text-title-md text-ink">Xác thực OTP</h3>
+                <p className="text-body-sm text-vv-textMuted">Nhập mã OTP đã gửi qua Telegram</p>
               </div>
             </div>
 
@@ -736,15 +744,17 @@ export default function WithdrawalPage() {
                 value={otpCode}
                 onChange={e => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Nhập mã 6 số"
-                className="text-center text-2xl tracking-[0.5em] font-bold h-14"
+                className="text-center text-display-sm tracking-[0.5em] font-bold h-14 border-hairline rounded-sm"
                 maxLength={6}
                 autoFocus
               />
 
               <Button
+                variant="primary"
+                size="md"
                 onClick={handleVerifyOtp}
                 disabled={otpVerifying || otpCode.length < 6}
-                className="w-full bg-orange-500 hover:bg-orange-600 h-12"
+                className="w-full"
               >
                 {otpVerifying ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Shield className="h-4 w-4 mr-2" />}
                 Xác nhận
@@ -754,13 +764,13 @@ export default function WithdrawalPage() {
                 <button
                   onClick={handleRequestOtp}
                   disabled={otpSending}
-                  className="text-sm text-orange-500 hover:text-orange-600 font-medium disabled:opacity-50"
+                  className="text-body-sm text-vv-orange hover:text-vv-orangeHover font-medium disabled:opacity-50"
                 >
                   {otpSending ? 'Đang gửi...' : 'Gửi lại mã'}
                 </button>
                 <button
                   onClick={() => { setShowOtp(false); setOtpCode(''); setPendingWithdrawalId(null); }}
-                  className="text-sm text-gray-500 hover:text-gray-700"
+                  className="text-body-sm text-vv-textMuted hover:text-ink"
                 >
                   Huỷ
                 </button>
@@ -772,3 +782,4 @@ export default function WithdrawalPage() {
     </div>
   );
 }
+

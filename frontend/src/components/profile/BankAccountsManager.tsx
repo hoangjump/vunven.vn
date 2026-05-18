@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextInput } from '@/components/ui/text-input';
 import { Label } from '@/components/ui/label';
 import {
   Dialog,
@@ -310,9 +309,9 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
 
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-vv-border bg-vv-rice vv-card-shadow">
-        <div className="flex items-center justify-between border-b border-vv-border px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-vv-muted flex items-center gap-2">
+      <div className="overflow-hidden rounded-md border border-hairline bg-canvas shadow-card">
+        <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+          <p className="text-caption text-vv-textMuted uppercase tracking-wide font-semibold flex items-center gap-2">
             <CreditCard className="h-3.5 w-3.5 text-vv-orange" />
             Tài khoản ngân hàng
           </p>
@@ -321,7 +320,7 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
               variant="outline"
               size="sm"
               onClick={openAddDialog}
-              className="h-7 px-3 text-xs flex items-center gap-1.5 rounded-full border-vv-border bg-white text-vv-soil hover:bg-vv-cream"
+              className="h-7 px-3 text-caption flex items-center gap-1.5 rounded-sm border-hairline bg-canvas text-ink hover:bg-surface-soft"
             >
               <Plus className="h-3.5 w-3.5" />
               Thêm
@@ -331,21 +330,21 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
         <div className="p-3 sm:p-4">
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-vv-orange"></div>
             </div>
           ) : bankAccounts.length === 0 ? (
-            <div className="grid items-center gap-4 rounded-2xl border border-vv-border bg-white/65 p-5 text-center sm:grid-cols-[auto_1fr_auto] sm:text-left">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-vv-cream text-vv-orange sm:mx-0">
+            <div className="grid items-center gap-4 rounded-sm border border-hairline bg-surface-soft p-5 text-center sm:grid-cols-[auto_1fr_auto] sm:text-left">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-sm bg-canvas text-vv-orange sm:mx-0">
                 <CreditCard className="h-6 w-6" />
               </div>
               <div>
-                <p className="font-medium text-vv-soil">Bạn chưa thêm tài khoản ngân hàng nào</p>
-                <p className="mt-1 text-sm text-vv-muted">Thêm tài khoản để rút hạt gạo thành tiền khi cần.</p>
+                <p className="text-body-sm font-medium text-ink">Bạn chưa thêm tài khoản ngân hàng nào</p>
+                <p className="mt-1 text-caption-sm text-vv-textMuted">Thêm tài khoản để rút hạt gạo thành tiền khi cần.</p>
               </div>
               <Button
                 variant="outline"
                 onClick={openAddDialog}
-                className="border-vv-border bg-white text-vv-orange hover:bg-vv-cream"
+                className="border-hairline bg-canvas text-vv-orange hover:bg-surface-soft"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Thêm tài khoản
@@ -356,10 +355,10 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
               {bankAccounts.map((account) => (
                 <div
                   key={account.bankAccountId}
-                  className={`p-3 sm:p-4 border rounded-xl transition-all ${
-                    account.isDefault 
-                      ? 'border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 shadow-sm' 
-                      : 'border-gray-200 hover:border-gray-300'
+                  className={`p-3 sm:p-4 border rounded-sm transition-all ${
+                    account.isDefault
+                      ? 'border-vv-orange bg-[#fff7f0]'
+                      : 'border-hairline hover:border-border-strong'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -369,43 +368,43 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
                         <img
                           src={account.bankLogo}
                           alt={account.bankShortName}
-                          className="w-11 h-11 object-contain rounded-lg bg-white p-1 border border-gray-100 flex-shrink-0"
+                          className="w-11 h-11 object-contain rounded-sm bg-white p-1 border border-hairline flex-shrink-0"
                           onError={(e) => {
                             (e.target as HTMLImageElement).style.display = 'none';
                           }}
                         />
                       ) : (
-                        <div className="w-11 h-11 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Building className="h-5 w-5 text-gray-400" />
+                        <div className="w-11 h-11 bg-surface-soft rounded-sm flex items-center justify-center flex-shrink-0">
+                          <Building className="h-5 w-5 text-vv-textMuted" />
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-semibold text-gray-900 text-sm sm:text-base">
+                          <p className="font-semibold text-ink text-body-sm sm:text-body-md">
                             {account.bankShortName}
                           </p>
                           {account.isDefault && (
-                            <Badge className="bg-orange-500 text-white text-[10px] px-1.5 py-0.5">
+                            <Badge className="bg-vv-orange text-white text-[10px] px-1.5 py-0.5">
                               <Star className="h-2.5 w-2.5 mr-0.5" />
                               Mặc định
                             </Badge>
                           )}
                         </div>
-                        <p className="text-sm text-gray-700 font-mono tracking-wider">
+                        <p className="text-body-sm text-ink font-mono tracking-wider">
                           {account.accountNumber}
                         </p>
-                        <p className="text-xs text-gray-500 uppercase truncate">
+                        <p className="text-caption-sm text-vv-textMuted uppercase truncate">
                           {account.accountHolderName}
                         </p>
                       </div>
                     </div>
 
-                    {/* Action Buttons - Always visible */}
+                    {/* Action Buttons */}
                     <div className="flex items-center gap-1 flex-shrink-0">
                       {!account.isDefault && (
                         <button
                           onClick={() => handleSetDefault(account)}
-                          className="p-2 rounded-lg text-gray-400 hover:text-orange-500 hover:bg-orange-50 active:scale-95 transition-all"
+                          className="p-2 rounded-sm text-vv-textMuted hover:text-vv-orange hover:bg-surface-soft active:scale-95 transition-all"
                           title="Đặt làm mặc định"
                         >
                           <Star className="h-5 w-5" />
@@ -413,14 +412,14 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
                       )}
                       <button
                         onClick={() => openEditDialog(account)}
-                        className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 active:scale-95 transition-all"
+                        className="p-2 rounded-sm text-vv-textMuted hover:text-legal-link hover:bg-surface-soft active:scale-95 transition-all"
                         title="Chỉnh sửa"
                       >
                         <Pencil className="h-5 w-5" />
                       </button>
                       <button
                         onClick={() => openDeleteDialog(account)}
-                        className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 active:scale-95 transition-all"
+                        className="p-2 rounded-sm text-vv-textMuted hover:text-vv-error hover:bg-surface-soft active:scale-95 transition-all"
                         title="Xóa"
                       >
                         <Trash2 className="h-5 w-5" />
@@ -430,7 +429,7 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
                 </div>
               ))}
               {bankAccounts.length < 5 && (
-                <p className="text-xs text-gray-400 text-center pt-2">
+                <p className="text-caption-sm text-vv-textMuted text-center pt-2">
                   Có thể thêm tối đa 5 tài khoản ({5 - bankAccounts.length} còn lại)
                 </p>
               )}
@@ -479,46 +478,36 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
             </div>
 
             {selectedBank && (
-              <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
-                <img
-                  src={selectedBank.logo}
-                  alt={selectedBank.shortName}
-                  className="w-8 h-8 object-contain"
-                />
+              <div className="flex items-center gap-2 p-2 bg-surface-soft rounded-sm">
+                <img src={selectedBank.logo} alt={selectedBank.shortName} className="w-8 h-8 object-contain" />
                 <div>
-                  <p className="text-sm font-medium">{selectedBank.shortName}</p>
-                  <p className="text-xs text-gray-500">{selectedBank.name}</p>
+                  <p className="text-body-sm font-medium text-ink">{selectedBank.shortName}</p>
+                  <p className="text-caption-sm text-vv-textMuted">{selectedBank.name}</p>
                 </div>
               </div>
             )}
 
-            <div className="space-y-2">
-              <Label>Số tài khoản</Label>
-              <Input
-                value={form.accountNumber}
-                onChange={(e) => setForm({ ...form, accountNumber: e.target.value })}
-                placeholder="VD: 9339996927"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Tên chủ tài khoản</Label>
-              <Input
-                value={form.accountHolderName}
-                onChange={(e) => setForm({ ...form, accountHolderName: e.target.value.toUpperCase() })}
-                placeholder="VD: NGUYEN VAN A"
-                className="uppercase"
-              />
-              <p className="text-xs text-gray-500">
-                Tên phải khớp với tên trên tài khoản ngân hàng
-              </p>
-            </div>
+            <TextInput
+              label="Số tài khoản"
+              value={form.accountNumber}
+              onChange={(e) => setForm({ ...form, accountNumber: e.target.value })}
+              placeholder="VD: 9339996927"
+            />
+            <TextInput
+              label="Tên chủ tài khoản"
+              value={form.accountHolderName}
+              onChange={(e) => setForm({ ...form, accountHolderName: e.target.value.toUpperCase() })}
+              placeholder="VD: NGUYEN VAN A"
+              className="uppercase"
+              helper="Tên phải khớp với tên trên tài khoản ngân hàng"
+            />
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
                 id="isDefault"
                 checked={form.isDefault}
                 onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
-                className="rounded border-gray-300"
+                className="rounded border-hairline"
               />
               <Label htmlFor="isDefault" className="text-sm font-normal">
                 Đặt làm tài khoản mặc định
@@ -536,7 +525,7 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
             <Button
               onClick={handleAdd}
               disabled={saving || !form.bankCode || !form.accountNumber || !form.accountHolderName}
-              className="bg-orange-500 hover:bg-orange-600"
+              className="bg-vv-orange hover:bg-vv-orangeHover text-white"
             >
               {saving ? 'Đang lưu...' : 'Thêm'}
             </Button>
@@ -582,30 +571,26 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label>Số tài khoản</Label>
-              <Input
-                value={form.accountNumber}
-                onChange={(e) => setForm({ ...form, accountNumber: e.target.value })}
-                placeholder="VD: 9339996927"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Tên chủ tài khoản</Label>
-              <Input
-                value={form.accountHolderName}
-                onChange={(e) => setForm({ ...form, accountHolderName: e.target.value.toUpperCase() })}
-                placeholder="VD: NGUYEN VAN A"
-                className="uppercase"
-              />
-            </div>
+            <TextInput
+              label="Số tài khoản"
+              value={form.accountNumber}
+              onChange={(e) => setForm({ ...form, accountNumber: e.target.value })}
+              placeholder="VD: 9339996927"
+            />
+            <TextInput
+              label="Tên chủ tài khoản"
+              value={form.accountHolderName}
+              onChange={(e) => setForm({ ...form, accountHolderName: e.target.value.toUpperCase() })}
+              placeholder="VD: NGUYEN VAN A"
+              className="uppercase"
+            />
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
                 id="isDefaultEdit"
                 checked={form.isDefault}
                 onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
-                className="rounded border-gray-300"
+                className="rounded border-hairline"
               />
               <Label htmlFor="isDefaultEdit" className="text-sm font-normal">
                 Đặt làm tài khoản mặc định
@@ -623,7 +608,7 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
             <Button
               onClick={handleEdit}
               disabled={saving || !form.bankCode || !form.accountNumber || !form.accountHolderName}
-              className="bg-orange-500 hover:bg-orange-600"
+              className="bg-vv-orange hover:bg-vv-orangeHover text-white"
             >
               {saving ? 'Đang lưu...' : 'Cập nhật'}
             </Button>
@@ -646,7 +631,7 @@ export function BankAccountsManager({ onToast }: BankAccountsManagerProps) {
             <AlertDialogAction
               onClick={handleDelete}
               disabled={saving}
-              className="bg-red-500 hover:bg-red-600"
+              className="bg-vv-error text-white hover:bg-vv-errorHover"
             >
               {saving ? 'Đang xóa...' : 'Xóa'}
             </AlertDialogAction>

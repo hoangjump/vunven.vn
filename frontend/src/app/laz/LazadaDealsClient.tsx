@@ -76,10 +76,10 @@ function ProductCard({
     <button
       type="button"
       onClick={() => onOpen(product)}
-      className="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
+      className="group bg-canvas rounded-md border border-hairline overflow-hidden shadow-card hover:shadow-card hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
     >
       {/* Image */}
-      <div className="relative aspect-square bg-gray-50 overflow-hidden">
+      <div className="relative aspect-square bg-surface-soft overflow-hidden">
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
@@ -89,20 +89,20 @@ function ProductCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Package className="w-12 h-12 text-gray-200" />
+            <Package className="w-12 h-12 text-vv-textMuted" />
           </div>
         )}
 
         {/* Discount badge */}
         {product.discountPercent && (
-          <span className="absolute top-2 left-2 bg-[#f57224] text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
+          <span className="absolute top-2 left-2 bg-vv-orange text-on-primary text-[11px] font-bold px-2 py-0.5 rounded-full">
             -{product.discountPercent}
           </span>
         )}
 
         {/* High commission badge */}
         {hasHighCommission && (
-          <span className="absolute top-2 right-2 bg-gradient-to-r from-[#f57224] to-[#ff9a3c] text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5">
+          <span className="absolute top-2 right-2 bg-vv-orange text-on-primary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5">
             <Percent className="w-2.5 h-2.5" />
             {product.commission} HH
           </span>
@@ -111,33 +111,33 @@ function ProductCard({
 
       {/* Info */}
       <div className="p-3 flex flex-col flex-1 gap-2">
-        <p className="text-[13px] font-medium text-gray-800 line-clamp-2 leading-snug flex-1">
+        <p className="text-body-sm font-medium text-ink line-clamp-2 leading-snug flex-1">
           {product.title}
         </p>
 
         {/* Price row */}
         <div className="flex items-end gap-2">
-          <span className="text-base font-bold text-[#f57224]">{salePrice ? `${salePrice}₫` : '—'}</span>
+          <span className="text-base font-bold text-vv-orange">{salePrice ? `${salePrice}₫` : '—'}</span>
           {originalPrice && originalPrice !== salePrice && (
-            <span className="text-xs text-gray-400 line-through">{originalPrice}₫</span>
+            <span className="text-body-sm text-vv-textMuted line-through">{originalPrice}₫</span>
           )}
         </div>
 
         {/* Meta row */}
         <div className="flex items-center justify-between">
-          <span className="text-[11px] text-gray-400 flex items-center gap-1">
+          <span className="text-caption-sm text-vv-textMuted flex items-center gap-1">
             <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
             Đã bán {product.soldCount || '0'}
           </span>
           {!hasHighCommission && commissionNum > 0 && (
-            <span className="text-[11px] bg-orange-50 text-[#f57224] px-1.5 py-0.5 rounded-full font-medium">
+            <span className="text-caption-sm bg-surface-soft text-vv-orange px-1.5 py-0.5 rounded-full font-medium">
               {product.commission} HH
             </span>
           )}
         </div>
 
         {/* CTA */}
-        <div className="mt-1 w-full py-2 bg-gradient-to-r from-[#f57224] to-[#ff9a3c] text-white text-[12px] font-semibold rounded-xl flex items-center justify-center gap-1.5 group-hover:from-[#e5611a] group-hover:to-[#f08a2c] transition-all">
+        <div className="mt-1 w-full py-2 bg-vv-orange text-on-primary text-[12px] font-semibold rounded-sm flex items-center justify-center gap-1.5 group-hover:bg-vv-orangeHover transition-all">
           <ShoppingBag className="w-3.5 h-3.5" />
           Mua ngay
         </div>
@@ -285,52 +285,46 @@ export default function LazadaDealsPage({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas text-ink">
 
-      {/* ── Hero — Lazada orange/navy ── */}
-      <div className="bg-gradient-to-br from-[#f57224] via-[#f04e6a] to-[#f02d76] pt-12 pb-16 px-4 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#f02d76]/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-60 h-60 bg-[#f57224]/30 rounded-full blur-2xl translate-y-1/2 -translate-x-1/4 pointer-events-none" />
-
-        <div className="max-w-4xl mx-auto relative">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white/90 text-xs font-medium px-3 py-1.5 rounded-full mb-4 border border-white/20">
-            <TrendingUp className="w-3.5 h-3.5 text-[#ff9a3c]" />
-            VunVen x Lazada via AccessTrade
+      {/* ── Page Header Band ── */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <div className="flex items-center gap-2 text-body-sm text-vv-textMuted mb-3">
+            <TrendingUp className="w-4 h-4" />
+            <span>VunVen x Lazada via AccessTrade</span>
           </div>
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2 leading-tight">
-            Deal Lazada Hot
-          </h1>
-          <p className="text-white/70 text-sm sm:text-base max-w-lg">
+          <h1 className="text-display-xl text-ink mb-2">Deal Lazada Hot</h1>
+          <p className="text-body-md text-vv-textMuted max-w-lg">
             Sản phẩm hạt gạo thưởng cao từ Lazada — mua qua link nhận hạt gạo thưởng về ví ngay.
           </p>
 
           {/* Search bar */}
           <div className="mt-6 flex gap-2 max-w-lg">
             <div className="flex-1 relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-vv-textMuted" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSearch()}
                 placeholder="Tìm sản phẩm Lazada..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-gray-800 text-sm placeholder-gray-400 outline-none shadow-sm focus:ring-2 focus:ring-[#f57224]"
+                className="w-full pl-10 pr-4 py-3 rounded-sm bg-canvas text-ink text-body-sm placeholder-vv-textMuted border border-hairline outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
               />
             </div>
             <button
               onClick={handleSearch}
-              className="px-5 py-3 bg-[#f57224] hover:bg-[#e5611a] text-white font-semibold rounded-xl text-sm transition-colors shadow-sm"
+              className="px-5 py-3 bg-ink hover:bg-ink/90 text-on-primary font-semibold rounded-sm text-body-sm transition-colors"
             >
               Tìm
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* ── Price filter (sticky) ── */}
-      <div className="bg-white border-b border-gray-100 shadow-sm sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4">
+      <div className="bg-canvas border-b border-hairline sticky top-0 z-10">
+        <div className="mx-auto max-w-[1280px] px-4">
           <div className="flex items-center gap-1.5 overflow-x-auto py-3 scrollbar-hide">
             {[
               { key: '', label: 'Tất cả' },
@@ -343,10 +337,10 @@ export default function LazadaDealsPage({
               <button
                 key={f.key}
                 onClick={() => handlePriceFilter(f.key)}
-                className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                className={`flex-shrink-0 px-4 py-1.5 rounded-full text-body-sm font-medium transition-all ${
                   priceFilter === f.key
-                    ? 'bg-[#f02d76] text-white shadow-sm'
-                    : 'text-gray-500 hover:bg-gray-100'
+                    ? 'bg-vv-orange text-on-primary shadow-card'
+                    : 'text-vv-textMuted hover:bg-surface-soft'
                 }`}
               >
                 {f.label}
@@ -357,34 +351,34 @@ export default function LazadaDealsPage({
       </div>
 
       {/* ── Content ── */}
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="mx-auto max-w-[1280px] px-4 py-6">
         {/* Count */}
-        <p className="text-sm text-gray-500 mb-4">
-          <span className="font-bold text-gray-800">{total.toLocaleString('vi-VN')}</span> sản phẩm
+        <p className="text-body-sm text-vv-textMuted mb-4">
+          <span className="font-bold text-ink">{total.toLocaleString('vi-VN')}</span> sản phẩm
         </p>
 
         {/* Grid */}
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
-                <div className="aspect-square bg-gray-200" />
+              <div key={i} className="bg-canvas rounded-md border border-hairline overflow-hidden animate-pulse">
+                <div className="aspect-square bg-surface-soft" />
                 <div className="p-3 space-y-2">
-                  <div className="h-3 bg-gray-200 rounded w-full" />
-                  <div className="h-3 bg-gray-200 rounded w-2/3" />
-                  <div className="h-4 bg-gray-200 rounded w-1/2 mt-2" />
+                  <div className="h-3 bg-surface-soft rounded w-full" />
+                  <div className="h-3 bg-surface-soft rounded w-2/3" />
+                  <div className="h-4 bg-surface-soft rounded w-1/2 mt-2" />
                 </div>
               </div>
             ))}
           </div>
         ) : products.length === 0 ? (
           <div className="text-center py-20">
-            <Tag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">Chưa có sản phẩm</p>
-            <p className="text-gray-400 text-sm mt-1">Vui lòng thử lại sau hoặc chọn campaign khác.</p>
+            <Tag className="w-12 h-12 text-vv-textMuted mx-auto mb-3" />
+            <p className="text-ink font-medium">Chưa có sản phẩm</p>
+            <p className="text-vv-textMuted text-body-sm mt-1">Vui lòng thử lại sau hoặc chọn campaign khác.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-4">
             {products.map(p => (
               <ProductCard
                 key={`${p.itemId}-${p.campaignId}`}
@@ -401,7 +395,7 @@ export default function LazadaDealsPage({
             <button
               onClick={() => handlePageChange(page - 1)}
               disabled={page <= 1}
-              className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded-sm border border-hairline text-vv-textMuted hover:bg-surface-soft disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -421,10 +415,10 @@ export default function LazadaDealsPage({
                 <button
                   key={pageNum}
                   onClick={() => handlePageChange(pageNum)}
-                  className={`w-9 h-9 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-9 h-9 rounded-sm text-body-sm font-medium transition-all ${
                     pageNum === page
-                      ? 'bg-[#f02d76] text-white shadow-sm'
-                      : 'text-gray-500 hover:bg-gray-100'
+                      ? 'bg-vv-orange text-on-primary shadow-card'
+                      : 'text-vv-textMuted hover:bg-surface-soft'
                   }`}
                 >
                   {pageNum}
@@ -435,7 +429,7 @@ export default function LazadaDealsPage({
             <button
               onClick={() => handlePageChange(page + 1)}
               disabled={page >= totalPages}
-              className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded-sm border border-hairline text-vv-textMuted hover:bg-surface-soft disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

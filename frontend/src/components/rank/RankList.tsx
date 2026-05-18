@@ -3,8 +3,7 @@
 import { RankConfig } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { RankBadge } from './RankBadge';
-import { Check, ChevronRight, TrendingUp } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Check, TrendingUp } from 'lucide-react';
 
 interface RankListProps {
   ranks: RankConfig[];
@@ -14,88 +13,66 @@ interface RankListProps {
 
 export function RankList({ ranks, currentRankCode, className }: RankListProps) {
   const currentRankIndex = ranks.findIndex(r => r.code === currentRankCode);
-  
+
   return (
-    <div className={cn('space-y-3', className)}>
+    <div className={cn('grid gap-4 grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3', className)}>
       {ranks.map((rank, index) => {
         const isCurrentRank = rank.code === currentRankCode;
         const isAchieved = index <= currentRankIndex;
-        
+
         return (
-          <motion.div
+          <div
             key={rank.code}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.1 }}
             className={cn(
-              'relative flex items-center gap-4 p-4 rounded-xl border-2 bg-white transition-all',
-              isCurrentRank
-                ? 'shadow-lg scale-[1.02]'
-                : isAchieved
-                  ? 'border-vv-border shadow-sm'
-                  : 'border-vv-border shadow-sm'
+              'relative flex flex-col items-center gap-3 rounded-md border bg-canvas p-6 text-center shadow-card transition-all',
+              isCurrentRank ? 'border-2' : 'border-hairline',
             )}
-            style={isCurrentRank ? { 
-              borderColor: rank.badgeColor,
-              backgroundColor: `${rank.badgeColor}08`
-            } : {}}
+            style={isCurrentRank ? { borderColor: rank.badgeColor } : undefined}
           >
             {/* Achieved check */}
             {isAchieved && (
-              <div 
-                className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center"
+              <div
+                className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full"
                 style={{ backgroundColor: rank.badgeColor }}
               >
-                <Check className="w-4 h-4 text-white" />
+                <Check className="h-3.5 w-3.5 text-on-primary" />
               </div>
             )}
-            
-            {/* Rank Badge */}
-            <RankBadge rank={rank} size="md" showName={false} />
-            
-            {/* Rank Info */}
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span 
-                  className="font-semibold"
-                  style={{ color: isAchieved ? rank.badgeColor : '#574331' }}
+
+            {/* Rank Badge (avatar area) */}
+            <RankBadge rank={rank} size="lg" showName={false} />
+
+            {/* Name + badge */}
+            <div className="space-y-1">
+              <p className="text-title-md text-ink">{rank.nameVi}</p>
+              {isCurrentRank && (
+                <span
+                  className="inline-block text-badge px-2.5 py-0.5 rounded-full text-on-primary"
+                  style={{ backgroundColor: rank.badgeColor }}
                 >
-                  {rank.nameVi}
+                  Hiện tại
                 </span>
-                {isCurrentRank && (
-                  <span className="text-xs px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: rank.badgeColor }}>
-                    Hiện tại
-                  </span>
-                )}
-              </div>
-              <p className="text-sm font-medium text-vv-muted">
-                {rank.minOrders === 0 ? 'Mặc định' : `Từ ${rank.minOrders} đơn hàng`}
-              </p>
+              )}
             </div>
-            
-            {/* Cashback Bonus */}
-            <div className="text-right">
+
+            {/* Stat */}
+            <p className="text-body-sm text-vv-textMuted">
+              {rank.minOrders === 0 ? 'Mặc định' : `Từ ${rank.minOrders} đơn hàng`}
+            </p>
+
+            {/* Cashback bonus */}
+            <div className="mt-auto pt-3 border-t border-hairline w-full">
               {rank.cashbackBonus === 0 ? (
-                <p 
-                  className="font-bold text-sm"
-                  style={{ color: isAchieved ? rank.badgeColor : '#574331' }}
-                >
-                  Cơ bản
-                </p>
+                <p className="text-body-sm font-medium text-ink">Hạt gạo cơ bản</p>
               ) : (
-                <div className="flex items-center gap-1">
-                  <TrendingUp className="w-4 h-4" style={{ color: isAchieved ? rank.badgeColor : '#574331' }} />
-                  <p 
-                    className="font-bold"
-                    style={{ color: isAchieved ? rank.badgeColor : '#574331' }}
-                  >
-                    +{rank.cashbackBonus}%
-                  </p>
+                <div className="flex items-center justify-center gap-1.5">
+                  <TrendingUp className="h-4 w-4 text-vv-orange" />
+                  <p className="text-title-md text-vv-orange">+{rank.cashbackBonus}%</p>
+                  <span className="text-caption-sm text-vv-textMuted">hạt gạo</span>
                 </div>
               )}
-              <p className="text-xs font-medium text-vv-muted">hạt gạo thưởng</p>
             </div>
-          </motion.div>
+          </div>
         );
       })}
     </div>

@@ -1,0 +1,3 @@
+# VunVen Database Backup — every 6 hours
+# Min Hour Day Month Weekday Command
+0 */6 * * * /usr/local/bin/backup.sh >> /var/log/backup/backup.log 2>&1

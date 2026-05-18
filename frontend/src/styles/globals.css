@@ -1,67 +1,12 @@
+/* Design tokens — Airbnb-style. Must come before @tailwind so :root
+   variables are available for utility classes. See tokens.css. */
+@import './tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: 40 23% 97%;
-  --foreground: 28 35% 12%;
-  --card: 48 38% 99%;
-  --card-foreground: 28 35% 12%;
-  --popover: 48 38% 99%;
-  --popover-foreground: 28 35% 12%;
-  --primary: 25 91% 54%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 42 35% 91%;
-  --secondary-foreground: 28 35% 12%;
-  --muted: 38 25% 92%;
-  --muted-foreground: 28 14% 35%;
-  --accent: 151 54% 38%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 10 63% 45%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 37 26% 84%;
-  --input: 37 26% 84%;
-  --ring: 25 91% 54%;
-  --radius: 0.75rem;
-  --vv-cream: #faf9f6;
-  --vv-rice: #fffdf8;
-  --vv-paper: #ffffff;
-  --vv-soil: #2b2118;
-  --vv-brown: #574331;
-  --vv-muted: #6b6258;
-  --vv-clay: #ad4b2d;
-  --vv-orange: #f47b20;
-  --vv-orange-hover: #d9600e;
-  --vv-sprout: #2f8f61;
-  --vv-sprout-soft: #e8f4ed;
-  --vv-straw: #d9a441;
-  --vv-border: #ddd4c6;
-  --vv-shadow: rgba(43, 33, 24, 0.10);
-  --vv-shadow-soft: rgba(43, 33, 24, 0.06);
-  --vv-shadow-warm: rgba(173, 75, 45, 0.10);
-}
-
-.dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 72% 51%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 0 72% 51%;
-}
+/* No dark mode — Airbnb-style decision (parity with Airbnb public web) */
 
 * {
   border-color: hsl(var(--border));
@@ -73,165 +18,52 @@ html, body {
 }
 
 body {
-  background-color: var(--vv-cream);
-  color: var(--vv-soil);
+  background-color: var(--vv-canvas);
+  color: var(--vv-ink);
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
-.vv-cookpad-page,
-.vv-page {
-  background:
-    radial-gradient(circle at top left, rgba(244, 123, 32, 0.08), transparent 34%),
-    radial-gradient(circle at top right, rgba(217, 164, 65, 0.10), transparent 28%),
-    linear-gradient(180deg, #faf9f6 0%, #fffdf8 45%, #faf9f6 100%);
-  color: var(--vv-soil);
+
+/* ====================================
+   AIRBNB-STYLE ANIMATIONS
+   ==================================== */
+
+/* Card hover lift — subtle elevation on hover */
+@media (hover: hover) {
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      rgba(0, 0, 0, 0.02) 0 0 0 1px,
+      rgba(0, 0, 0, 0.06) 0 4px 12px 0,
+      rgba(0, 0, 0, 0.12) 0 8px 16px 0;
+  }
 }
 
-.vv-card-shadow {
-  box-shadow: 0 18px 45px var(--vv-shadow-soft);
+/* Stagger children animation helper */
+.stagger-children > * {
+  opacity: 0;
+  animation: staggerFadeIn 0.4s ease forwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.1s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.2s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(7) { animation-delay: 0.3s; }
+.stagger-children > *:nth-child(8) { animation-delay: 0.35s; }
+
+@keyframes staggerFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.vv-lift-shadow {
-  box-shadow: 0 22px 60px var(--vv-shadow);
-}
-
-.vv-warm-shadow {
-  box-shadow: 0 18px 45px var(--vv-shadow-warm);
-}
-
-.vv-lang-switcher {
-  background: #fff;
-  border: 1px solid var(--vv-border);
-  box-shadow: 0 10px 24px rgba(43, 33, 24, 0.12);
-}
-
-.vv-lang-option {
-  color: var(--vv-brown) !important;
-}
-
-.vv-lang-option-active-orange {
-  background: var(--vv-orange) !important;
-  color: #fff !important;
-  box-shadow: 0 6px 14px rgba(244, 123, 32, 0.24);
-}
-
-.vv-lang-option-active-sprout {
-  background: var(--vv-sprout) !important;
-  color: #fff !important;
-  box-shadow: 0 6px 14px rgba(47, 143, 97, 0.22);
-}
-
-.vv-hot-badge {
-  background: var(--vv-orange) !important;
-  color: #fff !important;
-  border: 1px solid rgba(244, 123, 32, 0.35) !important;
-  box-shadow: 0 4px 10px rgba(244, 123, 32, 0.22);
-}
-
-.vv-primary-cta,
-.vv-step-dot {
-  background: var(--vv-orange) !important;
-  color: #fff !important;
-  border-color: rgba(244, 123, 32, 0.35) !important;
-  box-shadow: 0 8px 18px rgba(244, 123, 32, 0.22);
-}
-
-.vv-primary-cta:hover {
-  background: var(--vv-orange-hover) !important;
-  color: #fff !important;
-}
-
-.vv-white-cta {
-  background: #fff !important;
-  color: var(--vv-soil) !important;
-  border: 1px solid rgba(255, 255, 255, 0.7) !important;
-  box-shadow: 0 10px 24px rgba(43, 33, 24, 0.14);
-}
-
-.vv-rewards-balance-card {
-  background: linear-gradient(135deg, #ad4b2d 0%, #f47b20 58%, #d9a441 100%) !important;
-  border-color: rgba(173, 75, 45, 0.38) !important;
-  color: #fff !important;
-  box-shadow: 0 22px 60px rgba(173, 75, 45, 0.16);
-}
-
-.vv-rewards-balance-card * {
-  color: inherit;
-}
-
-.vv-rewards-balance-text {
-  color: #fff !important;
-  text-shadow: 0 2px 10px rgba(43, 33, 24, 0.22);
-}
-
-.vv-rewards-balance-icon {
-  color: #fff !important;
-  filter: drop-shadow(0 2px 8px rgba(43, 33, 24, 0.24));
-}
-
-.vv-warm-panel {
-  background: linear-gradient(135deg, #fff7ed 0%, #fffdf8 58%, #f5fdf8 100%) !important;
-  border-color: rgba(221, 212, 198, 0.95) !important;
-  color: var(--vv-soil) !important;
-}
-
-.vv-muted-strong {
-  color: var(--vv-muted) !important;
-}
-
-.vv-page-terrace {
-  background:
-    radial-gradient(circle at top, rgba(236, 245, 236, 0.9), rgba(255, 255, 255, 0) 38%),
-    linear-gradient(180deg, #ffffff 0%, #fbfdf9 38%, #f5f9f3 100%);
-  color: #213427;
-}
-
-.vv-terrace-mist {
-  background:
-    radial-gradient(circle at 18% 22%, rgba(212, 226, 209, 0.36), transparent 26%),
-    radial-gradient(circle at 88% 14%, rgba(223, 235, 220, 0.42), transparent 22%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.72));
-}
-
-.vv-terrace-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(
-      168deg,
-      rgba(255, 255, 255, 0) 0,
-      rgba(255, 255, 255, 0) 34px,
-      rgba(255, 255, 255, 0.22) 34px,
-      rgba(255, 255, 255, 0.22) 37px
-    );
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-.vv-field-lines {
-  background-image:
-    linear-gradient(120deg, rgba(123, 77, 44, 0.08) 1px, transparent 1px),
-    linear-gradient(60deg, rgba(142, 163, 95, 0.08) 1px, transparent 1px);
-  background-size: 68px 68px;
-}
-
-.vv-section-band {
-  background: #ffffff;
-}
-
-.vv-soft-panel {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(168, 130, 101, 0.14);
-  box-shadow: 0 24px 70px rgba(90, 56, 35, 0.08);
-}
-
-.vv-rice-paper {
-  background-color: #ffffff;
-  background-image:
-    linear-gradient(90deg, rgba(111, 74, 45, 0.02) 1px, transparent 1px),
-    linear-gradient(rgba(111, 74, 45, 0.018) 1px, transparent 1px);
-  background-size: 28px 28px;
+/* Radial gradient utility for hero accents */
+.bg-gradient-radial {
+  background-image: radial-gradient(var(--tw-gradient-stops));
 }
 
 /* Hide scrollbar for categories */
@@ -662,24 +494,18 @@ p, span, h1, h2, h3, h4, h5, h6, article, .selectable {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
 
-/* Step paragraphs (Bước X:) */
+/* Step paragraphs (Bước X:) — Airbnb-style plain callout */
 .blog-step {
   position: relative;
-  background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
-  border-left: 4px solid #f97316;
-  border-radius: 0 12px 12px 0;
+  background: var(--vv-canvas);
+  border-left: 1px solid var(--vv-hairline);
+  border-radius: 0;
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.08);
-  transition: box-shadow 0.2s ease;
-}
-
-.blog-step:hover {
-  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.15);
 }
 
 .blog-step strong:first-child {
-  color: #ea580c;
+  color: var(--vv-ink);
   font-weight: 700;
 }
 
@@ -729,50 +555,44 @@ p, span, h1, h2, h3, h4, h5, h6, article, .selectable {
   transform: translateX(3px);
 }
 
-/* External links in blog */
+/* External links in blog — Airbnb-style plain underline */
 .blog-external-link {
-  color: #ea580c !important;
+  color: var(--vv-ink) !important;
   text-decoration: underline !important;
-  text-decoration-color: #fdba74 !important;
+  text-decoration-color: currentColor !important;
   text-underline-offset: 3px;
-  font-weight: 600;
-  transition: all 0.2s ease;
+  font-weight: 400;
+  transition: color 0.15s ease;
 }
 
 .blog-external-link:hover {
-  color: #c2410c !important;
-  text-decoration-color: #ea580c !important;
+  color: var(--vv-ink) !important;
+  text-decoration-color: currentColor !important;
 }
 
-/* Inline links in blog (backlinks & external) */
+/* Inline links in blog (backlinks & external) — Airbnb-style plain underline */
 .blog-inline-link {
-  color: #ea580c !important;
+  color: var(--vv-ink) !important;
   text-decoration: underline !important;
-  text-decoration-color: rgba(253, 186, 116, 0.6) !important;
-  text-decoration-thickness: 2px !important;
+  text-decoration-color: currentColor !important;
+  text-decoration-thickness: 1px !important;
   text-underline-offset: 3px;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  background-image: linear-gradient(120deg, rgba(255, 237, 213, 0) 0%, rgba(255, 237, 213, 0) 100%);
-  background-repeat: no-repeat;
-  background-size: 100% 0;
-  background-position: 0 90%;
+  font-weight: 400;
+  transition: color 0.15s ease;
 }
 
 .blog-inline-link:hover {
-  color: #c2410c !important;
-  text-decoration-color: #ea580c !important;
-  background-size: 100% 40%;
-  background-image: linear-gradient(120deg, rgba(255, 237, 213, 0.7) 0%, rgba(254, 215, 170, 0.7) 100%);
+  color: var(--vv-ink) !important;
+  text-decoration-color: currentColor !important;
 }
 
-/* Lists in blog content */
+/* Lists in blog content — Airbnb-style plain */
 .blog-content ul {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border-radius: 12px;
+  background: var(--vv-surface-soft);
+  border-radius: 8px;
   padding: 1.25rem 1.25rem 1.25rem 2.5rem;
   margin: 1.5rem 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--vv-hairline-soft);
 }
 
 .blog-content ul li {
@@ -781,11 +601,11 @@ p, span, h1, h2, h3, h4, h5, h6, article, .selectable {
 }
 
 .blog-content ul li::marker {
-  color: #f97316;
+  color: var(--vv-ink);
   font-weight: bold;
 }
 
-/* Headings in blog content */
+/* Headings in blog content — Airbnb-style plain */
 .blog-content h2 {
   position: relative;
   padding-bottom: 0.75rem;
@@ -798,10 +618,10 @@ p, span, h1, h2, h3, h4, h5, h6, article, .selectable {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 60px;
-  height: 3px;
-  background: linear-gradient(90deg, #f97316, #ef4444);
-  border-radius: 2px;
+  width: 48px;
+  height: 2px;
+  background: var(--vv-hairline);
+  border-radius: 1px;
 }
 
 .blog-content h3 {
@@ -817,36 +637,34 @@ p, span, h1, h2, h3, h4, h5, h6, article, .selectable {
   left: 0;
   top: 0.2em;
   bottom: 0.2em;
-  width: 4px;
-  background: linear-gradient(180deg, #f97316, #ef4444);
-  border-radius: 2px;
+  width: 2px;
+  background: var(--vv-hairline);
+  border-radius: 1px;
 }
 
 /* Smooth paragraph spacing */
 .blog-content p {
   margin-bottom: 1.25rem;
   line-height: 1.8;
-  color: #374151;
+  color: var(--vv-body);
 }
 
 /* CRITICAL: Force link styling inside blog content (overrides prose :where() specificity) */
 .blog-content a {
-  color: #ea580c !important;
-  font-weight: 600;
+  color: var(--vv-ink) !important;
+  font-weight: 400;
   text-decoration: underline;
-  text-decoration-color: rgba(253, 186, 116, 0.6);
-  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: all 0.2s ease;
+  transition: color 0.15s ease;
 }
 
 .blog-content a:hover {
-  color: #c2410c !important;
-  text-decoration-color: #ea580c;
-  background-image: linear-gradient(120deg, rgba(255, 237, 213, 0.7) 0%, rgba(254, 215, 170, 0.7) 100%);
-  background-repeat: no-repeat;
-  background-size: 100% 40%;
-  background-position: 0 90%;
+  color: var(--vv-ink) !important;
+  text-decoration-color: currentColor;
+  background-image: none;
+  background-size: 0;
 }
 
 .blog-content p:last-child {

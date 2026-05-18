@@ -165,8 +165,8 @@ export default function FacebookLinkPage() {
       } else {
         setError(data.error || 'Không thể tạo link');
       }
-    } catch (err: any) {
-      setError(err.message || 'Đã có lỗi xảy ra');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Đã có lỗi xảy ra');
     } finally {
       setLoading(false);
     }
@@ -189,10 +189,11 @@ export default function FacebookLinkPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f0f2f5]">
+    <div className="min-h-screen bg-canvas">
+      {/* Facebook brand gradient header — keep #1877F2 as brand color */}
       <div className="bg-gradient-to-b from-[#1877F2] to-[#0d65d9] text-white">
         <div className="mx-auto max-w-xl px-4 pb-14 pt-10 text-center">
-          <div className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 shadow-lg backdrop-blur-sm">
+          <div className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-md bg-white/20 shadow-card backdrop-blur-sm">
             <svg
               className="h-9 w-9 text-white"
               fill="currentColor"
@@ -207,13 +208,13 @@ export default function FacebookLinkPage() {
       </div>
 
       <div className="-mt-8 mx-auto max-w-xl space-y-4 px-4 pb-10">
-        <div className="rounded-2xl bg-white p-5 shadow-md">
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
+        <div className="rounded-md bg-canvas p-5 shadow-card">
+          <label className="mb-2 block text-sm font-semibold text-ink">
             {content.inputLabel}
           </label>
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Link2 className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Link2 className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-vv-textMuted" />
               <input
                 type="url"
                 value={originalLink}
@@ -222,17 +223,18 @@ export default function FacebookLinkPage() {
                   setError('');
                 }}
                 placeholder={content.inputPlaceholder}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm outline-none transition-all focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-md border border-hairline bg-surface-soft py-3 pl-10 pr-4 text-sm outline-none transition-all focus:border-[#1877F2] focus:bg-canvas focus:ring-2 focus:ring-[#1877F2]"
                 onKeyDown={(event) =>
                   event.key === 'Enter' && !loading && handleGenerate()
                 }
                 disabled={!content.isEnabled}
               />
             </div>
+            {/* Keep Facebook brand color #1877F2 for the submit button */}
             <button
               onClick={handleGenerate}
               disabled={loading || contentLoading || !content.isEnabled}
-              className="flex items-center gap-2 rounded-xl bg-[#1877F2] px-5 py-3 font-semibold text-white shadow-sm transition-all hover:bg-[#166FE5] disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="flex items-center gap-2 rounded-md bg-[#1877F2] px-5 py-3 font-semibold text-white shadow-card transition-all hover:bg-[#166FE5] disabled:cursor-not-allowed disabled:bg-surface-strong disabled:text-vv-textMuted"
             >
               {loading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -245,16 +247,16 @@ export default function FacebookLinkPage() {
             </button>
           </div>
 
-          <p className="mt-2 text-xs text-gray-400">{content.supportText}</p>
+          <p className="mt-2 text-xs text-vv-textMuted">{content.supportText}</p>
 
           {!content.isEnabled && (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+            <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
               Tính năng này đang tạm tắt trong mục Mở rộng của admin.
             </div>
           )}
 
           {error && (
-            <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+            <div className="mt-3 flex items-center gap-2 rounded-md border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
@@ -262,7 +264,7 @@ export default function FacebookLinkPage() {
 
           {generatedLink && (
             <div className="mt-4 space-y-3">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
                     <Check className="h-4 w-4" />
@@ -270,16 +272,16 @@ export default function FacebookLinkPage() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2.5">
+                  <div className="min-w-0 flex-1 rounded-sm border border-emerald-200 bg-canvas px-3 py-2.5">
                     <code className="break-all text-sm text-emerald-800">
                       {generatedLink}
                     </code>
                   </div>
                   <button
                     onClick={() => copyToClipboard(generatedLink)}
-                    className={`flex flex-shrink-0 items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+                    className={`flex flex-shrink-0 items-center gap-1.5 rounded-sm px-4 py-2.5 text-sm font-semibold transition-all ${
                       copied
-                        ? 'bg-emerald-500 text-white shadow-sm'
+                        ? 'bg-emerald-500 text-white shadow-card'
                         : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
                     }`}
                   >
@@ -293,14 +295,15 @@ export default function FacebookLinkPage() {
                 </div>
               </div>
 
+              {/* Keep Facebook brand color #1877F2 for the CTA button */}
               <a
                 href={content.facebookPostUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex w-full items-center justify-between rounded-xl bg-[#1877F2] px-4 py-3.5 text-white shadow-sm transition-all hover:bg-[#166FE5]"
+                className="group flex w-full items-center justify-between rounded-md bg-[#1877F2] px-4 py-3.5 text-white shadow-card transition-all hover:bg-[#166FE5]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/20">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-white/20">
                     <svg
                       className="h-5 w-5 text-white"
                       fill="currentColor"
@@ -324,38 +327,39 @@ export default function FacebookLinkPage() {
           )}
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-md">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-800">
-            <Info className="h-4 w-4 text-blue-500" />
+        <div className="rounded-md bg-canvas p-5 shadow-card">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+            <Info className="h-4 w-4 text-[#1877F2]" />
             Cách sử dụng
           </h3>
           <div className="space-y-3">
             {content.steps.map((step, index) => (
               <div key={`${step}-${index}`} className="flex items-center gap-3">
-                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-surface-soft text-sm text-ink">
                   {index + 1}
                 </div>
-                <p className="text-sm text-gray-600">{step}</p>
+                <p className="text-sm text-vv-textMuted">{step}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 border-t border-gray-100 pt-4">
-            <div className="flex items-start gap-2.5 text-xs text-gray-500">
-              <span className="mt-0.5 text-blue-500">⚡</span>
+          <div className="mt-4 border-t border-hairline pt-4">
+            <div className="flex items-start gap-2.5 text-xs text-vv-textMuted">
+              <span className="mt-0.5 text-[#1877F2]">⚡</span>
               <p>{content.trackingNote}</p>
             </div>
           </div>
         </div>
 
+        {/* Keep Facebook brand color #1877F2 for the article CTA */}
         <a
           href={content.facebookPostUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group block rounded-2xl bg-white p-5 shadow-md transition-shadow hover:shadow-lg"
+          className="group block rounded-md bg-canvas p-5 shadow-card transition-shadow hover:shadow-card"
         >
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#1877F2]">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-md bg-[#1877F2]">
               <svg
                 className="h-6 w-6 text-white"
                 fill="currentColor"
@@ -365,40 +369,40 @@ export default function FacebookLinkPage() {
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-gray-900">
+              <p className="text-sm font-bold text-ink">
                 {content.articleCtaTitle}
               </p>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-vv-textMuted">
                 {content.articleCtaSubtitle}
               </p>
             </div>
-            <ExternalLink className="h-4 w-4 flex-shrink-0 text-gray-400 transition-colors group-hover:text-blue-500" />
+            <ExternalLink className="h-4 w-4 flex-shrink-0 text-vv-textMuted transition-colors group-hover:text-[#1877F2]" />
           </div>
         </a>
 
         {history.length > 0 && (
-          <div className="rounded-2xl bg-white p-5 shadow-md">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-800">
-              <History className="h-4 w-4 text-gray-500" />
+          <div className="rounded-md bg-canvas p-5 shadow-card">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+              <History className="h-4 w-4 text-vv-textMuted" />
               Lịch sử tạo link
             </h3>
             <div className="max-h-60 space-y-2 overflow-y-auto">
               {history.map((item, index) => (
                 <div
                   key={`${item.short}-${index}`}
-                  className="flex items-center gap-3 rounded-xl bg-gray-50 p-3 transition-colors hover:bg-gray-100"
+                  className="flex items-center gap-3 rounded-md bg-surface-soft p-3 transition-colors hover:bg-surface-strong"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] text-gray-400">
+                    <p className="truncate text-[11px] text-vv-textMuted">
                       {item.original}
                     </p>
-                    <p className="truncate text-sm font-medium text-blue-600">
+                    <p className="truncate text-sm font-medium text-[#1877F2]">
                       {item.short}
                     </p>
                   </div>
                   <button
                     onClick={() => copyToClipboard(item.short)}
-                    className="flex flex-shrink-0 items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-100"
+                    className="flex flex-shrink-0 items-center gap-1 rounded-sm bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1877F2] transition-colors hover:bg-blue-100"
                   >
                     <Copy className="h-3 w-3" />
                     {content.copyLabel}

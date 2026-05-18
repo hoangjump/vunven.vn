@@ -20,7 +20,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import CoinBalanceCard from '@/components/CoinBalanceCard';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BalanceDisplay } from '@/components/ui/balance-display';
+import { HostCard } from '@/components/ui/host-card';
 import {
   Gift,
   Coins,
@@ -72,11 +73,11 @@ const typeLabels: Record<string, string> = {
 };
 
 const statusIcons: Record<string, React.ReactNode> = {
-  pending: <Clock className="h-4 w-4 text-yellow-500" />,
-  processing: <Clock className="h-4 w-4 text-blue-500" />,
-  delivered: <CheckCircle className="h-4 w-4 text-green-500" />,
-  cancelled: <XCircle className="h-4 w-4 text-red-500" />,
-  expired: <XCircle className="h-4 w-4 text-gray-500" />,
+  pending: <Clock className="h-4 w-4 text-vv-warning" />,
+  processing: <Clock className="h-4 w-4 text-legal-link" />,
+  delivered: <CheckCircle className="h-4 w-4 text-vv-success" />,
+  cancelled: <XCircle className="h-4 w-4 text-vv-error" />,
+  expired: <XCircle className="h-4 w-4 text-vv-textMuted" />,
 };
 
 const statusLabels: Record<string, string> = {
@@ -161,7 +162,6 @@ export default function RewardsPage() {
         message: `Đổi thành công ${result.coinSpent} hạt gạo → ${selectedReward.name}`,
       });
       
-      // Refresh balance and redemptions
       const [newBalance, newRedemptions] = await Promise.all([
         coinsService.getBalance(),
         rewardsService.getMyRedemptions({ limit: 20 }),
@@ -275,7 +275,7 @@ export default function RewardsPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="container max-w-6xl mx-auto px-4 py-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-8">
         <div className="flex items-center justify-center min-h-[400px]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -284,342 +284,279 @@ export default function RewardsPage() {
   }
 
   return (
-    <div className="vv-cookpad-page min-h-screen">
-      <div className="container mx-auto max-w-6xl px-4 py-6">
-        {/* Header */}
-        <div className="mb-5 grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
-          <div className="rounded-[1.75rem] border border-vv-border bg-vv-rice p-5 vv-card-shadow md:p-6">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-vv-cream text-vv-orange shadow-sm">
-                <Target className="h-7 w-7" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-vv-orange">Gom từng chút, đủ từng hũ</p>
-                <h1 className="text-3xl font-bold text-vv-soil">Hũ mục tiêu</h1>
-              </div>
-            </div>
-            <p className="max-w-2xl text-vv-muted">
-              Gom hạt gạo vào từng mục tiêu nhỏ để thấy mỗi đơn mua sắm đang giúp bạn vun vén cuộc sống.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2 text-sm text-vv-brown">
-              <Badge className="rounded-full bg-vv-cream text-vv-soil hover:bg-vv-cream">Bữa cơm gia đình</Badge>
-              <Badge className="rounded-full bg-vv-cream text-vv-soil hover:bg-vv-cream">Món quà nhỏ</Badge>
-              <Badge className="rounded-full bg-vv-cream text-vv-soil hover:bg-vv-cream">Khoản tiết kiệm</Badge>
-            </div>
-          </div>
+    <div className="bg-canvas text-ink min-h-screen">
+      <div className="mx-auto max-w-[1280px] px-4 py-6">
+        {/* Page heading */}
+        <h1 className="text-display-lg text-ink mb-2">Hũ mục tiêu</h1>
+        <p className="text-body-md text-vv-textMuted mb-6">
+          Gom hạt gạo vào từng mục tiêu nhỏ để thấy mỗi đơn mua sắm đang giúp bạn vun vén cuộc sống.
+        </p>
 
-          <div className="vv-rewards-balance-card rounded-[1.75rem] border p-5 md:p-6">
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <p className="vv-rewards-balance-text text-sm font-bold">Hạt gạo có thể gom</p>
-                <p className="vv-rewards-balance-text mt-2 text-4xl font-extrabold">{availableRice.toLocaleString('vi-VN')}</p>
-                <p className="vv-rewards-balance-text mt-1 text-sm font-medium">Sẵn sàng bỏ vào hũ hoặc đổi quà</p>
-              </div>
-              <Coins className="vv-rewards-balance-icon h-8 w-8" />
-            </div>
-            <Button className="vv-white-cta w-full rounded-2xl hover:bg-vv-cream" onClick={openCreateJar}>
-              <PlusCircle className="mr-2 h-5 w-5 text-vv-orange" />
-              Tạo hũ mới
-            </Button>
-          </div>
-        </div>
+        {/* BalanceDisplay */}
+        <BalanceDisplay
+          amount={availableRice}
+          pendingAmount={balance?.pendingCoins}
+          unit="hạt gạo"
+          subLine={
+            <span className="flex items-center justify-center gap-4 text-body-sm text-vv-textMuted">
+              <span>Tổng: {(jarSummary?.totalBalance || 0).toLocaleString('vi-VN')}</span>
+              <span>Trong hũ: {(jarSummary?.reservedInJars || 0).toLocaleString('vi-VN')}</span>
+            </span>
+          }
+          className="py-10 mb-6"
+        />
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-5 rounded-2xl border border-vv-border bg-vv-rice p-1 shadow-sm">
-          <TabsTrigger value="jars" className="flex items-center gap-2">
-            <Target className="h-4 w-4" />
-            Hũ mục tiêu
-          </TabsTrigger>
-          <TabsTrigger value="rewards" className="flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4" />
-            Đổi quà ({rewards.length})
-          </TabsTrigger>
-          <TabsTrigger value="history" className="flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            Lịch sử đổi ({redemptions.length})
-          </TabsTrigger>
-        </TabsList>
+          <TabsList className="mb-5 rounded-md border border-hairline bg-surface-soft p-1 shadow-card">
+            <TabsTrigger value="jars" className="flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              Hũ mục tiêu
+            </TabsTrigger>
+            <TabsTrigger value="rewards" className="flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4" />
+              Đổi quà ({rewards.length})
+            </TabsTrigger>
+            <TabsTrigger value="history" className="flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              Lịch sử đổi ({redemptions.length})
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="jars">
-          <div className="mb-5 grid gap-3 md:grid-cols-3">
-            <Card className="border-vv-border bg-vv-rice vv-card-shadow">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-vv-cream text-vv-soil">
-                  <Coins className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-xs text-vv-muted">Tổng hạt gạo</p>
-                  <p className="text-2xl font-bold text-vv-soil">{(jarSummary?.totalBalance || 0).toLocaleString('vi-VN')}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-vv-border bg-vv-rice vv-card-shadow">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-vv-cream text-vv-orange">
-                  <PiggyBank className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-xs text-vv-muted">Đang nằm trong hũ</p>
-                  <p className="text-2xl font-bold text-vv-orange">{(jarSummary?.reservedInJars || 0).toLocaleString('vi-VN')}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-vv-border bg-vv-rice vv-card-shadow">
-              <CardContent className="flex items-center gap-4 p-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-vv-sproutSoft text-vv-sprout">
-                  <Sprout className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-xs text-vv-muted">Có thể gom/đổi</p>
-                  <p className="text-2xl font-bold text-vv-sprout">{availableRice.toLocaleString('vi-VN')}</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          {/* Jars Tab */}
+          <TabsContent value="jars">
+            {jarError && (
+              <div className="mb-4 rounded-md border border-hairline bg-surface-soft p-4 text-body-sm text-vv-error">
+                {jarError}
+              </div>
+            )}
 
-          {jarError && (
-            <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              {jarError}
+            {/* Create jar CTA */}
+            <div className="mb-6 flex items-center justify-between">
+              <p className="text-body-sm text-vv-textMuted">
+                {goalJars.length > 0
+                  ? `${goalJars.length} hũ đang hoạt động`
+                  : 'Bắt đầu với một mục tiêu gần gũi'}
+              </p>
+              <Button variant="primary" size="sm" className="rounded-full" onClick={openCreateJar}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Tạo hũ mới
+              </Button>
             </div>
-          )}
 
-          {goalJars.length === 0 ? (
-            <Card className="overflow-hidden border-vv-border bg-vv-rice vv-card-shadow">
-              <CardContent className="grid gap-6 p-0 lg:grid-cols-[0.95fr_1.05fr]">
-                <div className="flex flex-col justify-center p-6 md:p-8">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-vv-cream text-vv-orange shadow-sm">
-                    <Target className="h-8 w-8" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-vv-soil">Tạo hũ mục tiêu đầu tiên</h2>
-                  <p className="mt-2 max-w-md text-vv-muted">
-                    Bắt đầu với một mục tiêu gần gũi: bữa cơm cuối tuần, món quà nhỏ hoặc khoản tiết kiệm tháng này.
-                  </p>
-                  <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                    <Button className="vv-primary-cta rounded-2xl px-5" onClick={openCreateJar}>
-                      Tạo hũ ngay
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                    <Button variant="outline" className="rounded-2xl border-vv-border bg-white text-vv-soil hover:bg-vv-cream" onClick={() => setActiveTab('rewards')}>
-                      Xem quà có thể đổi
-                    </Button>
-                  </div>
-                </div>
-                <div className="border-t border-vv-border bg-[#f6efe4] p-6 lg:border-l lg:border-t-0 md:p-8">
-                  <div className="space-y-4">
-                    {[
-                      ['1', 'Tạo một hũ nhỏ', 'Đặt tên mục tiêu và số hạt gạo muốn gom.'],
-                      ['2', 'Bỏ hạt gạo vào hũ', 'Hạt gạo trong hũ được giữ riêng để tránh tiêu nhầm.'],
-                      ['3', 'Đủ hũ thì dùng', 'Khi đạt mục tiêu, bạn có thể rút ra hoặc đổi quà.'],
-                    ].map(([step, title, description]) => (
-                      <div key={step} className="flex gap-3 rounded-2xl border border-vv-border bg-white/75 p-4">
-                        <div className="vv-step-dot flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold">
-                          {step}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-vv-soil">{title}</p>
-                          <p className="text-sm text-vv-muted">{description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-3">
-              {goalJars.map((jar, index) => {
-                const progress = Math.min(100, Math.round((jar.currentAmount / jar.targetAmount) * 100));
-                const remaining = Math.max(0, jar.targetAmount - jar.currentAmount);
-                return (
-                  <motion.div
-                    key={jar.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.06 }}
-                  >
-                    <Card className="h-full overflow-hidden border-vv-border bg-white shadow-sm">
-                      <CardHeader>
-                        <div className="mb-3 flex items-center justify-between gap-3">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-vv-cream text-vv-orange">
+            {goalJars.length === 0 ? (
+              /* Empty state — HostCard style */
+              <HostCard
+                name="Tạo hũ mục tiêu đầu tiên"
+                avatarFallback="🎯"
+                stat="Bữa cơm gia đình · Món quà nhỏ · Khoản tiết kiệm"
+                description="Đặt tên mục tiêu và số hạt gạo muốn gom. Hạt gạo trong hũ được giữ riêng để tránh tiêu nhầm. Khi đạt mục tiêu, bạn có thể rút ra hoặc đổi quà."
+                ctaLabel="Tạo hũ ngay"
+                onCta={openCreateJar}
+                className="max-w-md mx-auto"
+              />
+            ) : (
+              /* Grid of goal jars using HostCard pattern */
+              <div className="grid gap-4 grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3">
+                {goalJars.map((jar, index) => {
+                  const progress = Math.min(100, Math.round((jar.currentAmount / jar.targetAmount) * 100));
+                  const remaining = Math.max(0, jar.targetAmount - jar.currentAmount);
+                  return (
+                    <motion.div
+                      key={jar.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.06 }}
+                    >
+                      <div className="flex flex-col gap-4 rounded-md border border-hairline bg-canvas p-6 shadow-card h-full">
+                        {/* Header */}
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-md bg-surface-soft text-vv-orange">
                             <Target className="h-6 w-6" />
                           </div>
-                          <Badge className="bg-vv-cream text-vv-soil hover:bg-vv-cream">
+                          <Badge variant={jar.status === 'completed' ? 'success' : 'neutral'} size="sm">
                             {jar.status === 'completed' ? 'Đã đủ hũ' : 'Đang gom'}
                           </Badge>
                         </div>
-                        <CardTitle>{jar.name}</CardTitle>
-                        <CardDescription>{jar.description || 'Một hũ nhỏ để vun vén từ hạt gạo mỗi ngày.'}</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="mb-3 flex items-end justify-between gap-3">
-                          <div>
-                            <p className="text-2xl font-bold text-gray-950">{jar.currentAmount.toLocaleString('vi-VN')}</p>
-                            <p className="text-xs text-muted-foreground">/{jar.targetAmount.toLocaleString('vi-VN')} hạt gạo</p>
-                          </div>
-                          <Badge className="bg-vv-cream text-vv-soil hover:bg-vv-cream">{progress}%</Badge>
-                        </div>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-white/75">
-                          <div className="h-full rounded-full bg-vv-orange" style={{ width: `${progress}%` }} />
-                        </div>
-                        <p className="mt-3 text-xs text-muted-foreground">
-                          Còn {remaining.toLocaleString('vi-VN')} hạt gạo để hoàn thành hũ.
-                        </p>
-                      </CardContent>
-                      <CardFooter className="grid grid-cols-2 gap-2">
-                        <Button className="vv-primary-cta rounded-xl" onClick={() => openMoveJar('deposit', jar)} disabled={jar.status === 'archived'}>
-                          Bỏ thêm
-                        </Button>
-                        <Button variant="outline" className="rounded-xl" onClick={() => openMoveJar('withdraw', jar)} disabled={jar.currentAmount <= 0 || jar.status === 'archived'}>
-                          Rút ra
-                        </Button>
-                        <Button variant="ghost" className="col-span-2 rounded-xl text-muted-foreground" onClick={() => handleArchiveJar(jar)} disabled={jar.currentAmount > 0 || jarActionLoading}>
-                          Lưu trữ hũ rỗng
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-        </TabsContent>
 
-        {/* Rewards Tab */}
-        <TabsContent value="rewards">
-          {rewards.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-12">
-                <Gift className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">Chưa có quà tặng khả dụng</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <AnimatePresence>
-                {rewards.map((reward, index) => {
-                  const canAfford = availableRice >= reward.coinCost;
-                  const isOutOfStock = reward.stock === 0;
-                  
-                  return (
-                    <motion.div
-                      key={reward.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <Card 
-                        className={`overflow-hidden transition-all duration-300 ${
-                          canAfford && !isOutOfStock 
-                            ? 'hover:shadow-lg hover:border-amber-500/50 cursor-pointer' 
-                            : 'border-vv-border bg-white/90'
-                        }`}
-                        onClick={() => canAfford && !isOutOfStock && setSelectedReward(reward)}
-                      >
-                        {reward.imageUrl && (
-                          <div className="aspect-video bg-muted relative overflow-hidden">
-                            <img 
-                              src={reward.imageUrl} 
-                              alt={reward.name}
-                              className="object-cover w-full h-full"
-                            />
-                            <Badge 
-                              className="absolute top-2 right-2"
-                              variant={reward.type.startsWith('voucher_') ? 'default' : 'secondary'}
-                            >
-                              {typeIcons[reward.type]}
-                              <span className="ml-1">{typeLabels[reward.type]}</span>
-                            </Badge>
-                          </div>
-                        )}
-                        
-                        <CardHeader className="pb-2">
-                          <div className="flex items-start justify-between">
-                            <CardTitle className="text-lg line-clamp-2">
-                              {reward.name}
-                            </CardTitle>
-                            {!reward.imageUrl && (
-                              <Badge variant="outline">
-                                {typeLabels[reward.type]}
-                              </Badge>
-                            )}
-                          </div>
-                          {reward.description && (
-                            <CardDescription className="line-clamp-2">
-                              {reward.description}
-                            </CardDescription>
-                          )}
-                        </CardHeader>
-                        
-                        <CardContent>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-amber-600 font-semibold">
-                              <Coins className="h-5 w-5" />
-                              {reward.coinCost.toLocaleString()} hạt gạo
+                        {/* Title & description */}
+                        <div>
+                          <p className="text-title-md text-ink">{jar.name}</p>
+                          <p className="text-body-sm text-vv-textMuted mt-1 line-clamp-2">
+                            {jar.description || 'Một hũ nhỏ để vun vén từ hạt gạo mỗi ngày.'}
+                          </p>
+                        </div>
+
+                        {/* Progress */}
+                        <div className="mt-auto">
+                          <div className="flex items-end justify-between gap-3 mb-2">
+                            <div>
+                              <p className="text-display-sm text-ink">{jar.currentAmount.toLocaleString('vi-VN')}</p>
+                              <p className="text-caption text-vv-textMuted">/{jar.targetAmount.toLocaleString('vi-VN')} hạt gạo</p>
                             </div>
-                            <span className="text-sm text-muted-foreground">
-                              ≈ {Number(reward.vndValue).toLocaleString()}đ
-                            </span>
+                            <Badge variant="neutral" size="sm">{progress}%</Badge>
                           </div>
-                          
-                          {isOutOfStock && (
-                            <Badge variant="destructive" className="mt-2">
-                              Hết hàng
-                            </Badge>
-                          )}
-                          
-                          {reward.stock > 0 && reward.stock <= 10 && (
-                            <Badge variant="outline" className="mt-2 text-orange-600 border-orange-300">
-                              Còn {reward.stock}
-                            </Badge>
-                          )}
-                        </CardContent>
-                        
-                        <CardFooter>
-                          <Button 
-                            className="w-full"
-                            disabled={!canAfford || isOutOfStock}
-                            variant={canAfford && !isOutOfStock ? 'default' : 'outline'}
-                          >
-                            {isOutOfStock 
-                              ? 'Hết hàng' 
-                              : canAfford 
-                                ? 'Đổi ngay' 
-                                : `Cần thêm ${(reward.coinCost - availableRice).toLocaleString()} hạt gạo`
-                            }
+                          <div className="h-2.5 overflow-hidden rounded-full bg-surface-soft border border-hairline">
+                            <div className="h-full rounded-full bg-vv-orange transition-all" style={{ width: `${progress}%` }} />
+                          </div>
+                          <p className="mt-2 text-body-sm text-vv-textMuted">
+                            Còn {remaining.toLocaleString('vi-VN')} hạt gạo nữa
+                          </p>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-hairline">
+                          <Button variant="primary" size="sm" className="rounded-full" onClick={() => openMoveJar('deposit', jar)} disabled={jar.status === 'archived'}>
+                            Bỏ thêm
                           </Button>
-                        </CardFooter>
-                      </Card>
+                          <Button variant="secondary" size="sm" className="rounded-full" onClick={() => openMoveJar('withdraw', jar)} disabled={jar.currentAmount <= 0 || jar.status === 'archived'}>
+                            Rút ra
+                          </Button>
+                        </div>
+                      </div>
                     </motion.div>
                   );
                 })}
-              </AnimatePresence>
-            </div>
-          )}
-        </TabsContent>
+              </div>
+            )}
+          </TabsContent>
 
-        {/* History Tab */}
-        <TabsContent value="history">
-          {redemptions.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-12">
-                <Clock className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">Chưa có lịch sử đổi quà</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {redemptions.map((redemption) => (
-                <Card key={redemption.id}>
-                  <CardContent className="flex items-center justify-between p-4">
+          {/* Rewards Tab */}
+          <TabsContent value="rewards">
+            {rewards.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-12">
+                  <Gift className="h-12 w-12 text-vv-textMuted mb-4" />
+                  <p className="text-vv-textMuted">Chưa có quà tặng khả dụng</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-4 grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3">
+                <AnimatePresence>
+                  {rewards.map((reward, index) => {
+                    const canAfford = availableRice >= reward.coinCost;
+                    const isOutOfStock = reward.stock === 0;
+                    
+                    return (
+                      <motion.div
+                        key={reward.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ delay: index * 0.05 }}
+                      >
+                        <Card 
+                          className={`overflow-hidden transition-all duration-300 h-full ${
+                            canAfford && !isOutOfStock 
+                              ? 'hover:shadow-card hover:border-vv-orange cursor-pointer' 
+                              : 'border-hairline bg-canvas'
+                          }`}
+                          onClick={() => canAfford && !isOutOfStock && setSelectedReward(reward)}
+                        >
+                          {reward.imageUrl && (
+                            <div className="aspect-video bg-surface-soft relative overflow-hidden rounded-t-md">
+                              <img 
+                                src={reward.imageUrl} 
+                                alt={reward.name}
+                                className="object-cover w-full h-full"
+                              />
+                              <Badge 
+                                className="absolute top-2 right-2 rounded-full"
+                                variant={reward.type.startsWith('voucher_') ? 'hot' : 'neutral'}
+                                size="sm"
+                              >
+                                {typeIcons[reward.type]}
+                                <span className="ml-1">{typeLabels[reward.type]}</span>
+                              </Badge>
+                            </div>
+                          )}
+                          
+                          <CardHeader className="pb-2">
+                            <div className="flex items-start justify-between">
+                              <CardTitle className="text-title-md line-clamp-2">
+                                {reward.name}
+                              </CardTitle>
+                              {!reward.imageUrl && (
+                                <Badge variant="neutral" size="sm">
+                                  {typeLabels[reward.type]}
+                                </Badge>
+                              )}
+                            </div>
+                            {reward.description && (
+                              <CardDescription className="line-clamp-2 text-body-sm">
+                                {reward.description}
+                              </CardDescription>
+                            )}
+                          </CardHeader>
+                          
+                          <CardContent>
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-vv-orange font-semibold text-body-sm">
+                                <Coins className="h-4 w-4" />
+                                {reward.coinCost.toLocaleString()} hạt gạo
+                              </div>
+                              <span className="text-body-sm text-vv-textMuted">
+                                ≈ {Number(reward.vndValue).toLocaleString()}đ
+                              </span>
+                            </div>
+                            
+                            {isOutOfStock && (
+                              <Badge variant="error" size="sm" className="mt-2">
+                                Hết hàng
+                              </Badge>
+                            )}
+                            
+                            {reward.stock > 0 && reward.stock <= 10 && (
+                              <Badge variant="pending" size="sm" className="mt-2">
+                                Còn {reward.stock}
+                              </Badge>
+                            )}
+                          </CardContent>
+                          
+                          <CardFooter>
+                            <Button 
+                              className="w-full rounded-full"
+                              disabled={!canAfford || isOutOfStock}
+                              variant={canAfford && !isOutOfStock ? 'primary' : 'outline'}
+                              size="sm"
+                            >
+                              {isOutOfStock 
+                                ? 'Hết hàng' 
+                                : canAfford 
+                                  ? 'Đổi ngay' 
+                                  : `Cần thêm ${(reward.coinCost - availableRice).toLocaleString()} hạt gạo`
+                              }
+                            </Button>
+                          </CardFooter>
+                        </Card>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* History Tab */}
+          <TabsContent value="history">
+            {redemptions.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-12">
+                  <Clock className="h-12 w-12 text-vv-textMuted mb-4" />
+                  <p className="text-vv-textMuted">Chưa có lịch sử đổi quà</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {redemptions.map((redemption) => (
+                  <div key={redemption.id} className="flex items-center justify-between rounded-md border border-hairline bg-canvas p-4">
                     <div className="flex items-center gap-4">
                       {statusIcons[redemption.status]}
                       <div>
-                        <p className="font-medium">
+                        <p className="text-title-md text-ink">
                           Đổi {redemption.coinSpent.toLocaleString()} hạt gạo
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-body-sm text-vv-textMuted">
                           {new Date(redemption.createdAt).toLocaleString('vi-VN')}
                         </p>
                       </div>
@@ -628,24 +565,23 @@ export default function RewardsPage() {
                       {redemption.voucherCode && (
                         <Button
                           variant="outline"
-                          size="sm"
+                          size="xs"
                           onClick={() => copyVoucherCode(redemption.voucherCode!)}
-                          className="font-mono"
+                          className="font-mono rounded-full"
                         >
                           {redemption.voucherCode}
-                          <Copy className="ml-2 h-4 w-4" />
+                          <Copy className="ml-2 h-3 w-3" />
                         </Button>
                       )}
-                      <Badge variant={redemption.status === 'delivered' ? 'default' : 'outline'}>
+                      <Badge variant={redemption.status === 'delivered' ? 'success' : 'neutral'} size="sm">
                         {statusLabels[redemption.status]}
                       </Badge>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </TabsContent>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </div>
 
@@ -681,11 +617,11 @@ export default function RewardsPage() {
             </div>
           )}
 
-          {jarError && <p className="text-sm text-red-600">{jarError}</p>}
+          {jarError && <p className="text-body-sm text-vv-error">{jarError}</p>}
 
           <DialogFooter>
             <Button variant="outline" onClick={closeJarDialog} disabled={jarActionLoading}>Huỷ</Button>
-            <Button onClick={handleJarAction} disabled={jarActionLoading} className="bg-orange-500 hover:bg-orange-600">
+            <Button onClick={handleJarAction} disabled={jarActionLoading} variant="primary" size="md" className="rounded-full">
               {jarActionLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {jarDialog === 'create' ? 'Tạo hũ' : jarDialog === 'deposit' ? 'Bỏ thêm' : 'Rút ra'}
             </Button>
@@ -702,12 +638,12 @@ export default function RewardsPage() {
                 <DialogTitle className="flex items-center gap-2">
                   {redeemResult.success ? (
                     <>
-                      <CheckCircle className="h-6 w-6 text-green-500" />
+                      <CheckCircle className="h-6 w-6 text-vv-success" />
                       Đổi quà thành công!
                     </>
                   ) : (
                     <>
-                      <AlertCircle className="h-6 w-6 text-red-500" />
+                      <AlertCircle className="h-6 w-6 text-vv-error" />
                       Đổi quà thất bại
                     </>
                   )}
@@ -716,25 +652,25 @@ export default function RewardsPage() {
               </DialogHeader>
               
               {redeemResult.voucherCode && (
-                <div className="bg-muted rounded-lg p-4 text-center">
-                  <p className="text-sm text-muted-foreground mb-2">Mã voucher của bạn:</p>
+                <div className="bg-surface-soft rounded-md p-4 text-center">
+                  <p className="text-body-sm text-vv-textMuted mb-2">Mã voucher của bạn:</p>
                   <div className="flex items-center justify-center gap-2">
-                    <code className="text-2xl font-mono font-bold text-primary">
+                    <code className="text-2xl font-mono font-bold text-vv-orange">
                       {redeemResult.voucherCode}
                     </code>
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="icon-sm"
                       onClick={() => copyVoucherCode(redeemResult.voucherCode!)}
                     >
-                      {copiedCode ? <Check className="h-5 w-5 text-green-500" /> : <Copy className="h-5 w-5" />}
+                      {copiedCode ? <Check className="h-5 w-5 text-vv-sprout" /> : <Copy className="h-5 w-5" />}
                     </Button>
                   </div>
                 </div>
               )}
               
               <DialogFooter>
-                <Button onClick={closeDialog}>Đóng</Button>
+                <Button onClick={closeDialog} variant="primary" className="rounded-full">Đóng</Button>
               </DialogFooter>
             </>
           ) : selectedReward && (
@@ -747,31 +683,31 @@ export default function RewardsPage() {
               </DialogHeader>
               
               <div className="space-y-4">
-                <div className="bg-muted rounded-lg p-4">
-                  <h3 className="font-semibold mb-2">{selectedReward.name}</h3>
+                <div className="bg-surface-soft rounded-md p-4">
+                  <h3 className="text-title-md text-ink mb-2">{selectedReward.name}</h3>
                   {selectedReward.description && (
-                    <p className="text-sm text-muted-foreground mb-3">
+                    <p className="text-body-sm text-vv-textMuted mb-3">
                       {selectedReward.description}
                     </p>
                   )}
                   <Separator className="my-3" />
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Chi phí:</span>
-                    <span className="font-semibold text-amber-600 flex items-center gap-1">
+                    <span className="text-body-sm text-vv-textMuted">Chi phí:</span>
+                    <span className="text-body-sm font-semibold text-vv-orange flex items-center gap-1">
                       <Coins className="h-4 w-4" />
                       {selectedReward.coinCost.toLocaleString()} hạt gạo
                     </span>
                   </div>
                   <div className="flex justify-between items-center mt-2">
-                    <span className="text-muted-foreground">Giá trị:</span>
-                    <span className="font-semibold">
+                    <span className="text-body-sm text-vv-textMuted">Giá trị:</span>
+                    <span className="text-body-sm font-semibold text-ink">
                       {selectedReward.vndValue.toLocaleString()}đ
                     </span>
                   </div>
                   <Separator className="my-3" />
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Số dư sau đổi:</span>
-                    <span className="font-semibold">
+                    <span className="text-body-sm text-vv-textMuted">Số dư sau đổi:</span>
+                    <span className="text-body-sm font-semibold text-ink">
                       {((balance?.coinBalance || 0) - selectedReward.coinCost).toLocaleString()} hạt gạo
                     </span>
                   </div>
@@ -782,7 +718,7 @@ export default function RewardsPage() {
                 <Button variant="outline" onClick={closeDialog} disabled={redeeming}>
                   Hủy
                 </Button>
-                <Button onClick={handleRedeem} disabled={redeeming}>
+                <Button onClick={handleRedeem} disabled={redeeming} variant="primary" className="rounded-full">
                   {redeeming ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Link2, Copy, CheckCircle, Loader2, Key } from 'lucide-react';
 import api, { ApiResponse } from '@/lib/api';
 
@@ -47,86 +45,56 @@ export function AccountLinkingSection({ onToast }: AccountLinkingSectionProps) {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Link2 className="h-5 w-5 text-purple-500" />
+    <div className="rounded-md border border-hairline bg-canvas shadow-card p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-title-md text-ink flex items-center gap-2">
+          <Link2 className="h-5 w-5 text-vv-orange" />
           Liên kết tài khoản
-        </CardTitle>
-        <Badge variant="secondary" className="bg-purple-100 text-purple-600">
-          <Key className="h-3 w-3 mr-1" />
-          Bảo mật
-        </Badge>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <p className="text-sm text-gray-600">
-            Nếu bạn có tài khoản Facebook mới và muốn liên kết với tài khoản này,
-            hãy tạo mã liên kết và nhập vào tài khoản Facebook.
-          </p>
+        </h3>
+        <span className="text-caption text-vv-textMuted bg-surface-soft px-2 py-1 rounded-xs flex items-center gap-1">
+          <Key className="h-3 w-3" />Bảo mật
+        </span>
+      </div>
+      <div className="space-y-4">
+        <p className="text-body-sm text-vv-textMuted">
+          Nếu bạn có tài khoản Facebook mới và muốn liên kết với tài khoản này,
+          hãy tạo mã liên kết và nhập vào tài khoản Facebook.
+        </p>
 
-          {mergeCode ? (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-4 bg-purple-50 rounded-lg border border-purple-200">
-                <div>
-                  <p className="text-xs text-purple-600 mb-1">Mã liên kết của bạn:</p>
-                  <p className="text-2xl font-mono font-bold tracking-widest text-purple-700">
-                    {mergeCode}
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopyCode}
-                  className="border-purple-200 hover:bg-purple-100"
-                >
-                  {copied ? (
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
+        {mergeCode ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-4 bg-surface-soft rounded-sm border border-hairline">
+              <div>
+                <p className="text-caption text-vv-textMuted mb-1">Mã liên kết của bạn:</p>
+                <p className="text-2xl font-mono font-bold tracking-widest text-ink">
+                  {mergeCode}
+                </p>
               </div>
-              <p className="text-xs text-gray-500">
-                ⏱️ Mã này có hiệu lực trong {Math.floor((expiresIn || 600) / 60)} phút.
-                Sau khi hết hạn, bạn có thể tạo mã mới.
-              </p>
-              <Button
-                variant="outline"
-                onClick={handleGenerateCode}
-                disabled={isLoading}
-                className="w-full"
-              >
-                {isLoading ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Key className="h-4 w-4 mr-2" />
-                )}
-                Tạo mã mới
+              <Button variant="outline" size="sm" onClick={handleCopyCode} className="border-hairline hover:bg-surface-soft">
+                {copied ? <CheckCircle className="h-4 w-4 text-vv-success" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
-          ) : (
-            <div className="text-center py-4">
-              <Link2 className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-600 mb-4">
-                Tạo mã liên kết để gộp tài khoản Facebook vào tài khoản này
-              </p>
-              <Button
-                onClick={handleGenerateCode}
-                disabled={isLoading}
-                className="bg-purple-500 hover:bg-purple-600 text-white"
-              >
-                {isLoading ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Key className="h-4 w-4 mr-2" />
-                )}
-                Lấy mã liên kết
-              </Button>
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+            <p className="text-caption-sm text-vv-textMuted">
+              ⏱️ Mã này có hiệu lực trong {Math.floor((expiresIn || 600) / 60)} phút.
+            </p>
+            <Button variant="outline" onClick={handleGenerateCode} disabled={isLoading} className="w-full border-hairline text-ink hover:bg-surface-soft">
+              {isLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Key className="h-4 w-4 mr-2" />}
+              Tạo mã mới
+            </Button>
+          </div>
+        ) : (
+          <div className="text-center py-4">
+            <Link2 className="h-12 w-12 text-vv-textMuted mx-auto mb-3" />
+            <p className="text-body-sm text-vv-textMuted mb-4">
+              Tạo mã liên kết để gộp tài khoản Facebook vào tài khoản này
+            </p>
+            <Button onClick={handleGenerateCode} disabled={isLoading} className="bg-vv-orange text-white hover:bg-vv-orangeHover">
+              {isLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Key className="h-4 w-4 mr-2" />}
+              Lấy mã liên kết
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

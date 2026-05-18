@@ -64,7 +64,7 @@ function renderTextWithLinks(text: string): React.ReactNode {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:text-blue-700 underline underline-offset-2 break-all"
+          className="text-legal-link hover:underline underline-offset-2 break-all"
           onClick={(e) => e.stopPropagation()}
         >
           {displayUrl}
@@ -460,7 +460,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         layout
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`bg-white ${fullscreen ? 'border-b border-gray-100' : 'rounded-2xl shadow-sm border border-gray-50'} overflow-hidden`}
+        className={`bg-canvas ${fullscreen ? 'border-b border-hairline-soft' : 'rounded-md shadow-card border border-hairline-soft'} overflow-hidden`}
       >
         {/* Pinned indicator */}
         {post.isPinned && (
@@ -474,31 +474,31 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         <div className="flex items-center gap-3 px-4 pt-3.5 pb-2">
           <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
             <AvatarImage src={author.avatar} />
-            <AvatarFallback className="text-sm font-bold bg-gradient-to-br from-orange-400 to-amber-400 text-white">
+            <AvatarFallback className="text-sm font-bold bg-vv-orange text-white">
               {author.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[15px] text-gray-900 truncate">{author.name}</span>
+              <span className="font-bold text-[15px] text-ink truncate">{author.name}</span>
               {author.roleInfo.label && (
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${author.roleInfo.bg} ${author.roleInfo.text} leading-none`}>
                   {author.roleInfo.label}
                 </span>
               )}
             </div>
-            <span className="text-xs text-gray-400">{formatTime(post.createdAt)}</span>
+            <span className="text-xs text-vv-textMuted">{formatTime(post.createdAt)}</span>
           </div>
         </div>
 
         {/* Content */}
         <div className="px-4 pb-1">
-          <div className={`text-[15px] leading-relaxed text-gray-800 whitespace-pre-wrap ${!isExpanded && hasLongContent ? 'line-clamp-3' : ''}`}>
+          <div className={`text-[15px] leading-relaxed text-ink whitespace-pre-wrap ${!isExpanded && hasLongContent ? 'line-clamp-3' : ''}`}>
             {renderTextWithLinks(post.content)}
           </div>
           {hasLongContent && (
             <button
-              className="text-orange-500 text-sm font-semibold mt-1 hover:text-orange-600 transition-colors"
+              className="text-vv-orange text-sm font-semibold mt-1 hover:text-vv-orangeHover transition-colors"
               onClick={(e) => {
                 e.stopPropagation();
                 setExpandedPosts(prev => {
@@ -519,7 +519,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
           <div className="px-4 py-2">
             {mediaImages.length === 1 ? (
               <div 
-                className="relative rounded-xl overflow-hidden cursor-pointer group bg-gray-100"
+                className="relative rounded-md overflow-hidden cursor-pointer group bg-surface-soft"
                 onClick={() => setLightboxImage(mediaImages[0])}
               >
                 <img 
@@ -535,12 +535,12 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-xl bg-gray-100">
+              <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-md bg-surface-soft">
                 {mediaImages.slice(0, 4).map((url, index) => (
                   <button
                     key={`${url}-${index}`}
                     type="button"
-                    className="relative aspect-square overflow-hidden bg-gray-100"
+                    className="relative aspect-square overflow-hidden bg-surface-soft"
                     onClick={() => setLightboxImage(url)}
                   >
                     <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -559,7 +559,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         {/* Media: Video */}
         {(post.mediaUrl || post.videoUrl) && (post.contentType === 'video' || post.postType === 'video') && (
           <div className="px-4 py-2">
-            <div className="relative bg-gray-900 rounded-xl overflow-hidden flex items-center justify-center h-48 cursor-pointer group">
+            <div className="relative bg-ink rounded-md overflow-hidden flex items-center justify-center h-48 cursor-pointer group">
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
               <div className="relative bg-white/20 backdrop-blur-sm rounded-full p-4 group-hover:bg-white/30 transition-colors">
                 <Play className="h-8 w-8 text-white fill-white" />
@@ -571,10 +571,10 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         {/* Poll */}
         {post.poll && (
           <div className="px-4 py-2">
-            <div className="bg-gradient-to-br from-gray-50 to-orange-50/30 rounded-xl p-4 border border-gray-100">
+            <div className="bg-surface-soft rounded-md p-4 border border-hairline-soft">
               <div className="flex items-center gap-2 mb-3">
-                <BarChart2 className="h-4 w-4 text-orange-500" />
-                <p className="font-bold text-sm text-gray-900">{post.poll.question}</p>
+                <BarChart2 className="h-4 w-4 text-vv-orange" />
+                <p className="font-bold text-sm text-ink">{post.poll.question}</p>
               </div>
               <div className="space-y-2">
                 {post.poll.options.map((option) => {
@@ -585,24 +585,24 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                       key={option.id}
                       onClick={() => !hasVoted && handleVotePoll(post.id, option.id)}
                       disabled={hasVoted}
-                      className={`w-full text-left p-3 rounded-xl text-sm transition-all relative overflow-hidden ${
+                      className={`w-full text-left p-3 rounded-md text-sm transition-all relative overflow-hidden ${
                         isVoted
-                          ? 'bg-orange-100 border-2 border-orange-400 shadow-sm'
+                          ? 'bg-surface-soft border-2 border-vv-orange shadow-card'
                           : hasVoted
-                          ? 'bg-white border border-gray-200'
-                          : 'bg-white border border-gray-200 hover:border-orange-300 hover:shadow-sm active:scale-[0.98]'
+                          ? 'bg-canvas border border-hairline'
+                          : 'bg-canvas border border-hairline hover:border-vv-orange hover:shadow-card active:scale-[0.98]'
                       }`}
                     >
                       {hasVoted && (
                         <div 
-                          className={`absolute inset-y-0 left-0 transition-all duration-500 ${isVoted ? 'bg-orange-100' : 'bg-gray-50'}`}
+                          className={`absolute inset-y-0 left-0 transition-all duration-500 ${isVoted ? 'bg-surface-soft' : 'bg-surface-soft'}`}
                           style={{ width: `${option.percentage}%` }}
                         />
                       )}
                       <div className="relative flex justify-between items-center">
-                        <span className={`font-medium ${isVoted ? 'text-orange-700' : 'text-gray-700'}`}>{option.text}</span>
+                        <span className={`font-medium ${isVoted ? 'text-vv-orange' : 'text-ink'}`}>{option.text}</span>
                         {hasVoted && (
-                          <span className={`font-bold text-sm ${isVoted ? 'text-orange-600' : 'text-gray-500'}`}>
+                          <span className={`font-bold text-sm ${isVoted ? 'text-vv-orange' : 'text-vv-textMuted'}`}>
                             {option.percentage}%
                           </span>
                         )}
@@ -611,7 +611,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                   );
                 })}
               </div>
-              <p className="text-xs text-gray-400 mt-3 text-center font-medium">
+              <p className="text-xs text-vv-textMuted mt-3 text-center font-medium">
                 {post.poll.totalVotes} lượt bình chọn
               </p>
             </div>
@@ -625,8 +625,8 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
             whileTap={{ scale: 0.9 }}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all ${
               post.isLiked 
-                ? 'text-red-500 bg-red-50 hover:bg-red-100' 
-                : 'text-gray-500 hover:text-red-500 hover:bg-red-50'
+                ? 'text-red-500 bg-surface-soft hover:bg-surface-strong' 
+                : 'text-vv-textMuted hover:text-red-500 hover:bg-surface-soft'
             }`}
           >
             <Heart className={`h-[18px] w-[18px] transition-all ${post.isLiked ? 'fill-current scale-110' : ''}`} />
@@ -634,7 +634,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
           </motion.button>
           <button
             onClick={() => loadComments(post)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-gray-500 hover:text-orange-500 hover:bg-orange-50 transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-vv-textMuted hover:text-vv-orange hover:bg-surface-soft transition-all"
           >
             <MessageCircle className="h-[18px] w-[18px]" />
             {post.commentsCount > 0 && <span>{post.commentsCount}</span>}
@@ -655,20 +655,20 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
     >
       <Avatar className="h-8 w-8 flex-shrink-0 mt-0.5">
         <AvatarImage src={comment.userAvatar} />
-        <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-gray-200 to-gray-300 text-gray-600">
+        <AvatarFallback className="text-xs font-bold bg-surface-strong text-vv-textMuted">
           {comment.userName?.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <div className="bg-gray-100 rounded-2xl rounded-tl-md px-3.5 py-2.5 inline-block max-w-full">
-          <span className="font-bold text-[13px] text-gray-900 block">{comment.userName}</span>
-          <p className="text-[14px] text-gray-700 mt-0.5 break-words">{renderTextWithLinks(comment.content)}</p>
+        <div className="bg-surface-soft rounded-2xl rounded-tl-md px-3.5 py-2.5 inline-block max-w-full">
+          <span className="font-bold text-[13px] text-ink block">{comment.userName}</span>
+          <p className="text-[14px] text-ink mt-0.5 break-words">{renderTextWithLinks(comment.content)}</p>
         </div>
         <div className="flex items-center gap-3 mt-1 ml-2">
-          <span className="text-[11px] text-gray-400">{formatTime(comment.createdAt)}</span>
+          <span className="text-[11px] text-vv-textMuted">{formatTime(comment.createdAt)}</span>
           <button
             onClick={() => setReplyingTo(comment)}
-            className="text-[11px] font-bold text-gray-500 hover:text-orange-500 transition-colors"
+            className="text-[11px] font-bold text-vv-textMuted hover:text-vv-orange transition-colors"
           >
             Trả lời
           </button>
@@ -699,10 +699,10 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         >
           <div className="max-w-[80%] flex flex-col items-end">
             {showAvatar && (
-              <span className="text-[11px] text-gray-400 mb-1 mr-1">Bạn · {formatTime(message.createdAt)}</span>
+              <span className="text-[11px] text-vv-textMuted mb-1 mr-1">Bạn · {formatTime(message.createdAt)}</span>
             )}
             {message.content && (
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white px-4 py-2.5 rounded-2xl rounded-br-md shadow-sm">
+              <div className="bg-vv-orange text-white px-4 py-2.5 rounded-2xl rounded-br-md shadow-card">
                 <p className="text-[14px] leading-relaxed whitespace-pre-wrap break-words">
                   {renderTextWithLinks(message.content)}
                 </p>
@@ -713,7 +713,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 <img 
                   src={message.imageUrl} 
                   alt="" 
-                  className="max-w-[240px] max-h-52 rounded-2xl rounded-br-md shadow-sm hover:brightness-95 transition-all"
+                  className="max-w-[240px] max-h-52 rounded-md shadow-card hover:brightness-95 transition-all"
                   loading="lazy"
                 />
               </div>
@@ -734,7 +734,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         {showAvatar ? (
           <Avatar className="h-8 w-8 flex-shrink-0 shadow-sm">
             <AvatarImage src={message.userAvatar} />
-            <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-gray-300 to-gray-400 text-white">
+            <AvatarFallback className="text-xs font-bold bg-surface-strong text-ink">
               {message.userName?.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -744,18 +744,18 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
         <div className="max-w-[80%]">
           {showAvatar && (
             <div className="flex items-center gap-1.5 mb-1 ml-1">
-              <span className="text-[12px] font-bold text-gray-700">{message.userName}</span>
+              <span className="text-[12px] font-bold text-ink">{message.userName}</span>
               {roleInfo.label && (
                 <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${roleInfo.bg} ${roleInfo.text} leading-none`}>
                   {roleInfo.label}
                 </span>
               )}
-              <span className="text-[11px] text-gray-400">{formatTime(message.createdAt)}</span>
+              <span className="text-[11px] text-vv-textMuted">{formatTime(message.createdAt)}</span>
             </div>
           )}
           {message.content && (
-            <div className="bg-gray-100 px-4 py-2.5 rounded-2xl rounded-bl-md">
-              <p className="text-[14px] text-gray-800 leading-relaxed whitespace-pre-wrap break-words">
+            <div className="bg-surface-soft px-4 py-2.5 rounded-2xl rounded-bl-md">
+              <p className="text-[14px] text-ink leading-relaxed whitespace-pre-wrap break-words">
                 {renderTextWithLinks(message.content)}
               </p>
             </div>
@@ -765,7 +765,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
               <img 
                 src={message.imageUrl} 
                 alt="" 
-                className="max-w-[240px] max-h-52 rounded-2xl rounded-bl-md shadow-sm hover:brightness-95 transition-all"
+                className="max-w-[240px] max-h-52 rounded-md shadow-card hover:brightness-95 transition-all"
                 loading="lazy"
               />
             </div>
@@ -782,23 +782,23 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className={`${className} rounded-xl border border-gray-200 bg-white shadow-sm`}
+        className={`${className} rounded-md border border-hairline bg-canvas shadow-card`}
         style={{ height: 'auto', minHeight: 'unset' }}
       >
         <button
           onClick={() => setIsExpanded(true)}
-          className="group flex w-full items-center justify-between rounded-xl px-4 py-3.5 transition-colors hover:bg-gray-50"
+          className="group flex w-full items-center justify-between rounded-md px-4 py-3.5 transition-colors hover:bg-surface-soft"
         >
           <div className="flex items-center gap-3">
             <div className="text-left">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-orange-500" />
-                <p className="font-semibold text-sm text-gray-900">Cộng đồng</p>
+                <Users className="h-4 w-4 text-vv-orange" />
+                <p className="font-semibold text-sm text-ink">Cộng đồng</p>
               </div>
-              <p className="text-[11px] text-gray-400">Bảng tin & Chat</p>
+              <p className="text-[11px] text-vv-textMuted">Bảng tin & Chat</p>
             </div>
           </div>
-          <ChevronDown className="h-4 w-4 text-gray-300 group-hover:text-orange-500 transition-colors" />
+          <ChevronDown className="h-4 w-4 text-vv-textMuted group-hover:text-vv-orange transition-colors" />
         </button>
       </motion.div>
     );
@@ -811,8 +811,8 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
       onClick={() => setActiveTab(value)}
       className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-all relative ${
         activeTab === value
-          ? 'text-orange-600'
-          : 'text-gray-400 hover:text-gray-600'
+          ? 'text-vv-orange'
+          : 'text-vv-textMuted hover:text-ink'
       }`}
     >
       <Icon className="h-4 w-4" />
@@ -825,7 +825,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
       {activeTab === value && (
         <motion.div
           layoutId="activeTab"
-          className="absolute bottom-0 left-4 right-4 h-[3px] bg-orange-500 rounded-full"
+          className="absolute bottom-0 left-4 right-4 h-[3px] bg-vv-orange rounded-full"
         />
       )}
     </button>
@@ -837,39 +837,39 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className={`bg-white overflow-hidden flex flex-col ${
+      className={`bg-canvas overflow-hidden flex flex-col ${
         fullscreen 
           ? 'h-full border-0' 
-          : `rounded-xl border border-gray-200 shadow-sm ${className}`
+          : `rounded-md border border-hairline shadow-card ${className}`
       }`}
     >
       {/* Header — only in widget mode */}
       {!fullscreen && (
-        <div className="flex items-center justify-between border-b border-gray-100 px-4 pb-1 pt-3">
+        <div className="flex items-center justify-between border-b border-hairline-soft px-4 pb-1 pt-3">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-orange-500" />
-            <span className="font-semibold text-[15px] text-gray-900">Cộng đồng</span>
+            <Users className="h-4 w-4 text-vv-orange" />
+            <span className="font-semibold text-[15px] text-ink">Cộng đồng</span>
           </div>
           <button
             onClick={() => setIsExpanded(false)}
-            className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 hover:bg-surface-soft rounded-sm transition-colors"
             title="Thu gọn"
             aria-label="Thu gọn"
           >
-            <ChevronUp className="h-4 w-4 text-gray-400" />
+            <ChevronUp className="h-4 w-4 text-vv-textMuted" />
           </button>
         </div>
       )}
 
       {/* Tabs — clean underline style */}
-      <div className={`bg-white border-b border-gray-100 flex ${fullscreen ? 'pt-14' : ''}`}>
+      <div className={`bg-canvas border-b border-hairline-soft flex ${fullscreen ? 'pt-14' : ''}`}>
         <TabButton value="feed" icon={BarChart2} label="Bảng tin" />
         <TabButton value="chat" icon={MessageCircle} label="Chat" badge={onlineUsers} />
       </div>
 
       {/* ─── Feed Tab ─── */}
       {activeTab === 'feed' && (
-        <div className="flex-1 overflow-hidden flex flex-col bg-gray-50/80">
+        <div className="flex-1 overflow-hidden flex flex-col bg-surface-soft">
           <AnimatePresence mode="wait">
             {selectedPost ? (
               /* Comment View */
@@ -879,26 +879,26 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: '100%', opacity: 0 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="flex-1 flex flex-col overflow-hidden bg-white"
+                className="flex-1 flex flex-col overflow-hidden bg-canvas"
               >
                 {/* Comment header */}
-                <div className="flex items-center gap-3 px-3 py-3 border-b border-gray-100 bg-white sticky top-0 z-10">
+                <div className="flex items-center gap-3 px-3 py-3 border-b border-hairline-soft bg-canvas sticky top-0 z-10">
                   <button
                     onClick={() => { setSelectedPost(null); setComments([]); setReplyingTo(null); }}
-                    className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+                    className="p-2 hover:bg-surface-soft rounded-md transition-colors"
                     aria-label="Quay lại"
                   >
-                    <ChevronLeft className="h-5 w-5 text-gray-600" />
+                    <ChevronLeft className="h-5 w-5 text-ink" />
                   </button>
-                  <span className="font-bold text-base text-gray-900">Bình luận</span>
+                  <span className="font-bold text-base text-ink">Bình luận</span>
                   {selectedPost.commentsCount > 0 && (
-                    <span className="text-sm text-gray-400">({selectedPost.commentsCount})</span>
+                    <span className="text-sm text-vv-textMuted">({selectedPost.commentsCount})</span>
                   )}
                 </div>
                 
                 <ScrollArea className="flex-1">
                   {/* Original post (compact) */}
-                  <div className="border-b border-gray-100">
+                  <div className="border-b border-hairline-soft">
                     {renderPost(selectedPost)}
                   </div>
                   
@@ -906,14 +906,14 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                   <div className="py-2">
                     {loadingComments ? (
                       <div className="flex flex-col items-center justify-center py-12">
-                        <Loader2 className="h-6 w-6 animate-spin text-orange-400 mb-2" />
-                        <span className="text-sm text-gray-400">Đang tải bình luận...</span>
+                        <Loader2 className="h-6 w-6 animate-spin text-vv-orange mb-2" />
+                        <span className="text-sm text-vv-textMuted">Đang tải bình luận...</span>
                       </div>
                     ) : comments.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-16 text-gray-300">
+                      <div className="flex flex-col items-center justify-center py-16 text-vv-textMuted">
                         <MessageCircle className="h-12 w-12 mb-3 opacity-40" />
-                        <p className="text-sm font-medium text-gray-400">Chưa có bình luận nào</p>
-                        <p className="text-xs text-gray-300 mt-1">Hãy là người đầu tiên bình luận!</p>
+                        <p className="text-sm font-medium text-vv-textMuted">Chưa có bình luận nào</p>
+                        <p className="text-xs text-vv-textMuted mt-1">Hãy là người đầu tiên bình luận!</p>
                       </div>
                     ) : (
                       comments.map(renderComment)
@@ -922,22 +922,22 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 </ScrollArea>
 
                 {/* Comment input */}
-                <div className="border-t border-gray-100 bg-white p-3">
+                <div className="border-t border-hairline-soft bg-canvas p-3">
                   {replyingTo && (
-                    <div className="flex items-center justify-between mb-2 px-3 py-2 bg-orange-50 rounded-xl text-xs border border-orange-100">
-                      <span className="text-gray-600">
+                    <div className="flex items-center justify-between mb-2 px-3 py-2 bg-surface-soft rounded-sm text-xs border border-hairline-soft">
+                      <span className="text-ink">
                         <Reply className="h-3 w-3 inline mr-1" />
-                        Trả lời <strong className="text-gray-900">{replyingTo.userName}</strong>
+                        Trả lời <strong className="text-ink">{replyingTo.userName}</strong>
                       </span>
-                      <button onClick={() => setReplyingTo(null)} className="p-1 hover:bg-orange-100 rounded-full transition-colors" aria-label="Hủy trả lời">
-                        <X className="h-3 w-3 text-gray-500" />
+                      <button onClick={() => setReplyingTo(null)} className="p-1 hover:bg-surface-strong rounded-full transition-colors" aria-label="Hủy trả lời">
+                        <X className="h-3 w-3 text-vv-textMuted" />
                       </button>
                     </div>
                   )}
                   <div className="flex gap-2 items-center">
                     <Avatar className="h-8 w-8 flex-shrink-0">
                       <AvatarImage src={user?.avatar || undefined} />
-                      <AvatarFallback className="text-xs font-bold bg-orange-100 text-orange-600">
+                      <AvatarFallback className="text-xs font-bold bg-surface-soft text-vv-orange">
                         {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
@@ -946,14 +946,14 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
                         placeholder="Viết bình luận..."
-                        className="text-sm h-10 rounded-full border-gray-200 bg-gray-50 focus:bg-white pr-10"
+                        className="text-sm h-10 rounded-full border-hairline bg-surface-soft focus:bg-canvas pr-10"
                         onKeyDown={(e) => e.key === 'Enter' && handleSendComment()}
                       />
                       <button
                         onClick={handleSendComment}
                         disabled={!newComment.trim()}
                         className={`absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition-all ${
-                          newComment.trim() ? 'text-orange-500 hover:bg-orange-50' : 'text-gray-300'
+                          newComment.trim() ? 'text-vv-orange hover:bg-surface-soft' : 'text-vv-textMuted'
                         }`}
                       >
                         <Send className="h-4 w-4" />
@@ -973,14 +973,14 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 <div className={`${fullscreen ? 'max-w-2xl mx-auto' : ''} p-3 space-y-3`}>
                   {loadingPosts ? (
                     <div className="flex flex-col items-center justify-center py-16">
-                      <Loader2 className="h-7 w-7 animate-spin text-orange-400 mb-3" />
-                      <span className="text-sm text-gray-400">Đang tải bảng tin...</span>
+                      <Loader2 className="h-7 w-7 animate-spin text-vv-orange mb-3" />
+                      <span className="text-sm text-vv-textMuted">Đang tải bảng tin...</span>
                     </div>
                   ) : posts.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-20 text-gray-300">
+                    <div className="flex flex-col items-center justify-center py-20 text-vv-textMuted">
                       <div className="text-5xl mb-4">📝</div>
-                      <p className="text-base font-medium text-gray-400">Chưa có bài đăng nào</p>
-                      <p className="text-sm text-gray-300 mt-1">Hãy quay lại sau nhé!</p>
+                      <p className="text-base font-medium text-vv-textMuted">Chưa có bài đăng nào</p>
+                      <p className="text-sm text-vv-textMuted mt-1">Hãy quay lại sau nhé!</p>
                     </div>
                   ) : (
                     posts.map(renderPost)
@@ -1006,34 +1006,34 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
               >
                 <div className={`${fullscreen ? 'max-w-2xl mx-auto' : ''} p-3 space-y-2`}>
                   {rooms.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-20 text-gray-300">
+                    <div className="flex flex-col items-center justify-center py-20 text-vv-textMuted">
                       <div className="text-5xl mb-4">💬</div>
-                      <p className="text-base font-medium text-gray-400">Chưa có phòng chat nào</p>
+                      <p className="text-base font-medium text-vv-textMuted">Chưa có phòng chat nào</p>
                     </div>
                   ) : (
                     rooms.map((room) => (
                       <motion.button
                         key={room.id}
                         onClick={() => setSelectedRoom(room)}
-                        className="w-full flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-gray-100 hover:border-orange-200 hover:shadow-md transition-all text-left group"
+                        className="w-full flex items-center gap-3.5 p-3.5 bg-canvas rounded-md border border-hairline-soft hover:border-vv-orange hover:shadow-card transition-all text-left group"
                         whileHover={{ y: -1 }}
                         whileTap={{ scale: 0.98 }}
                       >
                         <div className="relative flex-shrink-0">
-                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 flex items-center justify-center text-2xl shadow-sm group-hover:shadow transition-shadow">
+                          <div className="w-12 h-12 rounded-md bg-surface-soft border border-hairline-soft flex items-center justify-center text-2xl shadow-card group-hover:shadow-card transition-shadow">
                             {room.icon || '💬'}
                           </div>
-                          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white shadow-sm" />
+                          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-vv-success rounded-full border-2 border-white shadow-card" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <span className="font-bold text-[15px] text-gray-900 truncate block group-hover:text-orange-600 transition-colors">
+                          <span className="font-bold text-[15px] text-ink truncate block group-hover:text-vv-orange transition-colors">
                             {room.name}
                           </span>
-                          <p className="text-sm text-gray-400 truncate mt-0.5">
+                          <p className="text-sm text-vv-textMuted truncate mt-0.5">
                             {room.description || 'Nhấn để trò chuyện'}
                           </p>
                         </div>
-                        <ChevronLeft className="h-4 w-4 text-gray-300 rotate-180 group-hover:text-orange-400 transition-colors" />
+                        <ChevronLeft className="h-4 w-4 text-vv-textMuted rotate-180 group-hover:text-vv-orange transition-colors" />
                       </motion.button>
                     ))
                   )}
@@ -1050,19 +1050,19 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 className="flex-1 flex flex-col overflow-hidden"
               >
                 {/* Room header */}
-                <div className="px-3 py-2.5 border-b border-gray-100 flex items-center gap-3 bg-white">
+                <div className="px-3 py-2.5 border-b border-hairline-soft flex items-center gap-3 bg-canvas">
                   <button
                     onClick={() => { setSelectedRoom(null); setMessages([]); }}
-                    className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+                    className="p-2 hover:bg-surface-soft rounded-md transition-colors"
                     aria-label="Quay lại"
                   >
-                    <ChevronLeft className="h-5 w-5 text-gray-600" />
+                    <ChevronLeft className="h-5 w-5 text-ink" />
                   </button>
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 flex items-center justify-center text-xl">
+                  <div className="w-10 h-10 rounded-md bg-surface-soft border border-hairline-soft flex items-center justify-center text-xl">
                     {selectedRoom.icon || '💬'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-sm text-gray-900 truncate">{selectedRoom.name}</p>
+                    <p className="font-bold text-sm text-ink truncate">{selectedRoom.name}</p>
                     <div className="flex items-center gap-1.5">
                       {isConnected ? (
                         <>
@@ -1073,8 +1073,8 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                         </>
                       ) : (
                         <>
-                          <Loader2 className="h-3 w-3 animate-spin text-gray-400" />
-                          <span className="text-xs text-gray-400">Đang kết nối...</span>
+                          <Loader2 className="h-3 w-3 animate-spin text-vv-textMuted" />
+                          <span className="text-xs text-vv-textMuted">Đang kết nối...</span>
                         </>
                       )}
                     </div>
@@ -1082,17 +1082,17 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 </div>
 
                 {/* Messages */}
-                <div className="flex-1 overflow-auto bg-white">
+                <div className="flex-1 overflow-auto bg-canvas">
                   {loadingMessages ? (
                     <div className="flex flex-col items-center justify-center py-16">
-                      <Loader2 className="h-6 w-6 animate-spin text-orange-400 mb-2" />
-                      <span className="text-sm text-gray-400">Đang tải tin nhắn...</span>
+                      <Loader2 className="h-6 w-6 animate-spin text-vv-orange mb-2" />
+                      <span className="text-sm text-vv-textMuted">Đang tải tin nhắn...</span>
                     </div>
                   ) : messages.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-gray-300">
+                    <div className="flex flex-col items-center justify-center py-16 text-vv-textMuted">
                       <div className="text-5xl mb-4">👋</div>
-                      <p className="text-sm font-medium text-gray-400">Chưa có tin nhắn nào</p>
-                      <p className="text-xs text-gray-300 mt-1">Hãy bắt đầu cuộc trò chuyện!</p>
+                      <p className="text-sm font-medium text-vv-textMuted">Chưa có tin nhắn nào</p>
+                      <p className="text-xs text-vv-textMuted mt-1">Hãy bắt đầu cuộc trò chuyện!</p>
                     </div>
                   ) : (
                     <div className="pb-2">
@@ -1104,11 +1104,11 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
 
                 {/* Typing indicator */}
                 {typingUsers.length > 0 && (
-                  <div className="px-4 py-1.5 text-xs text-gray-500 bg-gray-50 border-t border-gray-100 flex items-center gap-2">
+                  <div className="px-4 py-1.5 text-xs text-vv-textMuted bg-surface-soft border-t border-hairline-soft flex items-center gap-2">
                     <div className="flex gap-0.5">
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <span className="w-1.5 h-1.5 bg-vv-textMuted rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 bg-vv-textMuted rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 bg-vv-textMuted rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                     <span>{typingUsers.join(', ')} đang gõ...</span>
                   </div>
@@ -1116,9 +1116,9 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
 
                 {/* Image preview */}
                 {imagePreview && (
-                  <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
+                  <div className="px-4 py-3 border-t border-hairline-soft bg-surface-soft">
                     <div className="relative inline-block">
-                      <img src={imagePreview} alt="Preview" className="h-20 rounded-xl shadow-sm border border-gray-200" />
+                      <img src={imagePreview} alt="Preview" className="h-20 rounded-md shadow-card border border-hairline" />
                       <button
                         onClick={() => setImagePreview(null)}
                         className="absolute -top-2 -right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 shadow-md transition-colors"
@@ -1131,7 +1131,7 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                 )}
 
                 {/* Message input */}
-                <div className="p-3 border-t border-gray-100 bg-white">
+                <div className="p-3 border-t border-hairline-soft bg-canvas">
                   <div className="flex gap-2 items-center">
                     <input
                       ref={imageInputRef}
@@ -1144,10 +1144,10 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                     
                     <button
                       onClick={() => !uploadingImage && imageInputRef.current?.click()}
-                      className={`p-2.5 rounded-xl transition-all ${
+                      className={`p-2.5 rounded-md transition-all ${
                         uploadingImage 
-                          ? 'text-orange-500 bg-orange-50 animate-pulse' 
-                          : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50'
+                          ? 'text-vv-orange bg-surface-soft animate-pulse' 
+                          : 'text-vv-textMuted hover:text-vv-orange hover:bg-surface-soft'
                       }`}
                       title={uploadingImage ? 'Đang upload...' : 'Gửi ảnh'}
                       disabled={uploadingImage}
@@ -1162,13 +1162,13 @@ export default function SocialChatWidget({ className = '', fullscreen = false }:
                         handleTyping();
                       }}
                       placeholder="Nhập tin nhắn..."
-                      className="text-sm h-10 rounded-full flex-1 border-gray-200 bg-gray-50 focus:bg-white"
+                      className="text-sm h-10 rounded-full flex-1 border-hairline bg-surface-soft focus:bg-canvas"
                       onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                     />
                     <Button 
                       size="sm" 
                       onClick={handleSendMessage} 
-                      className="h-10 w-10 p-0 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 shadow-sm"
+                      className="h-10 w-10 p-0 rounded-full bg-vv-orange hover:bg-vv-orangeHover shadow-card"
                       disabled={!newMessage.trim() && !imagePreview}
                     >
                       <Send className="h-4 w-4" />

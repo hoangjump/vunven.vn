@@ -95,10 +95,10 @@ const API_URL = getApiBaseUrl();
 const FLOATING_ICON_MAP: Record<string, { emoji: string; bg: string }> = {
   zalo: { emoji: '💬', bg: 'bg-blue-500' },
   messenger: { emoji: '💬', bg: 'bg-blue-600' },
-  phone: { emoji: '📞', bg: 'bg-green-500' },
+  phone: { emoji: '📞', bg: 'bg-vv-sprout' },
   telegram: { emoji: '✈️', bg: 'bg-sky-500' },
   email: { emoji: '✉️', bg: 'bg-red-500' },
-  custom: { emoji: '🔗', bg: 'bg-gray-600' },
+  custom: { emoji: '🔗', bg: 'bg-surface-strong' },
 };
 
 function FloatingIcons({ icons }: { icons: FloatingIcon[] }) {
@@ -114,7 +114,7 @@ function FloatingIcons({ icons }: { icons: FloatingIcon[] }) {
             target="_blank"
             rel="noopener noreferrer"
             title={icon.label || icon.type}
-            className={`${config.bg} w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl shadow-lg hover:scale-110 transition-transform`}
+            className={`${config.bg} w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl shadow-card hover:scale-110 transition-transform`}
           >
             {icon.icon || config.emoji}
           </a>
@@ -161,7 +161,7 @@ function HeroSection({ section, theme }: { section: ContentSection; theme: Theme
         {section.buttonText && section.buttonUrl && (
           <a
             href={section.buttonUrl}
-            className="inline-block px-8 py-4 text-lg font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
+            className="inline-block px-8 py-4 text-lg font-semibold rounded-sm shadow-card hover:shadow-card transition-all hover:-translate-y-0.5"
             style={{
               backgroundColor: theme.buttonBg || '#ffffff',
               color: theme.buttonText || theme.primaryColor || '#f97316',
@@ -178,15 +178,15 @@ function HeroSection({ section, theme }: { section: ContentSection; theme: Theme
 
 function ProductsSection({ section, theme }: { section: ContentSection; theme: ThemeConfig }) {
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-surface-soft">
       <div className="max-w-6xl mx-auto">
         {section.title && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-ink">
             {section.title}
           </h2>
         )}
         {section.subtitle && (
-          <p className="text-gray-600 text-center mb-10 max-w-2xl mx-auto">
+          <p className="text-vv-textMuted text-center mb-10 max-w-2xl mx-auto">
             {section.subtitle}
           </p>
         )}
@@ -197,10 +197,10 @@ function ProductsSection({ section, theme }: { section: ContentSection; theme: T
               href={item.url || '#'}
               target={item.url ? '_blank' : undefined}
               rel={item.url ? 'noopener noreferrer' : undefined}
-              className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow border border-gray-100"
+              className="group bg-canvas rounded-md overflow-hidden shadow-card hover:shadow-card transition-shadow border border-hairline"
             >
               {item.imageUrl && (
-                <div className="relative aspect-square bg-gray-100">
+                <div className="relative aspect-square bg-surface-soft">
                   <Image
                     src={item.imageUrl}
                     alt={item.title || ''}
@@ -212,12 +212,12 @@ function ProductsSection({ section, theme }: { section: ContentSection; theme: T
               )}
               <div className="p-3 sm:p-4">
                 {item.title && (
-                  <h3 className="font-medium text-sm sm:text-base text-gray-900 line-clamp-2 mb-1">
+                  <h3 className="font-medium text-sm sm:text-base text-ink line-clamp-2 mb-1">
                     {item.title}
                   </h3>
                 )}
                 {item.description && (
-                  <p className="text-xs sm:text-sm text-gray-500 line-clamp-2 mb-2">
+                  <p className="text-xs sm:text-sm text-vv-textMuted line-clamp-2 mb-2">
                     {item.description}
                   </p>
                 )}
@@ -231,7 +231,7 @@ function ProductsSection({ section, theme }: { section: ContentSection; theme: T
                     </span>
                   )}
                   {item.originalPrice && (
-                    <span className="text-xs text-gray-400 line-through">
+                    <span className="text-xs text-vv-textMuted line-through">
                       {item.originalPrice}
                     </span>
                   )}
@@ -250,12 +250,12 @@ function FeaturesSection({ section, theme }: { section: ContentSection; theme: T
     <section className="py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {section.title && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-ink">
             {section.title}
           </h2>
         )}
         {section.subtitle && (
-          <p className="text-gray-600 text-center mb-10 max-w-2xl mx-auto">
+          <p className="text-vv-textMuted text-center mb-10 max-w-2xl mx-auto">
             {section.subtitle}
           </p>
         )}
@@ -263,7 +263,7 @@ function FeaturesSection({ section, theme }: { section: ContentSection; theme: T
           {section.items?.map((item, i) => (
             <div
               key={i}
-              className="text-center p-6 rounded-xl border border-gray-100 hover:border-gray-200 transition-colors"
+              className="text-center p-6 rounded-md border border-hairline hover:border-hairline-soft transition-colors"
             >
               {item.icon && (
                 <div
@@ -284,10 +284,10 @@ function FeaturesSection({ section, theme }: { section: ContentSection; theme: T
                 </div>
               )}
               {item.title && (
-                <h3 className="font-semibold text-lg text-gray-900 mb-2">{item.title}</h3>
+                <h3 className="font-semibold text-lg text-ink mb-2">{item.title}</h3>
               )}
               {item.description && (
-                <p className="text-gray-600 text-sm leading-relaxed">{item.description}</p>
+                <p className="text-vv-textMuted text-sm leading-relaxed">{item.description}</p>
               )}
             </div>
           ))}
@@ -316,7 +316,7 @@ function CtaSection({ section, theme }: { section: ContentSection; theme: ThemeC
         {section.buttonText && section.buttonUrl && (
           <a
             href={section.buttonUrl}
-            className="inline-block px-8 py-4 text-lg font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
+            className="inline-block px-8 py-4 text-lg font-semibold rounded-sm shadow-card hover:shadow-card transition-all hover:-translate-y-0.5"
             style={{
               backgroundColor: theme.buttonBg || '#ffffff',
               color: theme.buttonText || theme.primaryColor || '#f97316',
@@ -336,7 +336,7 @@ function TextSection({ section }: { section: ContentSection }) {
     <section className="py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         {section.title && (
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4 text-gray-900">{section.title}</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4 text-ink">{section.title}</h2>
         )}
         {section.description && (
           <div className="prose prose-gray max-w-none">
@@ -352,17 +352,17 @@ function TextSection({ section }: { section: ContentSection }) {
 
 function GallerySection({ section }: { section: ContentSection }) {
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-surface-soft">
       <div className="max-w-6xl mx-auto">
         {section.title && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10 text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10 text-ink">
             {section.title}
           </h2>
         )}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {section.items?.map((item, i) =>
             item.imageUrl ? (
-              <div key={i} className="relative aspect-square rounded-xl overflow-hidden">
+              <div key={i} className="relative aspect-square rounded-md overflow-hidden">
                 <Image
                   src={item.imageUrl}
                   alt={item.title || ''}
@@ -384,13 +384,13 @@ function TestimonialsSection({ section, theme }: { section: ContentSection; them
     <section className="py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         {section.title && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10 text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10 text-ink">
             {section.title}
           </h2>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {section.items?.map((item, i) => (
-            <div key={i} className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+            <div key={i} className="bg-canvas rounded-md p-6 shadow-card border border-hairline">
               <div
                 className="text-3xl mb-3"
                 style={{ color: theme.primaryColor || '#f97316' }}
@@ -398,7 +398,7 @@ function TestimonialsSection({ section, theme }: { section: ContentSection; them
                 &ldquo;
               </div>
               {item.description && (
-                <p className="text-gray-700 mb-4 italic leading-relaxed">{item.description}</p>
+                <p className="text-ink mb-4 italic leading-relaxed">{item.description}</p>
               )}
               <div className="flex items-center gap-3">
                 {item.imageUrl && (
@@ -407,7 +407,7 @@ function TestimonialsSection({ section, theme }: { section: ContentSection; them
                   </div>
                 )}
                 {item.title && (
-                  <span className="font-medium text-gray-900 text-sm">{item.title}</span>
+                  <span className="font-medium text-ink text-sm">{item.title}</span>
                 )}
               </div>
             </div>
@@ -420,10 +420,10 @@ function TestimonialsSection({ section, theme }: { section: ContentSection; them
 
 function FaqSection({ section, theme }: { section: ContentSection; theme: ThemeConfig }) {
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-surface-soft">
       <div className="max-w-3xl mx-auto">
         {section.title && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10 text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10 text-ink">
             {section.title}
           </h2>
         )}
@@ -431,18 +431,18 @@ function FaqSection({ section, theme }: { section: ContentSection; theme: ThemeC
           {section.items?.map((item, i) => (
             <details
               key={i}
-              className="group bg-white rounded-xl border border-gray-100 overflow-hidden"
+              className="group bg-canvas rounded-md border border-hairline overflow-hidden"
             >
               <summary
-                className="cursor-pointer px-6 py-4 font-medium text-gray-900 hover:text-gray-700 flex items-center justify-between"
+                className="cursor-pointer px-6 py-4 font-medium text-ink hover:text-vv-textMuted flex items-center justify-between"
                 style={{ color: theme.primaryColor || undefined }}
               >
                 {item.question || item.title}
-                <span className="text-gray-400 group-open:rotate-180 transition-transform ml-2">
+                <span className="text-vv-textMuted group-open:rotate-180 transition-transform ml-2">
                   &#9660;
                 </span>
               </summary>
-              <div className="px-6 pb-4 text-gray-600 text-sm leading-relaxed">
+              <div className="px-6 pb-4 text-vv-textMuted text-sm leading-relaxed">
                 {item.answer || item.description}
               </div>
             </details>
@@ -670,7 +670,7 @@ function FacebookLandingPage({
   const ctaSub = isYoutube ? 'Mở video để xem chi tiết sản phẩm' : 'Mở bài viết mẫu để comment link';
 
   return (
-    <div className="min-h-screen bg-[#f0f2f5]" style={{ fontFamily: FONT_STACK }}>
+    <div className="min-h-screen bg-surface-soft" style={{ fontFamily: FONT_STACK }}>
       {/* Hero */}
       <div className="text-white" style={{ background: `linear-gradient(to bottom, ${brandColor}, ${brandColorDark})` }}>
         <div className="max-w-xl mx-auto px-4 pt-10 pb-14 text-center">
@@ -685,7 +685,7 @@ function FacebookLandingPage({
                 <span className="font-semibold text-lg">{partner.displayName}</span>
               )}
               <span className="text-white/40 text-xl">|</span>
-              <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+              <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-sm flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: brandIcon }} />
               </div>
             </div>
@@ -697,7 +697,7 @@ function FacebookLandingPage({
                 <span className="font-bold text-xl">{partner.displayName}</span>
               )}
               <span className="text-white/40 text-xl">|</span>
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-sm flex items-center justify-center">
                 <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: brandIcon }} />
               </div>
             </div>
@@ -712,25 +712,25 @@ function FacebookLandingPage({
       <div className="max-w-xl mx-auto px-4 -mt-8 pb-10 space-y-4">
         {/* Missing Affiliate ID warning */}
         {!affiliateId && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl shadow-md p-5">
+          <div className="bg-vv-warning/10 border border-vv-warning/30 rounded-md shadow-card p-5">
             <div className="flex items-start gap-3">
-              <svg className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-vv-warning flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
               <div>
-                <p className="font-semibold text-amber-800 text-sm">Chưa cấu hình Shopee Affiliate ID</p>
-                <p className="text-xs text-amber-600 mt-1">Vào <strong>Cài đặt → Affiliate IDs</strong> để nhập Shopee Affiliate ID trước khi sử dụng công cụ này.</p>
+                <p className="font-semibold text-ink text-sm">Chưa cấu hình Shopee Affiliate ID</p>
+                <p className="text-xs text-vv-textMuted mt-1">Vào <strong>Cài đặt → Affiliate IDs</strong> để nhập Shopee Affiliate ID trước khi sử dụng công cụ này.</p>
               </div>
             </div>
           </div>
         )}
 
         {/* Input Card */}
-        <div className="bg-white rounded-2xl shadow-md p-5">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Link Shopee gốc</label>
+        <div className="bg-canvas rounded-md shadow-card p-5">
+          <label className="block text-sm font-semibold text-ink mb-2">Link Shopee gốc</label>
           <div className="flex gap-2">
             <div className="flex-1 relative">
-              <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-vv-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
               </svg>
               <input
@@ -738,13 +738,13 @@ function FacebookLandingPage({
                 value={originalLink}
                 onChange={(e) => { setOriginalLink(e.target.value); setError(''); }}
                 placeholder="https://shopee.vn/product/..."
-                className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-all outline-none"
+                className="w-full pl-10 pr-4 py-3 bg-surface-soft border border-hairline rounded-sm text-sm focus:ring-2 focus:ring-ink focus:border-ink focus:bg-canvas transition-all outline-none"
                 onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
               />
             </div>
             <button
               onClick={handleGenerate}
-              className="px-5 py-3 text-white font-semibold rounded-xl active:scale-[0.97] transition-all flex items-center gap-2 shadow-sm"
+              className="px-5 py-3 text-white font-semibold rounded-sm active:scale-[0.97] transition-all flex items-center gap-2 shadow-card"
               style={{ backgroundColor: brandColor }}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -756,7 +756,7 @@ function FacebookLandingPage({
 
           {/* Product name input */}
           <div className="mt-3 relative">
-            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-vv-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
             </svg>
             <input
@@ -764,14 +764,14 @@ function FacebookLandingPage({
               value={productName}
               onChange={(e) => setProductName(e.target.value)}
               placeholder="Tên gợi nhớ (VD: Kem chống nắng Anessa)"
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-all outline-none"
+              className="w-full pl-10 pr-4 py-3 bg-surface-soft border border-hairline rounded-sm text-sm focus:ring-2 focus:ring-ink focus:border-ink focus:bg-canvas transition-all outline-none"
               onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
             />
           </div>
-          <p className="mt-2 text-xs text-gray-400">Hỗ trợ: Link sản phẩm, shop, deal, voucher từ Shopee</p>
+          <p className="mt-2 text-xs text-vv-textMuted">Hỗ trợ: Link sản phẩm, shop, deal, voucher từ Shopee</p>
 
           {error && (
-            <div className="mt-3 flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600">
+            <div className="mt-3 flex items-center gap-2 px-4 py-3 bg-vv-error/10 border border-vv-error/30 rounded-sm text-sm text-vv-error">
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10" strokeWidth={2} />
                 <path strokeLinecap="round" strokeWidth={2} d="M12 8v4m0 4h.01" />
@@ -782,7 +782,7 @@ function FacebookLandingPage({
 
           {/* YouTube mode: success toast */}
           {isYoutube && submitSuccess && (
-            <div className="mt-3 flex items-center gap-2 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700">
+            <div className="mt-3 flex items-center gap-2 px-4 py-3 bg-vv-sproutSoft border border-vv-sprout/30 rounded-sm text-sm text-vv-sprout">
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               <span>Đã thêm sản phẩm vào danh sách!</span>
             </div>
@@ -791,19 +791,19 @@ function FacebookLandingPage({
           {/* Facebook mode: show generated link + CTA */}
           {!isYoutube && generatedLink && (
             <div className="mt-4 space-y-3">
-              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
-                <p className="text-sm font-semibold text-emerald-700 mb-2 flex items-center gap-1.5">
+              <div className="p-4 bg-vv-sproutSoft border border-vv-sprout/30 rounded-sm">
+                <p className="text-sm font-semibold text-vv-sprout mb-2 flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                   Link đã tạo thành công
                 </p>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 min-w-0 px-3 py-2.5 bg-white rounded-lg border border-emerald-200 overflow-hidden">
-                    <code className="text-sm text-emerald-800 truncate block select-all">{generatedLink}</code>
+                  <div className="flex-1 min-w-0 px-3 py-2.5 bg-canvas rounded-sm border border-vv-sprout/30 overflow-hidden">
+                    <code className="text-sm text-vv-sprout truncate block select-all">{generatedLink}</code>
                   </div>
                   <button
                     onClick={() => copyToClipboard(generatedLink)}
-                    className={`flex-shrink-0 px-4 py-2.5 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${
-                      copied ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 active:scale-95'
+                    className={`flex-shrink-0 px-4 py-2.5 rounded-sm font-semibold text-sm transition-all flex items-center gap-1.5 ${
+                      copied ? 'bg-vv-sprout text-on-primary' : 'bg-vv-sproutSoft text-vv-sprout hover:bg-vv-sproutSoft/80 active:scale-95'
                     }`}
                   >
                     {copied ? 'Đã copy!' : 'Copy'}
@@ -816,11 +816,11 @@ function FacebookLandingPage({
                   href={facebookPostUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between w-full px-4 py-3.5 text-white rounded-xl transition-all active:scale-[0.98] shadow-sm"
+                  className="flex items-center justify-between w-full px-4 py-3.5 text-white rounded-sm transition-all active:scale-[0.98] shadow-card"
                   style={{ backgroundColor: brandColor }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center">
+                    <div className="w-9 h-9 bg-white/20 rounded-sm flex items-center justify-center">
                       <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: brandIcon }} />
                     </div>
                     <div className="text-left">
@@ -837,18 +837,18 @@ function FacebookLandingPage({
 
         {/* YouTube mode: Realtime product table with search — ABOVE "Cách sử dụng" */}
         {isYoutube && scriptUrl && (
-          <div className="bg-white rounded-2xl shadow-md p-5">
+          <div className="bg-canvas rounded-md shadow-card p-5">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2">
-                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <h3 className="font-bold text-ink text-sm flex items-center gap-2">
+                <span className="w-2 h-2 bg-vv-sprout rounded-full animate-pulse" />
                 Danh sách sản phẩm ({sheetData.length})
               </h3>
-              {sheetLoading && <span className="text-[10px] text-gray-400">Đang cập nhật...</span>}
+              {sheetLoading && <span className="text-[10px] text-vv-textMuted">Đang cập nhật...</span>}
             </div>
 
             {/* Search bar */}
             <div className="relative mb-3">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-vv-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
@@ -856,27 +856,27 @@ function FacebookLandingPage({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm sản phẩm hoặc tên..."
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:bg-white transition-all outline-none"
+                className="w-full pl-10 pr-4 py-2.5 bg-surface-soft border border-hairline rounded-sm text-sm focus:ring-2 focus:ring-ink focus:border-ink focus:bg-canvas transition-all outline-none"
               />
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto rounded-xl border border-gray-200">
+            <div className="overflow-x-auto rounded-sm border border-hairline">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200">
-                    <th className="text-left px-3 py-2.5 font-semibold text-gray-600">Tên</th>
-                    <th className="text-left px-3 py-2.5 font-semibold text-gray-600">Link sản phẩm</th>
-                    <th className="text-center px-3 py-2.5 font-semibold text-gray-600 w-20">Trạng thái</th>
-                    <th className="text-left px-3 py-2.5 font-semibold text-gray-600 w-28">Link Youtube</th>
+                  <tr className="bg-surface-soft border-b border-hairline">
+                    <th className="text-left px-3 py-2.5 font-semibold text-vv-textMuted">Tên</th>
+                    <th className="text-left px-3 py-2.5 font-semibold text-vv-textMuted">Link sản phẩm</th>
+                    <th className="text-center px-3 py-2.5 font-semibold text-vv-textMuted w-20">Trạng thái</th>
+                    <th className="text-left px-3 py-2.5 font-semibold text-vv-textMuted w-28">Link Youtube</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sheetData.length === 0 && !sheetLoading && (
-                    <tr><td colSpan={4} className="text-center py-8 text-gray-400">Chưa có sản phẩm nào</td></tr>
+                    <tr><td colSpan={4} className="text-center py-8 text-vv-textMuted">Chưa có sản phẩm nào</td></tr>
                   )}
                   {sheetData.length === 0 && sheetLoading && (
-                    <tr><td colSpan={4} className="text-center py-8 text-gray-400">Đang tải...</td></tr>
+                    <tr><td colSpan={4} className="text-center py-8 text-vv-textMuted">Đang tải...</td></tr>
                   )}
                   {sheetData.slice().reverse().filter((row) => {
                     if (!searchQuery.trim()) return true;
@@ -891,36 +891,36 @@ function FacebookLandingPage({
                     const linkYt = (row['Link Youtube'] || row['Link YouTube'] || row['Link youtube'] || '') as string;
                     const hasYt = !!linkYt.trim();
                     return (
-                      <tr key={i} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                        <td className="px-3 py-2.5 text-gray-800 font-medium max-w-[100px] truncate">{name || '—'}</td>
+                      <tr key={i} className="border-b border-hairline hover:bg-surface-soft transition-colors">
+                        <td className="px-3 py-2.5 text-ink font-medium max-w-[100px] truncate">{name || '—'}</td>
                         <td className="px-3 py-2.5 max-w-[160px]">
-                          <a href={linkSp} target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-blue-600 truncate block text-[11px]">{linkSp ? linkSp.replace(/https?:\/\/(www\.)?shopee\.vn\//, '') : '—'}</a>
+                          <a href={linkSp} target="_blank" rel="noopener noreferrer" className="text-vv-textMuted hover:text-legal-link truncate block text-[11px]">{linkSp ? linkSp.replace(/https?:\/\/(www\.)?shopee\.vn\//, '') : '—'}</a>
                         </td>
                         <td className="px-3 py-2.5 text-center">
                           {hasYt ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 rounded-full text-[10px] font-semibold">
-                              <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-vv-sproutSoft text-vv-sprout rounded-full text-[10px] font-semibold">
+                              <span className="w-1.5 h-1.5 bg-vv-sprout rounded-full" />
                               Đã gắn
                             </span>
                           ) : status ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-yellow-50 text-yellow-700 rounded-full text-[10px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-vv-warning/10 text-vv-warning rounded-full text-[10px] font-semibold">
                               {status}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full text-[10px] font-semibold">
-                              <span className="w-1.5 h-1.5 bg-gray-400 rounded-full" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-strong text-vv-textMuted rounded-full text-[10px] font-semibold">
+                              <span className="w-1.5 h-1.5 bg-hairline rounded-full" />
                               Chờ gắn
                             </span>
                           )}
                         </td>
                         <td className="px-3 py-2.5">
                           {hasYt ? (
-                            <a href={linkYt} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-[11px] font-semibold hover:bg-red-100 transition-colors inline-flex items-center gap-1">
+                            <a href={linkYt} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 bg-red-50 text-red-600 rounded-sm text-[11px] font-semibold hover:bg-red-100 transition-colors inline-flex items-center gap-1">
                               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                               Xem
                             </a>
                           ) : (
-                            <span className="text-gray-300 text-[11px]">—</span>
+                            <span className="text-hairline text-[11px]">—</span>
                           )}
                         </td>
                       </tr>
@@ -933,9 +933,9 @@ function FacebookLandingPage({
         )}
 
         {/* How it works */}
-        <div className="bg-white rounded-2xl shadow-md p-5">
-          <h3 className="font-bold text-gray-800 mb-3 flex items-center gap-2 text-sm">
-            <svg className="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth={2} /><path strokeLinecap="round" strokeWidth={2} d="M12 16v-4m0-4h.01" /></svg>
+        <div className="bg-canvas rounded-md shadow-card p-5">
+          <h3 className="font-bold text-ink mb-3 flex items-center gap-2 text-sm">
+            <svg className="w-4 h-4 text-legal-link" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth={2} /><path strokeLinecap="round" strokeWidth={2} d="M12 16v-4m0-4h.01" /></svg>
             Cách sử dụng
           </h3>
           <div className="space-y-3">
@@ -945,8 +945,8 @@ function FacebookLandingPage({
               { text: `Copy link và dán vào ${brandName}`, emoji: '📤' },
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-sm flex-shrink-0">{item.emoji}</div>
-                <p className="text-sm text-gray-600">{item.text}</p>
+                <div className="w-8 h-8 rounded-full bg-surface-soft flex items-center justify-center text-sm flex-shrink-0">{item.emoji}</div>
+                <p className="text-sm text-vv-textMuted">{item.text}</p>
               </div>
             ))}
           </div>
@@ -954,17 +954,17 @@ function FacebookLandingPage({
 
         {/* Facebook mode: History + Sheet data */}
         {!isYoutube && history.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-md p-5">
-            <h3 className="font-bold text-gray-800 mb-3 text-sm">Lịch sử tạo link</h3>
+          <div className="bg-canvas rounded-md shadow-card p-5">
+            <h3 className="font-bold text-ink mb-3 text-sm">Lịch sử tạo link</h3>
             <div className="space-y-2 max-h-60 overflow-y-auto">
               {history.map((item, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                <div key={i} className="flex items-center gap-3 p-3 bg-surface-soft rounded-sm hover:bg-surface-strong transition-colors">
                   <div className="flex-1 min-w-0">
-                    {item.name && <p className="text-xs font-medium text-gray-700 truncate">{item.name}</p>}
-                    <p className="text-[11px] text-gray-400 truncate">{item.original}</p>
-                    <p className="text-sm font-medium text-blue-600 truncate">{item.short}</p>
+                    {item.name && <p className="text-xs font-medium text-ink truncate">{item.name}</p>}
+                    <p className="text-[11px] text-vv-textMuted truncate">{item.original}</p>
+                    <p className="text-sm font-medium text-legal-link truncate">{item.short}</p>
                   </div>
-                  <button onClick={() => copyToClipboard(item.short)} className="px-3 py-1.5 text-xs font-semibold bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors flex-shrink-0">
+                  <button onClick={() => copyToClipboard(item.short)} className="px-3 py-1.5 text-xs font-semibold bg-surface-soft text-legal-link rounded-sm hover:bg-surface-strong transition-colors flex-shrink-0">
                     Copy
                   </button>
                 </div>
@@ -975,9 +975,9 @@ function FacebookLandingPage({
 
         {/* Footer */}
         {isFree && (
-          <p className="text-center text-xs text-gray-400 pt-2">
+          <p className="text-center text-xs text-vv-textMuted pt-2">
             Powered by{' '}
-            <a href="https://vunven.vn" target="_blank" rel="noopener noreferrer" className="font-medium text-orange-500 hover:text-orange-600">Vun Vén</a>
+            <a href="https://vunven.vn" target="_blank" rel="noopener noreferrer" className="font-medium text-vv-orange hover:text-vv-orangeHover">Vun Vén</a>
           </p>
         )}
       </div>
@@ -1110,7 +1110,7 @@ export function PartnerLandingPage({ partner, mode = 'facebook', sections, faceb
       </main>
 
       {/* Footer */}
-      <footer className="py-6 px-4 text-center text-sm text-gray-500 border-t border-gray-100">
+      <footer className="py-6 px-4 text-center text-sm text-vv-textMuted border-t border-hairline">
         {isFree ? (
           <p>
             Powered by{' '}
@@ -1118,7 +1118,7 @@ export function PartnerLandingPage({ partner, mode = 'facebook', sections, faceb
               href="https://vunven.vn"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-orange-500 hover:text-orange-600 transition-colors"
+              className="font-medium text-vv-orange hover:text-vv-orangeHover transition-colors"
             >
               VunVen
             </a>

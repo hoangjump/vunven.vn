@@ -24,7 +24,7 @@ export default function PartnerToolLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-canvas overflow-y-auto">
       {children}
     </div>
   );

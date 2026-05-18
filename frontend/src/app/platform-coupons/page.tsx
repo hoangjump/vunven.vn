@@ -5,12 +5,15 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import { platformCouponService, getErrorMessage } from '@/lib/api';
 import {
-  ArrowLeft, Ticket, Gift, Clock, Copy, Tag,
+  Ticket, Gift, Clock, Copy, Tag,
   Loader2, Search, Star, X, CheckCircle2, Info,
   QrCode, BarChart2, ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { FadeInView } from '@/components/ui/fade-in-view';
 
 interface Coupon {
   id: number;
@@ -130,92 +133,86 @@ export default function PlatformCouponsPage() {
   };
 
   const formatDiscount = (coupon: Coupon) => {
-    if (coupon.discountType === 'percentage') return `-${coupon.discountValue}%`;
-    return `-${coupon.discountValue.toLocaleString('vi-VN')}đ`;
+    if (coupon.discountType === 'percentage') return `Giảm ${coupon.discountValue}%`;
+    return `-${coupon.discountValue.toLocaleString('vi-VN')}₫`;
   };
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
-  const isExpired = (dateStr: string) => new Date(dateStr) < new Date();
-
   return (
-    <div className="min-h-screen vv-cookpad-page">
-      <div className="container mx-auto max-w-6xl px-4 py-6">
-        <div className="rounded-[2rem] border border-vv-border bg-white p-5 shadow-sm shadow-[rgba(45,33,24,0.06)] md:p-6">
-          <div className="flex items-start gap-3">
-            <Link href="/" className="mt-1 rounded-full bg-vv-cream p-2 text-vv-orange hover:bg-[#f7e6c4]">
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div>
-              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-vv-cream px-3 py-1 text-xs font-bold text-vv-soil">
-                <Ticket className="h-3.5 w-3.5" />
-                Ví mã tiết kiệm
-              </p>
-              <h1 className="text-3xl font-black tracking-tight text-gray-950 md:text-4xl">Mã giảm giá Vun Vén</h1>
-              <p className="mt-2 max-w-2xl text-sm text-gray-600">Lưu mã trước, dùng khi mua sắm để giảm tiền và còn có cơ hội nhận thêm hạt gạo.</p>
-            </div>
+    <div className="min-h-screen bg-canvas text-ink">
+      <div className="mx-auto max-w-[1280px] px-4 py-8 tablet:py-12">
+        {/* Page Header */}
+        <FadeInView>
+          <div className="mb-8">
+            <h1 className="text-display-xl text-ink mb-2">Mã giảm giá Vun Vén</h1>
+            <p className="text-body-md text-vv-textMuted max-w-xl">
+              Lưu mã trước, dùng khi mua sắm để giảm tiền và nhận thêm hạt gạo.
+            </p>
           </div>
-        </div>
+        </FadeInView>
 
-      <div className="mt-6">
+        {/* Error state */}
         {loadError && (
-          <div className="mb-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <p className="font-semibold">Không tải được mã giảm giá.</p>
-            <p className="mt-1">{loadError}</p>
-            <button
+          <div className="mb-6 rounded-md border border-hairline bg-surface-soft px-4 py-3">
+            <p className="text-body-sm text-vv-error font-medium">Không tải được mã giảm giá.</p>
+            <p className="text-body-sm text-vv-textMuted mt-1">{loadError}</p>
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-2 rounded-full"
               onClick={() => tab === 'available' ? fetchCoupons() : fetchMyCoupons()}
-              className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-600 shadow-sm"
             >
               Thử tải lại
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Tabs */}
-        <div className="mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-vv-border bg-vv-cream p-1">
+        <div className="mb-6 flex gap-1 rounded-full border border-hairline bg-surface-soft p-1 max-w-sm">
           <button
             onClick={() => setTab('available')}
-            className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              tab === 'available' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            className={`flex-1 py-2.5 px-4 rounded-full text-button-sm transition-colors ${
+              tab === 'available' ? 'bg-canvas text-ink shadow-card' : 'text-vv-textMuted hover:text-ink'
             }`}
           >
-            <Gift className="w-4 h-4 inline mr-1" /> Mã khả dụng
+            <Gift className="w-4 h-4 inline mr-1.5" /> Mã khả dụng
           </button>
           <button
             onClick={() => setTab('my-coupons')}
-            className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              tab === 'my-coupons' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            className={`flex-1 py-2.5 px-4 rounded-full text-button-sm transition-colors ${
+              tab === 'my-coupons' ? 'bg-canvas text-ink shadow-card' : 'text-vv-textMuted hover:text-ink'
             }`}
           >
-            <Ticket className="w-4 h-4 inline mr-1" /> Mã của tôi
+            <Ticket className="w-4 h-4 inline mr-1.5" /> Mã của tôi
           </button>
         </div>
 
         {tab === 'available' && (
           <>
             {/* Search */}
-            <div className="relative mb-5">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <div className="relative mb-6 max-w-md">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-vv-textMuted" />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Tìm mã giảm giá..."
-                className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-full border border-hairline bg-canvas py-3 pl-11 pr-4 text-body-sm text-ink placeholder:text-vv-textMuted focus:border-ink focus:ring-2 focus:ring-ink/10 outline-none transition-colors"
               />
             </div>
 
             {/* Featured */}
             {featured.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Star className="w-4 h-4 text-yellow-500" /> Nổi bật
+              <FadeInView className="mb-8">
+                <h2 className="text-title-md text-ink mb-4 flex items-center gap-2">
+                  <Star className="w-4 h-4 text-[var(--vv-primary)]" /> Nổi bật
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
                   {featured.map(coupon => (
-                    <CouponCard
+                    <PlatformCouponCard
                       key={coupon.id}
                       coupon={coupon}
                       onClaim={handleClaim}
@@ -227,20 +224,22 @@ export default function PlatformCouponsPage() {
                     />
                   ))}
                 </div>
-              </div>
+              </FadeInView>
             )}
           </>
         )}
 
         {tab === 'my-coupons' && (
-            <div className="mb-5 flex gap-2">
+          <div className="mb-6 flex gap-2">
             {['saved', 'used', 'expired'].map(f => (
               <button
                 key={f}
-                onClick={() => setMyFilter(f)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  myFilter === f ? 'bg-vv-orange text-white' : 'bg-white border border-vv-border text-vv-brown hover:bg-vv-cream'
+                className={`px-4 py-2 rounded-full text-button-sm transition-colors ${
+                  myFilter === f
+                    ? 'bg-[var(--vv-primary)] text-on-primary'
+                    : 'bg-canvas border border-hairline text-ink hover:bg-surface-soft'
                 }`}
+                onClick={() => setMyFilter(f)}
               >
                 {f === 'saved' ? 'Đang dùng' : f === 'used' ? 'Đã dùng' : 'Hết hạn'}
               </button>
@@ -248,110 +247,58 @@ export default function PlatformCouponsPage() {
           </div>
         )}
 
+        {/* Content */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+            <Loader2 className="h-8 w-8 animate-spin text-vv-textMuted" />
           </div>
         ) : tab === 'available' ? (
           coupons.length === 0 ? (
-            <div className="rounded-[2rem] border border-orange-100 bg-white/85 px-6 py-16 text-center text-gray-500 shadow-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50">
-                <Gift className="h-8 w-8 text-orange-400" />
-              </div>
-              <p className="text-lg font-bold text-gray-900">Chưa có mã giảm giá nào</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-gray-500">Khi có mã mới từ Vun Vén hoặc đối tác, bạn sẽ thấy ngay tại đây.</p>
-            </div>
+            <EmptyState
+              icon={<Gift className="h-8 w-8 text-vv-textMuted" />}
+              title="Chưa có mã giảm giá nào"
+              description="Khi có mã mới từ Vun Vén hoặc đối tác, bạn sẽ thấy ngay tại đây."
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {coupons.map(coupon => (
-                <CouponCard
-                  key={coupon.id}
-                  coupon={coupon}
-                  onClaim={handleClaim}
-                  onCopy={copyCode}
-                  claiming={claiming}
-                  formatDiscount={formatDiscount}
-                  formatDate={formatDate}
-                />
-              ))}
-            </div>
+            <FadeInView>
+              <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
+                {coupons.map(coupon => (
+                  <PlatformCouponCard
+                    key={coupon.id}
+                    coupon={coupon}
+                    onClaim={handleClaim}
+                    onCopy={copyCode}
+                    claiming={claiming}
+                    formatDiscount={formatDiscount}
+                    formatDate={formatDate}
+                  />
+                ))}
+              </div>
+            </FadeInView>
           )
         ) : (
           myCoupons.length === 0 ? (
-            <div className="rounded-[2rem] border border-orange-100 bg-white/85 px-6 py-16 text-center text-gray-500 shadow-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50">
-                <Ticket className="h-8 w-8 text-orange-400" />
-              </div>
-              <p className="text-lg font-bold text-gray-900">Không có mã nào</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-gray-500">Nhấn “Nhận mã” ở tab mã khả dụng để lưu vào ví mã của bạn.</p>
-            </div>
+            <EmptyState
+              icon={<Ticket className="h-8 w-8 text-vv-textMuted" />}
+              title="Không có mã nào"
+              description='Nhấn "Nhận mã" ở tab mã khả dụng để lưu vào ví mã của bạn.'
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {myCoupons.map(mc => (
-                <button
-                  key={mc.id}
-                  onClick={() => mc.status === 'saved' && setSelectedCoupon(mc)}
-                  className={`text-left bg-white rounded-2xl border overflow-hidden transition-all ${
-                    mc.status === 'saved'
-                      ? 'hover:shadow-md hover:border-orange-200 cursor-pointer active:scale-[0.98]'
-                      : 'opacity-60 cursor-default'
-                  }`}
-                >
-                  {/* Top stripe */}
-                  <div className={`h-1.5 w-full ${mc.status === 'saved' ? 'bg-gradient-to-r from-orange-400 to-orange-500' : 'bg-gray-200'}`} />
-
-                  <div className="p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-gray-900 text-base leading-tight">{mc.coupon.title}</p>
-                        {mc.coupon.description && (
-                          <p className="text-xs text-gray-500 mt-1 line-clamp-2">{mc.coupon.description}</p>
-                        )}
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="text-xl font-extrabold text-orange-500">{formatDiscount(mc.coupon)}</span>
-                      </div>
-                    </div>
-
-                    {/* Divider dashed */}
-                    <div className="my-3 border-t border-dashed border-gray-200 relative">
-                      <div className="absolute -left-4 top-1/2 -translate-y-1/2 w-4 h-4 bg-gray-50 rounded-full border border-gray-200" />
-                      <div className="absolute -right-4 top-1/2 -translate-y-1/2 w-4 h-4 bg-gray-50 rounded-full border border-gray-200" />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-sm text-gray-800 bg-gray-100 px-2.5 py-1 rounded-lg tracking-widest">
-                          {mc.coupon.code}
-                        </span>
-                      </div>
-                      {mc.status === 'saved' ? (
-                        <div className="flex items-center gap-1 text-orange-500 text-xs font-medium">
-                          <QrCode className="w-3.5 h-3.5" />
-                          <span>Xem mã</span>
-                          <ChevronRight className="w-3 h-3" />
-                        </div>
-                      ) : mc.status === 'used' ? (
-                        <span className="flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full font-medium">
-                          <CheckCircle2 className="w-3 h-3" /> Đã dùng
-                        </span>
-                      ) : (
-                        <span className="text-xs text-red-500 bg-red-50 px-2 py-1 rounded-full font-medium">Hết hạn</span>
-                      )}
-                    </div>
-
-                    {mc.status === 'saved' && mc.coupon.expiresAt && (
-                      <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> HSD: {formatDate(mc.coupon.expiresAt)}
-                      </p>
-                    )}
-                  </div>
-                </button>
-              ))}
-            </div>
+            <FadeInView>
+              <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
+                {myCoupons.map(mc => (
+                  <MyCouponCard
+                    key={mc.id}
+                    mc={mc}
+                    onSelect={() => mc.status === 'saved' && setSelectedCoupon(mc)}
+                    formatDiscount={formatDiscount}
+                    formatDate={formatDate}
+                  />
+                ))}
+              </div>
+            </FadeInView>
           )
         )}
-      </div>
       </div>
 
       {/* Coupon Detail Modal */}
@@ -365,6 +312,158 @@ export default function PlatformCouponsPage() {
         />
       )}
     </div>
+  );
+}
+
+/* ─── Sub-components ─── */
+
+function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
+  return (
+    <div className="rounded-md border border-hairline bg-canvas px-6 py-16 text-center">
+      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-soft">
+        {icon}
+      </div>
+      <p className="text-title-md text-ink">{title}</p>
+      <p className="text-body-sm text-vv-textMuted mt-2 max-w-sm mx-auto">{description}</p>
+    </div>
+  );
+}
+
+function PlatformCouponCard({
+  coupon, onClaim, onCopy, claiming, formatDiscount, formatDate, featured = false,
+}: {
+  coupon: Coupon;
+  onClaim: (code: string) => void;
+  onCopy: (code: string) => void;
+  claiming: string | null;
+  formatDiscount: (c: Coupon) => string;
+  formatDate: (d: string) => string;
+  featured?: boolean;
+}) {
+  return (
+    <div className={`rounded-md border bg-canvas p-4 transition-shadow hover:shadow-card ${featured ? 'border-[var(--vv-primary)]' : 'border-hairline'}`}>
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="text-title-md text-ink line-clamp-1">{coupon.title}</p>
+            {featured && (
+              <Badge variant="hot" size="sm">HOT</Badge>
+            )}
+          </div>
+          <p className="text-body-sm text-vv-textMuted mt-0.5 line-clamp-2">{coupon.description}</p>
+        </div>
+      </div>
+
+      {/* Discount display */}
+      <p className="text-display-sm text-[var(--vv-primary)] mt-2">{formatDiscount(coupon)}</p>
+
+      <div className="flex items-center gap-2 mt-2 text-body-sm text-vv-textMuted">
+        {coupon.minSpend > 0 && (
+          <span>Đơn từ {coupon.minSpend.toLocaleString('vi-VN')}đ</span>
+        )}
+        {coupon.maxDiscount > 0 && coupon.discountType === 'percentage' && (
+          <span>• Tối đa {coupon.maxDiscount.toLocaleString('vi-VN')}đ</span>
+        )}
+      </div>
+
+      {/* Actions */}
+      <div className="flex items-center justify-between mt-4 pt-3 border-t border-hairline">
+        <button
+          onClick={() => onCopy(coupon.code)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-soft rounded-full text-body-sm font-mono text-ink hover:bg-surface-strong transition-colors"
+        >
+          <Copy className="w-3 h-3" />
+          {coupon.code}
+        </button>
+        <Button
+          size="xs"
+          variant="primary"
+          className="rounded-full"
+          onClick={() => onClaim(coupon.code)}
+          disabled={claiming === coupon.code}
+        >
+          {claiming === coupon.code ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Nhận mã'}
+        </Button>
+      </div>
+
+      {/* Usage progress */}
+      {coupon.totalQuantity > 0 && (
+        <div className="mt-3">
+          <div className="flex justify-between text-body-sm text-vv-textMuted mb-1">
+            <span>Đã dùng {coupon.usedCount}/{coupon.totalQuantity}</span>
+            <span className="flex items-center gap-1">
+              <Clock className="w-3 h-3" /> {formatDate(coupon.expiresAt)}
+            </span>
+          </div>
+          <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[var(--vv-primary)] rounded-full transition-all"
+              style={{ width: `${Math.min(100, (coupon.usedCount / coupon.totalQuantity) * 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MyCouponCard({
+  mc, onSelect, formatDiscount, formatDate,
+}: {
+  mc: MyCoupon;
+  onSelect: () => void;
+  formatDiscount: (c: Coupon) => string;
+  formatDate: (d: string) => string;
+}) {
+  return (
+    <button
+      onClick={onSelect}
+      className={`text-left bg-canvas rounded-md border border-hairline overflow-hidden transition-all w-full ${
+        mc.status === 'saved'
+          ? 'hover:shadow-card hover:border-[var(--vv-primary)] cursor-pointer'
+          : 'opacity-60 cursor-default'
+      }`}
+    >
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-title-md text-ink line-clamp-1">{mc.coupon.title}</p>
+            {mc.coupon.description && (
+              <p className="text-body-sm text-vv-textMuted mt-0.5 line-clamp-2">{mc.coupon.description}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Discount */}
+        <p className="text-display-sm text-[var(--vv-primary)] mt-2">{formatDiscount(mc.coupon)}</p>
+
+        {/* Divider */}
+        <div className="my-3 border-t border-dashed border-hairline" />
+
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-body-sm text-ink bg-surface-soft px-2.5 py-1 rounded-full tracking-wider">
+            {mc.coupon.code}
+          </span>
+          {mc.status === 'saved' ? (
+            <span className="flex items-center gap-1 text-[var(--vv-primary)] text-body-sm font-medium">
+              <QrCode className="w-3.5 h-3.5" />
+              Xem mã
+              <ChevronRight className="w-3 h-3" />
+            </span>
+          ) : mc.status === 'used' ? (
+            <Badge variant="success" size="sm">Đã dùng</Badge>
+          ) : (
+            <Badge variant="error" size="sm">Hết hạn</Badge>
+          )}
+        </div>
+
+        {mc.status === 'saved' && mc.coupon.expiresAt && (
+          <p className="text-body-sm text-vv-textMuted mt-3 flex items-center gap-1">
+            <Clock className="w-3 h-3" /> HSD: {formatDate(mc.coupon.expiresAt)}
+          </p>
+        )}
+      </div>
+    </button>
   );
 }
 
@@ -382,56 +481,52 @@ function CouponDetailModal({
   const barcodeUrl = `https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(code)}&scale=3&height=12&includetext&textxalign=center`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(code)}&margin=10`;
 
-  const handleCopy = () => {
-    onCopy(code);
-  };
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end tablet:items-center justify-center p-0 tablet:p-4"
       onClick={onClose}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-scrim backdrop-blur-sm" />
 
       {/* Sheet */}
       <div
-        className="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl"
+        className="relative bg-canvas w-full tablet:max-w-md rounded-t-lg tablet:rounded-md overflow-hidden shadow-card"
         onClick={e => e.stopPropagation()}
       >
         {/* Handle bar (mobile) */}
-        <div className="flex justify-center pt-3 pb-1 sm:hidden">
-          <div className="w-10 h-1 bg-gray-200 rounded-full" />
+        <div className="flex justify-center pt-3 pb-1 tablet:hidden">
+          <div className="w-10 h-1 bg-surface-strong rounded-full" />
         </div>
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4">
           <div>
-            <h3 className="font-bold text-gray-900 text-lg">{mc.coupon.title}</h3>
-            <p className="text-orange-500 font-extrabold text-2xl">{formatDiscount(mc.coupon)}</p>
+            <h3 className="text-title-md text-ink">{mc.coupon.title}</h3>
+            <p className="text-display-sm text-[var(--vv-primary)] mt-1">{formatDiscount(mc.coupon)}</p>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-surface-soft hover:bg-surface-strong transition-colors"
           >
-            <X className="w-4 h-4 text-gray-600" />
+            <X className="w-4 h-4 text-ink" />
           </button>
         </div>
 
         {/* Toggle barcode / QR */}
-        <div className="flex gap-1 mx-5 mb-4 bg-gray-100 rounded-xl p-1">
+        <div className="flex gap-1 mx-5 mb-4 bg-surface-soft rounded-full p-1">
           <button
             onClick={() => setViewMode('barcode')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-              viewMode === 'barcode' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-button-sm transition-colors ${
+              viewMode === 'barcode' ? 'bg-canvas text-ink shadow-card' : 'text-vv-textMuted'
             }`}
           >
             <BarChart2 className="w-4 h-4" /> Barcode
           </button>
           <button
             onClick={() => setViewMode('qr')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-              viewMode === 'qr' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-button-sm transition-colors ${
+              viewMode === 'qr' ? 'bg-canvas text-ink shadow-card' : 'text-vv-textMuted'
             }`}
           >
             <QrCode className="w-4 h-4" /> QR Code
@@ -439,7 +534,7 @@ function CouponDetailModal({
         </div>
 
         {/* Code image */}
-        <div className="mx-5 bg-white border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center py-6 px-4 min-h-[160px]">
+        <div className="mx-5 bg-canvas border-2 border-dashed border-hairline rounded-md flex flex-col items-center justify-center py-6 px-4 min-h-[160px]">
           {viewMode === 'barcode' ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -460,16 +555,16 @@ function CouponDetailModal({
         {/* Copy code */}
         <div className="mx-5 mt-4">
           <button
-            onClick={handleCopy}
-            className="w-full flex items-center justify-between bg-orange-50 border-2 border-orange-200 rounded-2xl px-4 py-3 hover:bg-orange-100 transition-colors group"
+            onClick={() => onCopy(code)}
+            className="w-full flex items-center justify-between bg-surface-soft border border-hairline rounded-full px-4 py-3 hover:bg-surface-strong transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Tag className="w-4 h-4 text-orange-500" />
-              <span className="font-mono font-bold text-orange-600 text-lg tracking-[0.2em]">{code}</span>
+              <Tag className="w-4 h-4 text-[var(--vv-primary)]" />
+              <span className="font-mono font-semibold text-[var(--vv-primary)] text-body-md tracking-wider">{code}</span>
             </div>
-            <div className="flex items-center gap-1 text-orange-500 text-sm font-medium">
+            <div className="flex items-center gap-1 text-[var(--vv-primary)] text-body-sm font-medium">
               <Copy className="w-4 h-4" />
-              <span>Sao chép</span>
+              Sao chép
             </div>
           </button>
         </div>
@@ -477,23 +572,23 @@ function CouponDetailModal({
         {/* Info */}
         <div className="mx-5 mt-4 mb-2">
           {mc.coupon.description && (
-            <p className="text-sm text-gray-600 mb-3">{mc.coupon.description}</p>
+            <p className="text-body-sm text-vv-textMuted mb-3">{mc.coupon.description}</p>
           )}
-          <div className="bg-blue-50 rounded-xl p-3.5 space-y-2">
-            <p className="text-xs font-semibold text-blue-700 flex items-center gap-1.5">
+          <div className="bg-surface-soft rounded-md p-4 space-y-2">
+            <p className="text-body-sm font-medium text-ink flex items-center gap-1.5">
               <Info className="w-3.5 h-3.5" /> Cách sử dụng
             </p>
-            <ol className="text-xs text-blue-600 space-y-1.5 list-decimal list-inside">
+            <ol className="text-body-sm text-vv-textMuted space-y-1.5 list-decimal list-inside">
               <li>Sao chép mã bên trên hoặc cho thu ngân quét barcode/QR</li>
               <li>Dán mã vào ô &quot;Mã giảm giá&quot; khi thanh toán</li>
               {mc.coupon.minSpend > 0 && (
-                <li>Áp dụng cho đơn từ <strong>{mc.coupon.minSpend.toLocaleString('vi-VN')}đ</strong></li>
+                <li>Áp dụng cho đơn từ <strong className="text-ink">{mc.coupon.minSpend.toLocaleString('vi-VN')}đ</strong></li>
               )}
               {mc.coupon.maxDiscount > 0 && mc.coupon.discountType === 'percentage' && (
-                <li>Giảm tối đa <strong>{mc.coupon.maxDiscount.toLocaleString('vi-VN')}đ</strong></li>
+                <li>Giảm tối đa <strong className="text-ink">{mc.coupon.maxDiscount.toLocaleString('vi-VN')}đ</strong></li>
               )}
               {mc.coupon.platform && (
-                <li>Chỉ áp dụng trên <strong className="capitalize">{mc.coupon.platform}</strong></li>
+                <li>Chỉ áp dụng trên <strong className="text-ink capitalize">{mc.coupon.platform}</strong></li>
               )}
             </ol>
           </div>
@@ -501,7 +596,7 @@ function CouponDetailModal({
 
         {/* Expiry */}
         {mc.coupon.expiresAt && (
-          <p className="mx-5 mt-3 mb-5 text-xs text-gray-400 text-center flex items-center justify-center gap-1">
+          <p className="mx-5 mt-3 mb-5 text-body-sm text-vv-textMuted text-center flex items-center justify-center gap-1">
             <Clock className="w-3 h-3" />
             Hết hạn: {formatDate(mc.coupon.expiresAt)}
           </p>
@@ -510,78 +605,6 @@ function CouponDetailModal({
         {/* Bottom safe area */}
         <div className="h-safe-bottom pb-4" />
       </div>
-    </div>
-  );
-}
-
-function CouponCard({
-  coupon, onClaim, onCopy, claiming, formatDiscount, formatDate, featured = false,
-}: {
-  coupon: Coupon;
-  onClaim: (code: string) => void;
-  onCopy: (code: string) => void;
-  claiming: string | null;
-  formatDiscount: (c: Coupon) => string;
-  formatDate: (d: string) => string;
-  featured?: boolean;
-}) {
-  return (
-    <div className={`rounded-xl border border-gray-200 bg-white p-4 shadow-sm ${featured ? 'border-orange-200 bg-orange-50/30' : ''}`}>
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="font-semibold text-gray-900">{coupon.title}</p>
-            {featured && <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />}
-          </div>
-          <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{coupon.description}</p>
-        </div>
-        <span className="text-xl font-bold text-orange-500 ml-3">{formatDiscount(coupon)}</span>
-      </div>
-
-      <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
-        {coupon.minSpend > 0 && (
-          <span>Đơn tối thiểu: {coupon.minSpend.toLocaleString('vi-VN')}đ</span>
-        )}
-        {coupon.maxDiscount > 0 && coupon.discountType === 'percentage' && (
-          <span>• Giảm tối đa: {coupon.maxDiscount.toLocaleString('vi-VN')}đ</span>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between mt-3">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onCopy(coupon.code)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 rounded-lg text-sm font-mono font-medium text-gray-700 hover:bg-gray-200 transition-colors"
-          >
-            <Copy className="w-3 h-3" />
-            {coupon.code}
-          </button>
-          <span className="text-xs text-gray-400">
-            <Clock className="w-3 h-3 inline" /> {formatDate(coupon.expiresAt)}
-          </span>
-        </div>
-        <button
-          onClick={() => onClaim(coupon.code)}
-          disabled={claiming === coupon.code}
-          className="px-3 py-1.5 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 disabled:opacity-50 transition-colors"
-        >
-          {claiming === coupon.code ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Nhận mã'}
-        </button>
-      </div>
-
-      {coupon.totalQuantity > 0 && (
-        <div className="mt-2">
-          <div className="flex justify-between text-xs text-gray-400 mb-1">
-            <span>Đã dùng {coupon.usedCount}/{coupon.totalQuantity}</span>
-          </div>
-          <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-orange-500 rounded-full transition-all"
-              style={{ width: `${Math.min(100, (coupon.usedCount / coupon.totalQuantity) * 100)}%` }}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

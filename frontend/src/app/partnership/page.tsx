@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
-  Users2,
   Building2,
   Users,
   TrendingUp,
@@ -11,58 +9,41 @@ import {
   Globe,
   CheckCircle,
   Send,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { FadeInView } from '@/components/ui/fade-in-view';
 import { cmsService } from '@/lib/api';
-import { BrandWordmark, MarketingPageHero } from '@/components/marketing-page-hero';
 
 const benefits = [
   {
     icon: Users,
     title: 'Tiếp cận hàng triệu người dùng',
-    description: <>Kết nối với cộng đồng người dùng mua sắm thông minh của <BrandWordmark className="mx-1" /></>
+    description: 'Kết nối với cộng đồng người dùng mua sắm thông minh của Vun Vén.',
   },
   {
     icon: TrendingUp,
     title: 'Tăng doanh số bán hàng',
-    description: 'Chuyển đổi cao hơn nhờ ưu đãi hạt gạo hấp dẫn'
+    description: 'Chuyển đổi cao hơn nhờ ưu đãi hạt gạo hấp dẫn.',
   },
   {
     icon: Percent,
     title: 'Chi phí hợp lý',
-    description: 'Chỉ trả phí khi có đơn hàng thành công - Performance-based'
+    description: 'Chỉ trả phí khi có đơn hàng thành công — Performance-based.',
   },
   {
     icon: Globe,
     title: 'Quảng bá đa kênh',
-    description: <>Hiển thị trên website, app và các kênh marketing của <BrandWordmark className="mx-1" /></>
-  }
+    description: 'Hiển thị trên website, app và các kênh marketing của Vun Vén.',
+  },
 ];
 
 const steps = [
-  {
-    step: '01',
-    title: 'Đăng ký',
-    description: 'Điền form đăng ký hợp tác'
-  },
-  {
-    step: '02',
-    title: 'Xét duyệt',
-    description: 'Đội ngũ sẽ liên hệ trong 24h'
-  },
-  {
-    step: '03',
-    title: 'Tích hợp',
-    description: 'Thiết lập tracking & ưu đãi'
-  },
-  {
-    step: '04',
-    title: 'Hoạt động',
-    description: 'Bắt đầu nhận đơn hàng'
-  }
+  { step: '01', title: 'Đăng ký', description: 'Điền form đăng ký hợp tác' },
+  { step: '02', title: 'Xét duyệt', description: 'Đội ngũ sẽ liên hệ trong 24h' },
+  { step: '03', title: 'Tích hợp', description: 'Thiết lập tracking & ưu đãi' },
+  { step: '04', title: 'Hoạt động', description: 'Bắt đầu nhận đơn hàng' },
 ];
 
 export default function PartnershipPage() {
@@ -72,7 +53,7 @@ export default function PartnershipPage() {
     contactName: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -86,7 +67,7 @@ export default function PartnershipPage() {
     e.preventDefault();
     setIsSubmitting(true);
     setError('');
-    
+
     try {
       const res = await cmsService.submitPartnership({
         companyName: formData.companyName,
@@ -95,16 +76,17 @@ export default function PartnershipPage() {
         phone: formData.phone || undefined,
         website: formData.website || undefined,
         partnershipType: 'merchant',
-        description: formData.message
+        description: formData.message,
       });
-      
+
       if (res.success) {
         setSubmitted(true);
       } else {
         setError(res.message || 'Có lỗi xảy ra, vui lòng thử lại');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string } } };
+      setError(apiErr.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
     } finally {
       setIsSubmitting(false);
     }
@@ -112,208 +94,211 @@ export default function PartnershipPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center p-8">
-          <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-white" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <FadeInView direction="up">
+          <div className="mx-auto max-w-md text-center px-4">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-vv-orange">
+              <CheckCircle className="h-10 w-10 text-on-primary" />
+            </div>
+            <h2 className="text-display-sm text-ink mb-3">Đăng ký thành công!</h2>
+            <p className="text-body-md text-vv-textMuted mb-6">
+              Chúng tôi sẽ liên hệ với bạn trong vòng 24 giờ.
+            </p>
+            <Button asChild variant="pill" size="pill">
+              <a href="/">Về trang chủ</a>
+            </Button>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Đăng ký thành công!</h2>
-          <p className="text-gray-600 mb-6">Chúng tôi sẽ liên hệ với bạn trong vòng 24 giờ.</p>
-          <Button asChild className="bg-gradient-to-r from-red-500 to-orange-500 rounded-xl">
-            <a href="/">Về trang chủ</a>
-          </Button>
-        </motion.div>
+        </FadeInView>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <MarketingPageHero
-        iconName="users"
-        title="Hợp tác với"
-        accent={<BrandWordmark />}
-        description="Mở rộng kênh bán hàng bằng mô hình performance-based: có đơn hàng thành công mới phát sinh chi phí."
-      >
-        <div className="space-y-3">
-          {steps.map((step) => (
-            <div key={step.step} className="flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2">
-              <span className="font-mono text-sm font-black text-orange-600">{step.step}</span>
-              <span className="text-sm font-semibold text-gray-800">{step.title}</span>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Hero */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="mb-3 text-uppercase-tag uppercase tracking-[0.32px] text-vv-textMuted">
+                Đối tác
+              </p>
+              <h1 className="text-display-xl text-ink">Hợp tác với Vun Vén</h1>
+              <p className="mx-auto mt-4 max-w-2xl text-body-md text-vv-textMuted">
+                Mở rộng kênh bán hàng bằng mô hình performance-based: có đơn hàng thành
+                công mới phát sinh chi phí.
+              </p>
             </div>
-          ))}
+          </FadeInView>
         </div>
-      </MarketingPageHero>
+      </section>
 
-      {/* Benefits Section */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <h2 className="text-2xl font-bold text-center mb-10">
-              <span className="text-gray-900">Lợi ích khi </span>
-              <span className="text-orange-500">hợp tác</span>
-            </h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {benefits.map((benefit, index) => (
-                <Card key={index} className="border border-gray-100 shadow-sm transition-all hover:border-orange-100 group">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-14 h-14 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                      <benefit.icon className="w-7 h-7" />
+      {/* Benefits */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <h2 className="text-display-md text-ink text-center mb-10">Lợi ích khi hợp tác</h2>
+          </FadeInView>
+          <div className="grid grid-cols-1 gap-6 tablet:grid-cols-2 desktop:grid-cols-4">
+            {benefits.map((benefit, index) => {
+              const Icon = benefit.icon;
+              return (
+                <FadeInView key={benefit.title} direction="up" delay={index * 0.05}>
+                  <div className="rounded-md border border-hairline bg-canvas p-6 text-center shadow-card">
+                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-sm bg-surface-soft text-vv-orange">
+                      <Icon className="h-7 w-7" />
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-2">{benefit.title}</h3>
-                    <p className="text-sm text-gray-600">{benefit.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </motion.div>
+                    <h3 className="text-title-md text-ink mb-2">{benefit.title}</h3>
+                    <p className="text-body-sm text-vv-textMuted">{benefit.description}</p>
+                  </div>
+                </FadeInView>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Process Steps */}
-      <section className="py-12 bg-white">
-        <div className="container mx-auto px-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <h2 className="text-2xl font-bold text-center mb-10">
-              <span className="text-gray-900">Quy trình </span>
-              <span className="text-orange-500">hợp tác</span>
-            </h2>
-            <div className="grid md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <h2 className="text-display-md text-ink text-center mb-10">Quy trình hợp tác</h2>
+          </FadeInView>
+          <FadeInView direction="up" delay={0.1}>
+            <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 tablet:grid-cols-4">
               {steps.map((step, index) => (
-                <div key={index} className="text-center relative">
-                  <div className="w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg shadow-sm">
+                <div key={step.step} className="relative text-center">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-vv-orange text-on-primary font-bold text-lg shadow-card">
                     {step.step}
                   </div>
                   {index < steps.length - 1 && (
-                    <ArrowRight className="hidden md:block absolute top-8 -right-3 w-6 h-6 text-orange-300" />
+                    <ArrowRight className="absolute -right-3 top-8 hidden h-6 w-6 text-vv-textMuted tablet:block" />
                   )}
-                  <h3 className="font-semibold text-gray-900 mb-1">{step.title}</h3>
-                  <p className="text-sm text-gray-600">{step.description}</p>
+                  <h3 className="text-title-md text-ink mb-1">{step.title}</h3>
+                  <p className="text-body-sm text-vv-textMuted">{step.description}</p>
                 </div>
               ))}
             </div>
-          </motion.div>
+          </FadeInView>
         </div>
       </section>
 
       {/* Registration Form */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Card className="border border-gray-100 shadow-sm">
-                <CardContent className="p-8">
-                  <div className="text-center mb-8">
-                    <Building2 className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-                    <h2 className="text-2xl font-bold text-gray-900">Đăng ký hợp tác</h2>
-                    <p className="text-gray-600 mt-2">
-                      Điền thông tin để bắt đầu hợp tác cùng <BrandWordmark className="mx-1" />
-                    </p>
+      <section>
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <div className="mx-auto max-w-2xl">
+            <FadeInView direction="up">
+              <div className="rounded-md border border-hairline bg-canvas p-8 shadow-card">
+                <div className="mb-8 text-center">
+                  <Building2 className="mx-auto mb-4 h-8 w-8 text-ink" aria-hidden />
+                  <h2 className="text-display-md text-ink">Đăng ký hợp tác</h2>
+                  <p className="mt-2 text-body-md text-vv-textMuted">
+                    Điền thông tin để bắt đầu hợp tác cùng Vun Vén.
+                  </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid grid-cols-1 gap-5 tablet:grid-cols-2">
+                    <div>
+                      <label className="block text-body-sm text-ink mb-2">Tên công ty *</label>
+                      <Input
+                        name="companyName"
+                        value={formData.companyName}
+                        onChange={handleChange}
+                        placeholder="Công ty ABC"
+                        required
+                        className="h-12 rounded-sm border-hairline"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-body-sm text-ink mb-2">Website</label>
+                      <Input
+                        name="website"
+                        value={formData.website}
+                        onChange={handleChange}
+                        placeholder="https://example.com"
+                        className="h-12 rounded-sm border-hairline"
+                      />
+                    </div>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="grid md:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Tên công ty *</label>
-                        <Input
-                          name="companyName"
-                          value={formData.companyName}
-                          onChange={handleChange}
-                          placeholder="Công ty ABC"
-                          required
-                          className="rounded-xl"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Website</label>
-                        <Input
-                          name="website"
-                          value={formData.website}
-                          onChange={handleChange}
-                          placeholder="https://example.com"
-                          className="rounded-xl"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Người liên hệ *</label>
-                        <Input
-                          name="contactName"
-                          value={formData.contactName}
-                          onChange={handleChange}
-                          placeholder="Nguyễn Văn A"
-                          required
-                          className="rounded-xl"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Số điện thoại *</label>
-                        <Input
-                          name="phone"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          placeholder="0901 234 567"
-                          required
-                          className="rounded-xl"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="grid grid-cols-1 gap-5 tablet:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                      <label className="block text-body-sm text-ink mb-2">Người liên hệ *</label>
                       <Input
-                        type="email"
-                        name="email"
-                        value={formData.email}
+                        name="contactName"
+                        value={formData.contactName}
                         onChange={handleChange}
-                        placeholder="email@company.com"
+                        placeholder="Nguyễn Văn A"
                         required
-                        className="rounded-xl"
+                        className="h-12 rounded-sm border-hairline"
                       />
                     </div>
-
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Ghi chú thêm</label>
-                      <textarea
-                        name="message"
-                        value={formData.message}
+                      <label className="block text-body-sm text-ink mb-2">Số điện thoại *</label>
+                      <Input
+                        name="phone"
+                        value={formData.phone}
                         onChange={handleChange}
-                        placeholder="Mô tả về công ty và mong muốn hợp tác..."
-                        rows={4}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all resize-none"
+                        placeholder="0901 234 567"
+                        required
+                        className="h-12 rounded-sm border-hairline"
                       />
                     </div>
+                  </div>
 
-                    {error && (
-                      <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm">
-                        {error}
-                      </div>
+                  <div>
+                    <label className="block text-body-sm text-ink mb-2">Email *</label>
+                    <Input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="email@company.com"
+                      required
+                      className="h-12 rounded-sm border-hairline"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-body-sm text-ink mb-2">Ghi chú thêm</label>
+                    <textarea
+                      name="message"
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Mô tả về công ty và mong muốn hợp tác..."
+                      rows={4}
+                      className="w-full rounded-sm border border-hairline bg-canvas px-4 py-3 text-ink transition-colors focus:border-ink focus:outline-none focus:ring-0 resize-none"
+                    />
+                  </div>
+
+                  {error && (
+                    <div className="rounded-sm border border-hairline bg-surface-soft p-4 text-body-sm text-vv-orange">
+                      {error}
+                    </div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    variant="pill"
+                    className="w-full"
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center gap-2">
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-on-primary/30 border-t-on-primary" />
+                        Đang gửi...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <Send className="h-5 w-5" />
+                        Gửi đăng ký
+                      </span>
                     )}
-
-                    <Button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full h-12 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 rounded-xl text-base font-medium"
-                    >
-                      {isSubmitting ? (
-                        <span className="flex items-center gap-2">
-                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          Đang gửi...
-                        </span>
-                      ) : (
-                        <span className="flex items-center gap-2">
-                          <Send className="w-5 h-5" />
-                          Gửi đăng ký
-                        </span>
-                      )}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </motion.div>
+                  </Button>
+                </form>
+              </div>
+            </FadeInView>
           </div>
         </div>
       </section>

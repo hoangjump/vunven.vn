@@ -26,6 +26,9 @@ export class Merchant {
   @Column({ name: 'logo_url', type: 'varchar', length: 255, nullable: true })
   logoUrl: string | null;
 
+  @Column({ name: 'cover_image_url', type: 'varchar', length: 500, nullable: true })
+  coverImageUrl: string | null;
+
   @Column({ type: 'text', nullable: true })
   description: string | null;
 

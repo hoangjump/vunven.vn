@@ -1,12 +1,18 @@
+'use client';
+
 import { CashbackTransaction, TransactionStatus } from '@/types';
 import { formatDate, formatCurrency, formatXu } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 import {
-  ClockIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  BanknotesIcon,
-  ShoppingBagIcon,
-} from '@heroicons/react/24/outline';
+  Clock,
+  CheckCircle,
+  XCircle,
+  Banknote,
+  ShoppingBag,
+  Store,
+  Calendar,
+  Layers,
+} from 'lucide-react';
 
 interface TransactionListProps {
   transactions: CashbackTransaction[];
@@ -14,54 +20,36 @@ interface TransactionListProps {
 
 const statusConfig: Record<
   TransactionStatus,
-  { 
-    label: string; 
-    bgColor: string; 
-    textColor: string;
-    borderColor: string;
-    icon: typeof ClockIcon;
-    iconColor: string;
+  {
+    label: string;
+    badgeVariant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning';
+    icon: typeof Clock;
   }
 > = {
   pending: {
-    label: 'Đang chờ',
-    bgColor: 'bg-amber-50',
-    textColor: 'text-amber-700',
-    borderColor: 'border-amber-200',
-    icon: ClockIcon,
-    iconColor: 'text-amber-500',
+    label: 'Chờ gạo về',
+    badgeVariant: 'warning',
+    icon: Clock,
   },
   confirmed: {
     label: 'Đã xác nhận',
-    bgColor: 'bg-blue-50',
-    textColor: 'text-blue-700',
-    borderColor: 'border-blue-200',
-    icon: CheckCircleIcon,
-    iconColor: 'text-blue-500',
+    badgeVariant: 'default',
+    icon: CheckCircle,
   },
   approved: {
-    label: 'Đã duyệt',
-    bgColor: 'bg-emerald-50',
-    textColor: 'text-emerald-700',
-    borderColor: 'border-emerald-200',
-    icon: CheckCircleIcon,
-    iconColor: 'text-emerald-500',
+    label: 'Có thể gom',
+    badgeVariant: 'success',
+    icon: CheckCircle,
   },
   rejected: {
-    label: 'Từ chối',
-    bgColor: 'bg-red-50',
-    textColor: 'text-red-700',
-    borderColor: 'border-red-200',
-    icon: XCircleIcon,
-    iconColor: 'text-red-500',
+    label: 'Không hợp lệ',
+    badgeVariant: 'destructive',
+    icon: XCircle,
   },
   paid: {
-    label: 'Đã thanh toán',
-    bgColor: 'bg-purple-50',
-    textColor: 'text-purple-700',
-    borderColor: 'border-purple-200',
-    icon: BanknotesIcon,
-    iconColor: 'text-purple-500',
+    label: 'Đã xử lý',
+    badgeVariant: 'success',
+    icon: Banknote,
   },
 };
 
@@ -69,88 +57,117 @@ export function TransactionList({ transactions }: TransactionListProps) {
   if (transactions.length === 0) {
     return (
       <div className="text-center py-16">
-        <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <ShoppingBagIcon className="w-10 h-10 text-gray-400" />
+        <div className="w-16 h-16 bg-surface-soft rounded-full flex items-center justify-center mx-auto mb-4">
+          <ShoppingBag className="w-8 h-8 text-vv-textMuted" />
         </div>
-        <h3 className="font-semibold text-gray-900 mb-2">Chưa có giao dịch</h3>
-        <p className="text-gray-500">Bắt đầu mua sắm để nhận hạt gạo thưởng!</p>
+        <h3 className="text-title-md text-ink mb-2">Chưa có giao dịch</h3>
+        <p className="text-body-sm text-vv-textMuted">
+          Bắt đầu mua sắm để nhận hạt gạo thưởng!
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="divide-y divide-gray-100">
-      {transactions.map((tx, index) => {
+    <div className="divide-y divide-hairline">
+      {transactions.map((tx) => {
         const status = statusConfig[tx.status];
         const StatusIcon = status.icon;
-        
+
+        // Parse orderId: format "orderSn_itemId_modelId"
+        const orderParts = tx.orderId?.split('_') || [];
+        const baseOrderSn = orderParts[0] || tx.orderId;
+        const modelId = orderParts.length >= 3 ? orderParts[orderParts.length - 1] : null;
+        const sameOrderItems = transactions.filter(
+          (t) => t.orderId?.split('_')[0] === baseOrderSn
+        );
+        const isGroupedOrder = sameOrderItems.length >= 2;
+        const groupIndex = isGroupedOrder ? sameOrderItems.indexOf(tx) : -1;
+        const isFirstInGroup = groupIndex === 0;
+
         return (
           <div
             key={tx.transactionId}
-            className="p-5 hover:bg-gray-50/50 transition-all duration-200 group"
-            style={{ animationDelay: `${index * 50}ms` }}
+            className="flex items-center gap-3 py-4 px-1 transition-colors hover:bg-surface-soft md:gap-4"
           >
-            <div className="flex items-center gap-4">
-              {/* Merchant Logo */}
-              <div className="relative">
-                <div className="w-14 h-14 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl 
-                                flex items-center justify-center shadow-sm group-hover:shadow-md 
-                                transition-shadow duration-200 overflow-hidden">
-                  {tx.merchant?.logoUrl ? (
-                    <img 
-                      src={tx.merchant.logoUrl} 
-                      alt={tx.merchant.merchantName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-bold text-xl text-gray-500">
-                      {tx.merchant?.merchantName?.charAt(0) || '?'}
+            {/* Merchant Logo */}
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-sm border border-hairline bg-surface-soft md:h-11 md:w-11">
+              {tx.merchant?.logoUrl ? (
+                <img
+                  src={tx.merchant.logoUrl}
+                  alt={tx.merchant.merchantName}
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                    (e.target as HTMLImageElement).parentElement!.querySelector(
+                      '.fallback-icon'
+                    )?.classList.remove('hidden');
+                  }}
+                />
+              ) : null}
+              <Store
+                className={`fallback-icon h-5 w-5 text-vv-textMuted ${tx.merchant?.logoUrl ? 'hidden' : ''}`}
+              />
+            </div>
+
+            {/* Transaction Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <h4 className="max-w-[200px] truncate text-body-sm font-semibold text-ink md:max-w-none md:text-body-md">
+                  {tx.itemName || tx.merchant?.merchantName || 'Cửa hàng'}
+                </h4>
+                {isGroupedOrder && isFirstInGroup && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-surface-soft px-1.5 py-0.5 text-[10px] font-medium text-vv-textMuted">
+                    <Layers className="h-2.5 w-2.5" />
+                    {sameOrderItems.length} SP
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-body-sm text-vv-textMuted">
+                <span className="hidden md:flex items-center gap-1">
+                  <Store className="h-3.5 w-3.5" />
+                  {tx.merchant?.merchantName || 'Shopee'}
+                </span>
+                <span className="hidden md:inline text-hairline">·</span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                  {formatDate(tx.purchaseDate)}
+                </span>
+                {baseOrderSn && (
+                  <>
+                    <span className="text-hairline">·</span>
+                    <span className="font-mono text-[11px] text-vv-textMuted">
+                      #{baseOrderSn}
                     </span>
-                  )}
-                </div>
-                {/* Status indicator dot */}
-                <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full ${status.bgColor} 
-                                 border-2 border-white shadow-sm flex items-center justify-center`}>
-                  <StatusIcon className={`w-3 h-3 ${status.iconColor}`} />
-                </div>
+                  </>
+                )}
               </div>
-
-              {/* Transaction Info */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-semibold text-gray-900 truncate">
-                    {tx.itemName || tx.merchant?.merchantName || 'Cửa hàng'}
-                  </h4>
-                  <span className={`flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 
-                                    rounded-full text-xs font-medium border
-                                    ${status.bgColor} ${status.textColor} ${status.borderColor}`}>
-                    <StatusIcon className="w-3 h-3" />
-                    {status.label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <span className="text-gray-500">
-                    {tx.merchant?.merchantName || 'Shopee'}
-                  </span>
-                  <span className="text-gray-300">•</span>
-                  <span className="text-gray-400">
-                    {formatDate(tx.purchaseDate)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Amount */}
-              <div className="text-right flex-shrink-0">
-                <div className="flex items-center justify-end gap-1 mb-1">
-                  <span className="text-lg font-bold bg-gradient-to-r from-primary-600 to-purple-600 
-                                   bg-clip-text text-transparent">
-                    +{formatXu(tx.cashbackAmount)}
-                  </span>
-                </div>
-                <p className="text-sm text-gray-500">
-                  từ <span className="font-medium">{formatCurrency(tx.orderAmount)}</span>
+              {tx.status === 'pending' && tx.estimatedApproveDate && (
+                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-vv-orange">
+                  <Clock className="h-3 w-3" />
+                  Dự kiến duyệt:{' '}
+                  {new Date(tx.estimatedApproveDate).toLocaleDateString('vi-VN')}
                 </p>
-              </div>
+              )}
+            </div>
+
+            {/* Amount + Status */}
+            <div className="flex-shrink-0 text-right">
+              <p className="text-body-md font-bold text-vv-sprout">
+                +{formatXu(tx.cashbackAmount)}
+              </p>
+              <Badge
+                variant={status.badgeVariant}
+                className="mt-0.5 inline-flex items-center gap-0.5 rounded-full px-2 py-0 text-[11px]"
+              >
+                <StatusIcon className="h-2.5 w-2.5" />
+                {status.label}
+              </Badge>
+              {tx.orderAmount && (
+                <p className="mt-0.5 text-[11px] text-vv-textMuted">
+                  từ {formatCurrency(tx.orderAmount)}
+                </p>
+              )}
             </div>
           </div>
         );

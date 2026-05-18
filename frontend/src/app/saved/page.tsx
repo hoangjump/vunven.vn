@@ -306,43 +306,37 @@ export default function SavedPage() {
 
   /* ===== Render ===== */
   return (
-    <div className="min-h-screen vv-cookpad-page">
-      <div className="mx-auto max-w-7xl px-4 py-6 space-y-5">
+    <div className="min-h-screen bg-canvas text-ink">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 space-y-5">
         {/* Header */}
-        <div className="overflow-hidden rounded-[2rem] border border-vv-border bg-white p-5 shadow-sm shadow-[rgba(45,33,24,0.06)] md:p-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-vv-cream px-3 py-1 text-xs font-bold text-vv-soil">
-                <ShoppingBag className="h-3.5 w-3.5" />
-                Kho vun vén của bạn
-              </p>
-              <h1 className="text-3xl font-black tracking-tight text-gray-950 md:text-4xl">
-                Sản phẩm đã lưu & bộ sưu tập
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm text-gray-600">
-                Giữ lại món muốn mua, gom thành danh sách và quay lại săn hạt gạo khi giá đẹp.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-vv-border bg-vv-cream text-sm shadow-sm">
-            <div className="border-r border-gray-100 px-4 py-2">
-              <p className="text-xs text-gray-500">Sản phẩm</p>
-              <p className="font-semibold text-gray-950">{totalProducts}</p>
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="text-display-lg text-ink">
+              Sản phẩm đã lưu
+            </h1>
+            <p className="mt-2 max-w-2xl text-body-md text-vv-textMuted">
+              Giữ lại món muốn mua, gom thành danh sách và quay lại săn hạt gạo khi giá đẹp.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 overflow-hidden rounded-md border border-hairline bg-surface-soft text-sm">
+            <div className="border-r border-hairline px-4 py-2">
+              <p className="text-caption text-vv-textMuted">Sản phẩm</p>
+              <p className="text-title-md text-ink">{totalProducts}</p>
             </div>
             <div className="px-4 py-2">
-              <p className="text-xs text-gray-500">Bộ sưu tập</p>
-              <p className="font-semibold text-gray-950">{collections.length}</p>
+              <p className="text-caption text-vv-textMuted">Bộ sưu tập</p>
+              <p className="text-title-md text-ink">{collections.length}</p>
             </div>
           </div>
         </div>
-        </div>
 
         {(productsError || collectionsError) && (
-          <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-md border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
             <p className="font-semibold">Có lỗi khi tải dữ liệu đã lưu.</p>
             <p className="mt-1">{productsError || collectionsError}</p>
             <button
               onClick={() => { fetchProducts(); fetchCollections(); }}
-              className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-600 shadow-sm"
+              className="mt-2 rounded-full bg-canvas px-3 py-1.5 text-xs font-bold text-red-600 shadow-card"
             >
               Thử tải lại
             </button>
@@ -351,13 +345,13 @@ export default function SavedPage() {
 
         {/* ===== MOBILE TABS (lg:hidden) ===== */}
         <div className="lg:hidden">
-          <div className="flex gap-2 p-1 bg-white rounded-2xl shadow-sm border border-gray-100 mb-4">
+          <div className="flex gap-2 p-1 bg-canvas rounded-md shadow-card border border-hairline mb-4">
             <button
               onClick={() => setTab('products')}
-              className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2.5 px-4 rounded-sm text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                 tab === 'products'
-                  ? 'bg-vv-orange text-white shadow-md'
-                  : 'text-gray-500'
+                  ? 'bg-vv-orange text-on-primary shadow-card'
+                  : 'text-vv-textMuted'
               }`}
             >
               <Package className="w-4 h-4" />
@@ -365,10 +359,10 @@ export default function SavedPage() {
             </button>
             <button
               onClick={() => setTab('collections')}
-              className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2.5 px-4 rounded-sm text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                 tab === 'collections'
-                  ? 'bg-vv-orange text-white shadow-md'
-                  : 'text-gray-500'
+                  ? 'bg-vv-orange text-on-primary shadow-card'
+                  : 'text-vv-textMuted'
               }`}
             >
               <FolderOpen className="w-4 h-4" />
@@ -385,10 +379,10 @@ export default function SavedPage() {
                   <button
                     key={p}
                     onClick={() => { setFilterPlatform(p); setProductPage(1); }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+                    className={`px-3.5 py-1.5 rounded-full text-button-sm font-medium transition-all whitespace-nowrap ${
                       filterPlatform === p
-                        ? 'bg-orange-500 text-white shadow-sm'
-                        : 'bg-white border border-gray-200 text-gray-600'
+                        ? 'bg-vv-orange text-on-primary shadow-card'
+                        : 'bg-canvas border border-hairline text-vv-textMuted'
                     }`}
                   >
                     {p ? (platformStyle[p]?.label || p) : 'Tất cả'}
@@ -397,24 +391,24 @@ export default function SavedPage() {
               </div>
 
               {loadingProducts ? (
-                <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-gray-300" /></div>
+                <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-vv-textMuted" /></div>
               ) : products.length === 0 ? (
-                <div className="text-center py-12 text-gray-400 bg-white rounded-2xl border border-gray-100">
+                <div className="text-center py-12 text-vv-textMuted bg-canvas rounded-md border border-hairline">
                   <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                  <p className="font-medium text-gray-600">Chưa có sản phẩm nào</p>
+                  <p className="font-medium text-ink">Chưa có sản phẩm nào</p>
                   <p className="text-sm mt-1">Tạo link nhận hạt gạo để tự động lưu</p>
                 </div>
               ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm divide-y divide-gray-50">
+                <div className="bg-canvas rounded-md border border-hairline shadow-card divide-y divide-hairline">
                   {products.map((p) => {
                     const ps = platformStyle[p.platform] || platformStyle.shopee;
                     return (
                       <div key={p.id} className="flex items-center gap-3 px-3 py-2.5">
                         {/* Thumbnail */}
                         {p.imageUrl ? (
-                          <img src={p.imageUrl} alt={p.name} className="w-12 h-12 rounded-xl object-cover flex-shrink-0 bg-gray-100" />
+                          <img src={p.imageUrl} alt={p.name} className="w-12 h-12 rounded-sm object-cover flex-shrink-0 bg-surface-soft" />
                         ) : (
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${ps.bg}`}>
+                          <div className={`w-12 h-12 rounded-sm flex items-center justify-center flex-shrink-0 ${ps.bg}`}>
                             <Package className="w-5 h-5" />
                           </div>
                         )}
@@ -426,18 +420,18 @@ export default function SavedPage() {
                                 value={editName}
                                 onChange={(e) => setEditName(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleRename(p.id)}
-                                className="flex-1 text-sm border rounded-lg px-2 py-1 focus:ring-1 focus:ring-orange-300 outline-none"
+                                className="flex-1 text-sm border border-hairline rounded-sm px-2 py-1 focus:ring-1 focus:ring-vv-orange outline-none"
                                 autoFocus
                               />
-                              <button onClick={() => handleRename(p.id)} className="text-green-500"><Check className="w-4 h-4" /></button>
-                              <button onClick={() => setEditingId(null)} className="text-gray-400"><X className="w-4 h-4" /></button>
+                              <button onClick={() => handleRename(p.id)} className="text-vv-sprout"><Check className="w-4 h-4" /></button>
+                              <button onClick={() => setEditingId(null)} className="text-vv-textMuted"><X className="w-4 h-4" /></button>
                             </div>
                           ) : (
                             <>
-                              <p className="text-sm font-medium text-gray-800 truncate">{p.name || 'Sản phẩm'}</p>
+                              <p className="text-sm font-medium text-ink truncate">{p.name || 'Sản phẩm'}</p>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${ps.bg} ${ps.text}`}>{ps.label}</span>
-                                <span className="text-[11px] text-gray-400">{new Date(p.createdAt).toLocaleDateString('vi-VN')}</span>
+                                <span className="text-[11px] text-vv-textMuted">{new Date(p.createdAt).toLocaleDateString('vi-VN')}</span>
                               </div>
                             </>
                           )}
@@ -453,7 +447,7 @@ export default function SavedPage() {
                               setMobileMenuId(p.id);
                             }
                           }}
-                          className="p-2 -mr-1 rounded-xl text-gray-400 active:bg-gray-100 flex-shrink-0"
+                        className="p-2 -mr-1 rounded-full text-vv-textMuted active:bg-surface-soft flex-shrink-0"
                         >
                           <MoreHorizontal className="w-5 h-5" />
                         </button>
@@ -462,29 +456,29 @@ export default function SavedPage() {
                         {mobileMenuId === p.id && menuPos && (
                           <>
                             <div className="fixed inset-0 z-[9998]" onClick={() => { setMobileMenuId(null); setMenuPos(null); }} />
-                            <div className="fixed z-[9999] w-48 bg-white rounded-xl shadow-lg shadow-black/10 border border-gray-100 overflow-hidden" style={{ top: menuPos.top, right: menuPos.right }}>
+                            <div className="fixed z-[9999] w-48 bg-canvas rounded-md shadow-card border border-hairline overflow-hidden" style={{ top: menuPos.top, right: menuPos.right }}>
                               <button
                                 onClick={() => { setEditingId(p.id); setEditName(p.name || ''); setMobileMenuId(null); setMenuPos(null); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-[13px] text-gray-700 active:bg-gray-50"
+                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-[13px] text-ink active:bg-surface-soft"
                               >
-                                <Pencil className="w-4 h-4 text-gray-400" /> Đổi tên
+                                <Pencil className="w-4 h-4 text-vv-textMuted" /> Đổi tên
                               </button>
                               <button
                                 onClick={() => { setAddingProductId(p.id); setMobileMenuId(null); setMenuPos(null); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-[13px] text-gray-700 active:bg-gray-50"
+                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-[13px] text-ink active:bg-surface-soft"
                               >
-                                <FolderOpen className="w-4 h-4 text-gray-400" /> Thêm vào bộ sưu tập
+                                <FolderOpen className="w-4 h-4 text-vv-textMuted" /> Thêm vào bộ sưu tập
                               </button>
                               <a
                                 href={p.affiliateUrl || p.productUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => { setMobileMenuId(null); setMenuPos(null); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-[13px] text-gray-700 active:bg-gray-50"
+                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-[13px] text-ink active:bg-surface-soft"
                               >
-                                <ExternalLink className="w-4 h-4 text-gray-400" /> Mở sản phẩm
+                                <ExternalLink className="w-4 h-4 text-vv-textMuted" /> Mở sản phẩm
                               </a>
-                              <div className="h-px bg-gray-100 mx-2" />
+                              <div className="h-px bg-hairline mx-2" />
                               <button
                                 onClick={() => { handleDeleteProduct(p.id); setMobileMenuId(null); setMenuPos(null); }}
                                 className="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-[13px] text-red-500 active:bg-red-50"
@@ -503,9 +497,9 @@ export default function SavedPage() {
               {/* Pagination */}
               {totalProducts > 10 && (
                 <div className="flex justify-center items-center gap-2 pt-2">
-                  <button onClick={() => setProductPage((p) => Math.max(1, p - 1))} disabled={productPage === 1} className="px-4 py-2 text-sm rounded-xl border disabled:opacity-30">← Trước</button>
-                  <span className="px-3 py-2 text-sm text-gray-500">Trang {productPage}</span>
-                  <button onClick={() => setProductPage((p) => p + 1)} disabled={products.length < 10} className="px-4 py-2 text-sm rounded-xl border disabled:opacity-30">Sau →</button>
+                  <button onClick={() => setProductPage((p) => Math.max(1, p - 1))} disabled={productPage === 1} className="px-4 py-2 text-sm rounded-full border border-hairline disabled:opacity-30">← Trước</button>
+                  <span className="px-3 py-2 text-sm text-vv-textMuted">Trang {productPage}</span>
+                  <button onClick={() => setProductPage((p) => p + 1)} disabled={products.length < 10} className="px-4 py-2 text-sm rounded-full border border-hairline disabled:opacity-30">Sau →</button>
                 </div>
               )}
             </div>
@@ -516,50 +510,50 @@ export default function SavedPage() {
             <div className="space-y-3">
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="w-full py-3 border-2 border-dashed border-orange-300 rounded-2xl text-orange-500 font-medium text-sm flex items-center justify-center gap-2"
+                className="w-full py-3 border-2 border-dashed border-vv-orange rounded-md text-vv-orange font-medium text-sm flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" /> Tạo bộ sưu tập mới
               </button>
 
               {loadingCollections ? (
-                <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-gray-300" /></div>
+                <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-vv-textMuted" /></div>
               ) : collections.length === 0 ? (
-                <div className="text-center py-12 text-gray-400 bg-white rounded-2xl border border-gray-100">
+                <div className="text-center py-12 text-vv-textMuted bg-canvas rounded-md border border-hairline">
                   <FolderOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                  <p className="font-medium text-gray-600">Chưa có bộ sưu tập</p>
+                  <p className="font-medium text-ink">Chưa có bộ sưu tập</p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {collections.map((c) => (
-                    <div key={c.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm">
+                    <div key={c.id} className="bg-canvas rounded-md border border-hairline shadow-card">
                       <div className="p-3.5 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-                          <FolderOpen className="w-5 h-5 text-orange-500" />
+                        <div className="w-10 h-10 rounded-sm bg-vv-cream flex items-center justify-center flex-shrink-0">
+                          <FolderOpen className="w-5 h-5 text-vv-orange" />
                         </div>
                         <div
                           className="flex-1 min-w-0 cursor-pointer"
                           onClick={() => selectedCollection?.id === c.id ? setSelectedCollection(null) : loadCollectionDetail(c.id)}
                         >
                           <div className="flex items-center gap-2">
-                            <h3 className="font-semibold text-gray-800 truncate">{c.title}</h3>
+                            <h3 className="font-semibold text-ink truncate">{c.title}</h3>
                             <button
                               onClick={(e) => { e.stopPropagation(); toggleVisibility(c.id, c.isPublic); }}
-                              className={`flex-shrink-0 ${c.isPublic ? 'text-green-500' : 'text-gray-400'}`}
+                              className={`flex-shrink-0 ${c.isPublic ? 'text-vv-sprout' : 'text-vv-textMuted'}`}
                             >
                               {c.isPublic ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                             </button>
                           </div>
-                          <p className="text-xs text-gray-400 mt-0.5">{(c as any).itemCount ?? 0} sản phẩm · {c.viewCount} lượt xem</p>
+                          <p className="text-xs text-vv-textMuted mt-0.5">{(c as any).itemCount ?? 0} sản phẩm · {c.viewCount} lượt xem</p>
                         </div>
                         {/* Actions */}
                         <div className="flex items-center gap-0.5 flex-shrink-0">
-                          <button onClick={() => copyShareLink(c.slug)} className="p-1.5 text-gray-400 active:text-green-500">
-                            {copiedSlug === c.slug ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
+                          <button onClick={() => copyShareLink(c.slug)} className="p-1.5 text-vv-textMuted active:text-vv-sprout">
+                            {copiedSlug === c.slug ? <Check className="w-4 h-4 text-vv-sprout" /> : <Share2 className="w-4 h-4" />}
                           </button>
-                          <Link href={`/c/${c.slug}`} target="_blank" className="p-1.5 text-gray-400 active:text-blue-500">
+                          <Link href={`/c/${c.slug}`} target="_blank" className="p-1.5 text-vv-textMuted active:text-blue-500">
                             <ExternalLink className="w-4 h-4" />
                           </Link>
-                          <button onClick={() => handleDeleteCollection(c.id)} className="p-1.5 text-gray-400 active:text-red-500">
+                          <button onClick={() => handleDeleteCollection(c.id)} className="p-1.5 text-vv-textMuted active:text-red-500">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -567,26 +561,26 @@ export default function SavedPage() {
 
                       {/* Expanded detail */}
                       {selectedCollection?.id === c.id && (
-                        <div className="border-t border-gray-100 p-3 bg-gray-50/50">
+                        <div className="border-t border-hairline p-3 bg-surface-soft">
                           {loadingDetail ? (
-                            <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin mx-auto text-gray-400" /></div>
+                            <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin mx-auto text-vv-textMuted" /></div>
                           ) : !selectedCollection.items?.length ? (
-                            <p className="text-sm text-gray-400 text-center py-4">Chưa có sản phẩm</p>
+                            <p className="text-sm text-vv-textMuted text-center py-4">Chưa có sản phẩm</p>
                           ) : (
                             <div className="grid grid-cols-3 gap-2">
                               {selectedCollection.items.map((item) => (
-                                <div key={item.id} className="bg-white rounded-xl overflow-hidden border border-gray-100 group relative">
-                                  <div className="aspect-square bg-gray-50">
+                                <div key={item.id} className="bg-canvas rounded-sm overflow-hidden border border-hairline group relative">
+                                  <div className="aspect-square bg-surface-soft">
                                     {item.savedProduct.imageUrl ? (
                                       <img src={item.savedProduct.imageUrl} alt={item.savedProduct.name || 'Sản phẩm đã lưu'} className="w-full h-full object-cover" />
                                     ) : (
-                                      <div className="w-full h-full flex items-center justify-center"><Package className="w-5 h-5 text-gray-200" /></div>
+                                      <div className="w-full h-full flex items-center justify-center"><Package className="w-5 h-5 text-vv-textMuted" /></div>
                                     )}
                                   </div>
-                                  <button onClick={() => handleRemoveItem(c.id, item.id)} className="absolute top-1 right-1 p-1 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-red-500">
+                                  <button onClick={() => handleRemoveItem(c.id, item.id)} className="absolute top-1 right-1 p-1 rounded-full bg-black/50 text-on-primary opacity-0 group-hover:opacity-100 hover:bg-red-500">
                                     <X className="w-3 h-3" />
                                   </button>
-                                  <p className="p-1.5 text-[11px] text-gray-600 line-clamp-2">{item.savedProduct.name}</p>
+                                  <p className="p-1.5 text-[11px] text-vv-textMuted line-clamp-2">{item.savedProduct.name}</p>
                                 </div>
                               ))}
                             </div>
@@ -607,7 +601,7 @@ export default function SavedPage() {
           {/* LEFT: Products */}
           <div className="space-y-4">
             {/* Drag hint */}
-            <p className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500">
+            <p className="flex items-center gap-2 rounded-sm border border-hairline bg-canvas px-3 py-2 text-xs text-vv-textMuted">
               <GripVertical className="w-3.5 h-3.5" />
               Kéo thả sản phẩm vào bộ sưu tập bên phải để thêm nhanh
             </p>
@@ -618,10 +612,10 @@ export default function SavedPage() {
                 <button
                   key={p}
                   onClick={() => { setFilterPlatform(p); setProductPage(1); }}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  className={`px-4 py-2 rounded-full text-button-sm font-medium transition-all ${
                     filterPlatform === p
-                      ? 'bg-orange-500 text-white shadow-sm'
-                      : 'bg-white border border-gray-200 text-gray-600 hover:border-orange-200 hover:bg-orange-50'
+                      ? 'bg-vv-orange text-on-primary shadow-card'
+                      : 'bg-canvas border border-hairline text-vv-textMuted hover:border-vv-orange hover:bg-vv-cream'
                   }`}
                 >
                   {p ? (platformStyle[p]?.label || p) : 'Tất cả'}
@@ -630,15 +624,15 @@ export default function SavedPage() {
             </div>
 
             {loadingProducts ? (
-              <div className="text-center py-16 text-gray-400"><Loader2 className="w-8 h-8 animate-spin mx-auto mb-3" /><p className="text-sm">Đang tải...</p></div>
+              <div className="text-center py-16 text-vv-textMuted"><Loader2 className="w-8 h-8 animate-spin mx-auto mb-3" /><p className="text-sm">Đang tải...</p></div>
             ) : products.length === 0 ? (
-              <div className="rounded-xl border border-gray-200 bg-white py-16 text-center text-gray-400">
+              <div className="rounded-md border border-hairline bg-canvas py-16 text-center text-vv-textMuted">
                 <Package className="mx-auto mb-4 h-10 w-10 opacity-30" />
-                <p className="font-medium text-gray-600">Chưa có sản phẩm nào</p>
+                <p className="font-medium text-ink">Chưa có sản phẩm nào</p>
                 <p className="text-sm mt-1">Tạo link nhận hạt gạo để tự động lưu sản phẩm</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-4 desktop:grid-cols-4">
                 {products.map((p) => {
                   const ps = platformStyle[p.platform] || platformStyle.shopee;
                   return (
@@ -647,45 +641,45 @@ export default function SavedPage() {
                       draggable
                       onDragStart={(e) => onDragStart(e, p.id)}
                       onDragEnd={onDragEnd}
-                      className={`group cursor-grab overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:border-gray-300 active:cursor-grabbing ${
-                        draggingProductId === p.id ? 'opacity-50 ring-2 ring-orange-300 scale-[0.97]' : ''
+                      className={`group cursor-grab overflow-hidden rounded-md border border-hairline bg-canvas shadow-card transition-all hover:border-hairline active:cursor-grabbing ${
+                        draggingProductId === p.id ? 'opacity-50 ring-2 ring-vv-orange scale-[0.97]' : ''
                       }`}
                     >
-                      <div className="relative aspect-[4/3] bg-gray-50">
-                        <div className="absolute top-2 right-2 z-10 p-1 rounded bg-black/30 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="relative aspect-[4/3] bg-surface-soft">
+                        <div className="absolute top-2 right-2 z-10 p-1 rounded bg-black/30 text-on-primary opacity-0 group-hover:opacity-100 transition-opacity">
                           <GripVertical className="w-3.5 h-3.5" />
                         </div>
                         {p.imageUrl ? (
                           <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center"><Package className="w-10 h-10 text-gray-200" /></div>
+                          <div className="w-full h-full flex items-center justify-center"><Package className="w-10 h-10 text-vv-textMuted" /></div>
                         )}
-                        <span className={`absolute left-2.5 top-2.5 rounded-md px-2 py-1 text-[11px] font-bold shadow-sm ${ps.bg} ${ps.text}`}>{ps.label}</span>
+                        <span className={`absolute left-2.5 top-2.5 rounded-sm px-2 py-1 text-[11px] font-bold shadow-card ${ps.bg} ${ps.text}`}>{ps.label}</span>
                       </div>
                       <div className="p-3">
                         {editingId === p.id ? (
                           <div className="flex gap-2 mb-2">
-                            <input value={editName} onChange={(e) => setEditName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleRename(p.id)} className="flex-1 text-sm border rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-orange-300 outline-none" autoFocus />
-                            <button onClick={() => handleRename(p.id)} className="p-1.5 rounded-lg bg-green-50 text-green-600"><Check className="w-4 h-4" /></button>
-                            <button onClick={() => setEditingId(null)} className="p-1.5 rounded-lg bg-gray-100 text-gray-500"><X className="w-4 h-4" /></button>
+                            <input value={editName} onChange={(e) => setEditName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleRename(p.id)} className="flex-1 text-sm border border-hairline rounded-sm px-2 py-1.5 focus:ring-2 focus:ring-vv-orange outline-none" autoFocus />
+                            <button onClick={() => handleRename(p.id)} className="p-1.5 rounded-sm bg-vv-sproutSoft text-vv-sprout"><Check className="w-4 h-4" /></button>
+                            <button onClick={() => setEditingId(null)} className="p-1.5 rounded-sm bg-surface-soft text-vv-textMuted"><X className="w-4 h-4" /></button>
                           </div>
                         ) : (
-                          <p className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-tight text-gray-800">{p.name}</p>
+                          <p className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-tight text-ink">{p.name}</p>
                         )}
-                        <div className="flex items-center gap-0.5 mt-2 pt-2 border-t border-gray-100">
-                          <div className="flex items-center rounded-lg bg-gray-50 p-0.5">
-                            <button onClick={() => { setEditingId(p.id); setEditName(p.name || ''); }} className="p-1.5 rounded-md hover:bg-white hover:shadow-sm text-gray-400 hover:text-gray-600 transition-all" title="Đổi tên"><Pencil className="w-3.5 h-3.5" /></button>
-                            <button onClick={() => setAddingProductId(addingProductId === p.id ? null : p.id)} className={`p-1.5 rounded-md transition-all ${addingProductId === p.id ? 'bg-orange-100 text-orange-600 shadow-sm' : 'hover:bg-white hover:shadow-sm text-gray-400 hover:text-orange-500'}`} title="Thêm BST"><FolderOpen className="w-3.5 h-3.5" /></button>
-                            <a href={p.affiliateUrl || p.productUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md hover:bg-white hover:shadow-sm text-gray-400 hover:text-blue-500 transition-all" title="Mở link"><ExternalLink className="w-3.5 h-3.5" /></a>
-                            <button onClick={() => handleDeleteProduct(p.id)} className="p-1.5 rounded-md hover:bg-white hover:shadow-sm text-gray-400 hover:text-red-500 transition-all" title="Xóa"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <div className="flex items-center gap-0.5 mt-2 pt-2 border-t border-hairline">
+                          <div className="flex items-center rounded-sm bg-surface-soft p-0.5">
+                            <button onClick={() => { setEditingId(p.id); setEditName(p.name || ''); }} className="p-1.5 rounded-xs hover:bg-canvas hover:shadow-card text-vv-textMuted hover:text-ink transition-all" title="Đổi tên"><Pencil className="w-3.5 h-3.5" /></button>
+                            <button onClick={() => setAddingProductId(addingProductId === p.id ? null : p.id)} className={`p-1.5 rounded-xs transition-all ${addingProductId === p.id ? 'bg-vv-cream text-vv-orange shadow-card' : 'hover:bg-canvas hover:shadow-card text-vv-textMuted hover:text-vv-orange'}`} title="Thêm BST"><FolderOpen className="w-3.5 h-3.5" /></button>
+                            <a href={p.affiliateUrl || p.productUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-xs hover:bg-canvas hover:shadow-card text-vv-textMuted hover:text-blue-500 transition-all" title="Mở link"><ExternalLink className="w-3.5 h-3.5" /></a>
+                            <button onClick={() => handleDeleteProduct(p.id)} className="p-1.5 rounded-xs hover:bg-canvas hover:shadow-card text-vv-textMuted hover:text-red-500 transition-all" title="Xóa"><Trash2 className="w-3.5 h-3.5" /></button>
                           </div>
                           {/* Desktop dropdown for add-to-collection */}
                           {addingProductId === p.id && (
-                            <div className="absolute left-0 top-full mt-1 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-20 w-48">
+                            <div className="absolute left-0 top-full mt-1 bg-canvas rounded-md shadow-card border border-hairline py-1 z-20 w-48">
                               {collections.length === 0 ? (
-                                <p className="px-3 py-2 text-xs text-gray-400">Chưa có bộ sưu tập</p>
+                                <p className="px-3 py-2 text-xs text-vv-textMuted">Chưa có bộ sưu tập</p>
                               ) : collections.map((c) => (
-                                <button key={c.id} onClick={() => handleAddToCollection(c.id, p.id)} className="w-full text-left px-3 py-2 text-sm hover:bg-orange-50 truncate">{c.title}</button>
+                                <button key={c.id} onClick={() => handleAddToCollection(c.id, p.id)} className="w-full text-left px-3 py-2 text-sm hover:bg-vv-cream truncate text-ink">{c.title}</button>
                               ))}
                             </div>
                           )}
@@ -700,36 +694,36 @@ export default function SavedPage() {
             {/* Pagination */}
             {totalProducts > 10 && (
               <div className="flex justify-center items-center gap-3 pt-4">
-                <button onClick={() => setProductPage((p) => Math.max(1, p - 1))} disabled={productPage === 1} className="px-5 py-2.5 text-sm font-medium rounded-xl border border-gray-200 disabled:opacity-30 hover:bg-gray-50 transition-colors">← Trước</button>
-                <span className="px-4 py-2.5 text-sm text-gray-500 bg-gray-50 rounded-xl">Trang {productPage}</span>
-                <button onClick={() => setProductPage((p) => p + 1)} disabled={products.length < 10} className="px-5 py-2.5 text-sm font-medium rounded-xl border border-gray-200 disabled:opacity-30 hover:bg-gray-50 transition-colors">Sau →</button>
+                <button onClick={() => setProductPage((p) => Math.max(1, p - 1))} disabled={productPage === 1} className="px-5 py-2.5 text-sm font-medium rounded-full border border-hairline disabled:opacity-30 hover:bg-surface-soft transition-colors">← Trước</button>
+                <span className="px-4 py-2.5 text-sm text-vv-textMuted bg-surface-soft rounded-full">Trang {productPage}</span>
+                <button onClick={() => setProductPage((p) => p + 1)} disabled={products.length < 10} className="px-5 py-2.5 text-sm font-medium rounded-full border border-hairline disabled:opacity-30 hover:bg-surface-soft transition-colors">Sau →</button>
               </div>
             )}
           </div>
 
           {/* RIGHT: Collections sidebar */}
           <div className="sticky top-6 self-start space-y-3">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-600 uppercase tracking-wider">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-vv-textMuted uppercase tracking-wider">
               <FolderOpen className="w-4 h-4" />
               Bộ sưu tập ({collections.length})
             </h2>
 
             {draggingProductId && (
-              <div className="flex items-center gap-2 text-xs text-orange-600 bg-orange-100 border border-orange-200 rounded-lg px-3 py-2 animate-pulse">
+              <div className="flex items-center gap-2 text-xs text-vv-orange bg-vv-cream border border-vv-orange rounded-sm px-3 py-2 animate-pulse">
                 <Package className="w-3.5 h-3.5" /> Thả vào bộ sưu tập bên dưới!
               </div>
             )}
 
-            <button onClick={() => setShowCreateModal(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-orange-300 bg-white py-3 text-sm font-medium text-orange-500 transition-colors hover:bg-orange-50">
+            <button onClick={() => setShowCreateModal(true)} className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-vv-orange bg-canvas py-3 text-sm font-medium text-vv-orange transition-colors hover:bg-vv-cream">
               <Plus className="w-4 h-4" /> Tạo bộ sưu tập mới
             </button>
 
             {loadingCollections ? (
-              <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-gray-300" /></div>
+              <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-vv-textMuted" /></div>
             ) : collections.length === 0 ? (
-              <div className="rounded-xl border border-gray-200 bg-white py-12 text-center text-gray-400">
+              <div className="rounded-md border border-hairline bg-canvas py-12 text-center text-vv-textMuted">
                 <FolderOpen className="mx-auto mb-3 h-10 w-10 opacity-30" />
-                <p className="font-medium">Chưa có bộ sưu tập</p>
+                <p className="font-medium text-ink">Chưa có bộ sưu tập</p>
               </div>
             ) : (
               <div className="grid gap-3">
@@ -739,34 +733,34 @@ export default function SavedPage() {
                     onDragOver={(e) => onDragOver(e, c.id)}
                     onDragLeave={onDragLeave}
                     onDrop={(e) => onDrop(e, c.id)}
-                    className={`rounded-xl bg-white p-4 shadow-sm transition-all ${
+                    className={`rounded-md bg-canvas p-4 shadow-card transition-all ${
                       dragOverCollectionId === c.id
-                        ? 'border-2 border-orange-400 bg-orange-50 shadow-md scale-[1.02]'
-                        : 'border border-gray-100 hover:shadow-md'
+                        ? 'border-2 border-vv-orange bg-vv-cream shadow-card scale-[1.02]'
+                        : 'border border-hairline hover:shadow-card'
                     }`}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1 min-w-0 cursor-pointer" onClick={() => selectedCollection?.id === c.id ? setSelectedCollection(null) : loadCollectionDetail(c.id)}>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-gray-800 truncate">{c.title}</h3>
-                          <button onClick={(e) => { e.stopPropagation(); toggleVisibility(c.id, c.isPublic); }} className={`flex-shrink-0 ${c.isPublic ? 'text-green-500' : 'text-gray-400'}`}>
+                          <h3 className="font-semibold text-ink truncate">{c.title}</h3>
+                          <button onClick={(e) => { e.stopPropagation(); toggleVisibility(c.id, c.isPublic); }} className={`flex-shrink-0 ${c.isPublic ? 'text-vv-sprout' : 'text-vv-textMuted'}`}>
                             {c.isPublic ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                           </button>
                         </div>
-                        {c.description && <p className="text-xs text-gray-500 mt-0.5 truncate">{c.description}</p>}
-                        <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-400">
+                        {c.description && <p className="text-xs text-vv-textMuted mt-0.5 truncate">{c.description}</p>}
+                        <div className="flex items-center gap-3 mt-1.5 text-xs text-vv-textMuted">
                           <span>{(c as any).itemCount ?? 0} sản phẩm</span>
                           <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {c.viewCount}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-0.5 flex-shrink-0 ml-2">
-                        <button onClick={() => copyShareLink(c.slug)} className="p-1.5 rounded-lg hover:bg-green-50 text-gray-400 hover:text-green-600">
-                          {copiedSlug === c.slug ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
+                        <button onClick={() => copyShareLink(c.slug)} className="p-1.5 rounded-sm hover:bg-vv-sproutSoft text-vv-textMuted hover:text-vv-sprout">
+                          {copiedSlug === c.slug ? <Check className="w-4 h-4 text-vv-sprout" /> : <Share2 className="w-4 h-4" />}
                         </button>
-                        <Link href={`/c/${c.slug}`} target="_blank" className="p-1.5 rounded-lg hover:bg-blue-50 text-gray-400 hover:text-blue-500">
+                        <Link href={`/c/${c.slug}`} target="_blank" className="p-1.5 rounded-sm hover:bg-blue-50 text-vv-textMuted hover:text-blue-500">
                           <ExternalLink className="w-4 h-4" />
                         </Link>
-                        <button onClick={() => handleDeleteCollection(c.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500">
+                        <button onClick={() => handleDeleteCollection(c.id)} className="p-1.5 rounded-sm hover:bg-red-50 text-vv-textMuted hover:text-red-500">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -774,26 +768,26 @@ export default function SavedPage() {
 
                     {/* Expanded detail */}
                     {selectedCollection?.id === c.id && (
-                      <div className="mt-3 pt-3 border-t border-gray-100">
+                      <div className="mt-3 pt-3 border-t border-hairline">
                         {loadingDetail ? (
-                          <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin mx-auto text-gray-400" /></div>
+                          <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin mx-auto text-vv-textMuted" /></div>
                         ) : !selectedCollection.items?.length ? (
-                          <p className="text-sm text-gray-400 text-center py-4">Chưa có sản phẩm. Kéo thả từ bên trái để thêm.</p>
+                          <p className="text-sm text-vv-textMuted text-center py-4">Chưa có sản phẩm. Kéo thả từ bên trái để thêm.</p>
                         ) : (
                           <div className="grid grid-cols-2 gap-2">
                             {selectedCollection.items.map((item) => (
-                              <div key={item.id} className="rounded-xl bg-gray-50 overflow-hidden border border-gray-100 group">
-                                <div className="relative aspect-[3/2] bg-gray-100">
+                              <div key={item.id} className="rounded-sm bg-surface-soft overflow-hidden border border-hairline group">
+                                <div className="relative aspect-[3/2] bg-surface-soft">
                                   {item.savedProduct.imageUrl ? (
                                     <img src={item.savedProduct.imageUrl} alt={item.savedProduct.name || 'Sản phẩm đã lưu'} className="w-full h-full object-cover" />
                                   ) : (
-                                    <div className="w-full h-full flex items-center justify-center"><Package className="w-5 h-5 text-gray-200" /></div>
+                                    <div className="w-full h-full flex items-center justify-center"><Package className="w-5 h-5 text-vv-textMuted" /></div>
                                   )}
-                                  <button onClick={() => handleRemoveItem(c.id, item.id)} className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 hover:bg-red-500">
+                                  <button onClick={() => handleRemoveItem(c.id, item.id)} className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/40 text-on-primary opacity-0 group-hover:opacity-100 hover:bg-red-500">
                                     <X className="w-3 h-3" />
                                   </button>
                                 </div>
-                                <p className="p-2 text-xs font-medium text-gray-700 line-clamp-2">{item.savedProduct.name}</p>
+                                <p className="p-2 text-xs font-medium text-ink line-clamp-2">{item.savedProduct.name}</p>
                               </div>
                             ))}
                           </div>
@@ -812,28 +806,28 @@ export default function SavedPage() {
           <div className="lg:hidden fixed inset-0 z-50">
             {/* Backdrop */}
             <div
-              className="absolute inset-0 bg-black/40"
+              className="absolute inset-0 bg-scrim"
               onClick={() => setAddingProductId(null)}
             />
             {/* Sheet */}
-            <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl max-h-[60vh] flex flex-col animate-in slide-in-from-bottom duration-200">
-              <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+            <div className="absolute bottom-0 left-0 right-0 bg-canvas rounded-t-lg shadow-card max-h-[60vh] flex flex-col animate-in slide-in-from-bottom duration-200">
+              <div className="p-4 border-b border-hairline flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-gray-800">Thêm vào bộ sưu tập</h3>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <h3 className="font-semibold text-ink">Thêm vào bộ sưu tập</h3>
+                  <p className="text-xs text-vv-textMuted mt-0.5">
                     {products.find((p) => p.id === addingProductId)?.name?.substring(0, 40)}...
                   </p>
                 </div>
                 <button
                   onClick={() => setAddingProductId(null)}
-                  className="p-1.5 rounded-full hover:bg-gray-100"
+                  className="p-1.5 rounded-full hover:bg-surface-soft"
                 >
-                  <X className="w-5 h-5 text-gray-400" />
+                  <X className="w-5 h-5 text-vv-textMuted" />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-2">
                 {collections.length === 0 ? (
-                  <div className="text-center py-8 text-gray-400">
+                  <div className="text-center py-8 text-vv-textMuted">
                     <FolderOpen className="w-8 h-8 mx-auto mb-2 opacity-30" />
                     <p className="text-sm">Chưa có bộ sưu tập</p>
                   </div>
@@ -842,24 +836,24 @@ export default function SavedPage() {
                     <button
                       key={c.id}
                       onClick={() => handleAddToCollection(c.id, addingProductId)}
-                      className="w-full text-left px-4 py-3 rounded-xl hover:bg-orange-50 active:bg-orange-100 flex items-center gap-3 transition-colors"
+                      className="w-full text-left px-4 py-3 rounded-sm hover:bg-vv-cream active:bg-vv-cream flex items-center gap-3 transition-colors"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center flex-shrink-0">
-                        <FolderOpen className="w-5 h-5 text-orange-500" />
+                      <div className="w-10 h-10 rounded-sm bg-vv-cream flex items-center justify-center flex-shrink-0">
+                        <FolderOpen className="w-5 h-5 text-vv-orange" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-800 truncate">{c.title}</p>
-                        <p className="text-xs text-gray-400">{(c as any).itemCount ?? 0} sản phẩm</p>
+                        <p className="font-medium text-ink truncate">{c.title}</p>
+                        <p className="text-xs text-vv-textMuted">{(c as any).itemCount ?? 0} sản phẩm</p>
                       </div>
-                      <Plus className="w-4 h-4 text-gray-300" />
+                      <Plus className="w-4 h-4 text-vv-textMuted" />
                     </button>
                   ))
                 )}
               </div>
-              <div className="p-3 border-t border-gray-100">
+              <div className="p-3 border-t border-hairline">
                 <button
                   onClick={() => { setAddingProductId(null); setShowCreateModal(true); }}
-                  className="w-full py-2.5 border border-dashed border-orange-300 rounded-xl text-orange-500 font-medium text-sm hover:bg-orange-50 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 border border-dashed border-vv-orange rounded-md text-vv-orange font-medium text-sm hover:bg-vv-cream flex items-center justify-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   Tạo bộ sưu tập mới
@@ -871,40 +865,40 @@ export default function SavedPage() {
 
         {/* ===== CREATE COLLECTION MODAL ===== */}
         {showCreateModal && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
-              <h3 className="text-lg font-bold text-gray-800 mb-4">Tạo bộ sưu tập mới</h3>
+          <div className="fixed inset-0 bg-scrim flex items-center justify-center z-50 p-4">
+            <div className="bg-canvas rounded-md p-6 w-full max-w-md shadow-card">
+              <h3 className="text-lg font-bold text-ink mb-4">Tạo bộ sưu tập mới</h3>
               <div className="space-y-3">
                 <div>
-                  <label className="text-sm font-medium text-gray-700">Tên *</label>
+                  <label className="text-sm font-medium text-ink">Tên *</label>
                   <input
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="VD: Setup Gaming 2026"
-                    className="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-300 outline-none"
+                    className="w-full mt-1 px-3 py-2 border border-hairline rounded-sm text-sm focus:ring-2 focus:ring-vv-orange outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700">Mô tả</label>
+                  <label className="text-sm font-medium text-ink">Mô tả</label>
                   <textarea
                     value={newDesc}
                     onChange={(e) => setNewDesc(e.target.value)}
                     placeholder="Mô tả ngắn về bộ sưu tập..."
                     rows={2}
-                    className="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none"
+                    className="w-full mt-1 px-3 py-2 border border-hairline rounded-sm text-sm focus:ring-2 focus:ring-vv-orange outline-none resize-none"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700">
-                    Slug <span className="text-gray-400">(tùy chọn)</span>
+                  <label className="text-sm font-medium text-ink">
+                    Slug <span className="text-vv-textMuted">(tùy chọn)</span>
                   </label>
                   <div className="flex items-center mt-1">
-                    <span className="text-xs text-gray-400 mr-1">vunven.vn/c/</span>
+                    <span className="text-xs text-vv-textMuted mr-1">vunven.vn/c/</span>
                     <input
                       value={newSlug}
                       onChange={(e) => setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                       placeholder="setup-gaming"
-                      className="flex-1 px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-300 outline-none font-mono"
+                      className="flex-1 px-3 py-2 border border-hairline rounded-sm text-sm focus:ring-2 focus:ring-vv-orange outline-none font-mono"
                     />
                   </div>
                 </div>
@@ -912,14 +906,14 @@ export default function SavedPage() {
               <div className="flex gap-2 mt-5">
                 <button
                   onClick={() => setShowCreateModal(false)}
-                  className="flex-1 py-2.5 border rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50"
+                  className="flex-1 py-2.5 border border-hairline rounded-full text-sm font-medium text-ink hover:bg-surface-soft"
                 >
                   Hủy
                 </button>
                 <button
                   onClick={handleCreateCollection}
                   disabled={!newTitle.trim()}
-                  className="flex-1 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl text-sm font-medium hover:shadow-lg disabled:opacity-50 transition-all"
+                  className="flex-1 py-2.5 bg-vv-orange text-on-primary rounded-full text-sm font-medium hover:bg-vv-orangeHover disabled:opacity-50 transition-all"
                 >
                   Tạo
                 </button>

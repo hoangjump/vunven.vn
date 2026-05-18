@@ -159,7 +159,7 @@ export function MobileBottomNav() {
           damping: 30,
           mass: 0.8
         }}
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gray-100/80 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+        className="fixed bottom-0 left-0 right-0 z-30 border-t border-hairline-soft bg-canvas/92 shadow-card backdrop-blur-xl tablet:hidden [body[data-has-reservation-bar]_&]:hidden"
         style={{ 
           WebkitBackfaceVisibility: 'hidden',
           backfaceVisibility: 'hidden',
@@ -190,7 +190,7 @@ export function MobileBottomNav() {
               >
                 <motion.div
                   className={`flex flex-col items-center justify-center gap-0.5 transition-colors duration-200 ${
-                    isActive ? 'text-primary' : 'text-gray-400'
+                    isActive ? 'text-vv-orange' : 'text-vv-textMutedSoft'
                   }`}
                   whileTap={{ scale: 0.85 }}
                   transition={{ type: "spring", stiffness: 400, damping: 17 }}
@@ -198,8 +198,8 @@ export function MobileBottomNav() {
                   {/* Icon container with animated background */}
                   <motion.div 
                     className="relative p-1.5 rounded-xl"
-                    animate={{ 
-                      backgroundColor: isActive ? 'rgba(234, 88, 12, 0.12)' : 'transparent',
+                    animate={{
+                      backgroundColor: isActive ? 'rgba(244, 123, 32, 0.12)' : 'transparent',
                     }}
                     transition={{ duration: 0.2 }}
                   >
@@ -219,14 +219,14 @@ export function MobileBottomNav() {
                           initial={{ scale: 0, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           exit={{ scale: 0, opacity: 0 }}
-                          className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
+                          className="absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-vv-orange"
                         />
                       )}
                     </AnimatePresence>
                   </motion.div>
                   
                   <span className={`text-[10px] leading-tight ${
-                    isActive ? 'font-semibold text-primary' : 'font-medium text-gray-500'
+                    isActive ? 'font-semibold text-vv-orange' : 'font-medium text-vv-textMuted'
                   }`}>
                     {item.label}
                   </span>

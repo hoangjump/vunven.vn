@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Trophy, Target, ChevronRight, Gift, Star, Medal, Ticket } from 'lucide-react';
+import { Trophy, Target, ChevronRight, Gift, Ticket } from 'lucide-react';
 import Link from 'next/link';
 import DailyCheckinMini from '@/components/DailyCheckinMini';
 import { useAuthStore } from '@/lib/store';
+import { FadeInView } from '@/components/ui/fade-in-view';
+import { Button } from '@/components/ui/button';
 import api from '@/lib/api';
 
 interface Mission {
@@ -79,149 +81,158 @@ export default function VoucherPageClient() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white px-4 pt-12 pb-6">
-        <h1 className="text-2xl font-bold">Voucher & Nhiệm vụ</h1>
-        <p className="text-orange-100 text-sm mt-1">Điểm danh, hoàn thành nhiệm vụ, nhận hạt gạo thưởng</p>
-      </div>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Page Header */}
+      <section className="border-b border-hairline bg-canvas py-10 tablet:py-12">
+        <div className="mx-auto max-w-[1280px] px-4">
+          <h1 className="text-display-xl text-ink mb-2">Voucher & Nhiệm vụ</h1>
+          <p className="text-body-md text-vv-textMuted">
+            Điểm danh, hoàn thành nhiệm vụ, nhận hạt gạo thưởng
+          </p>
+        </div>
+      </section>
 
-      <div className="px-4 -mt-3 space-y-4">
+      <div className="mx-auto max-w-[1280px] px-4 py-8 space-y-6">
         {/* Section 1: Điểm danh */}
-        {isAuthenticated && (
-          <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-            <DailyCheckinMini />
-          </div>
-        )}
-
-        {!isAuthenticated && (
-          <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
-            <Target className="h-10 w-10 text-orange-500 mx-auto mb-3" />
-            <h3 className="font-semibold text-lg">Điểm danh nhận hạt gạo</h3>
-            <p className="text-gray-500 text-sm mt-1 mb-4">Đăng nhập để điểm danh và nhận hạt gạo mỗi ngày</p>
-            <Link
-              href="/login"
-              className="inline-block bg-orange-500 text-white px-6 py-2.5 rounded-xl font-medium text-sm hover:bg-orange-600 transition"
-            >
-              Đăng nhập
-            </Link>
-          </div>
-        )}
+        <FadeInView>
+          {isAuthenticated ? (
+            <div className="rounded-md border border-hairline bg-canvas shadow-card overflow-hidden">
+              <DailyCheckinMini />
+            </div>
+          ) : (
+            <div className="rounded-md border border-hairline bg-canvas p-8 text-center">
+              <Target className="h-10 w-10 text-vv-textMuted mx-auto mb-3" />
+              <h3 className="text-title-md text-ink">Điểm danh nhận hạt gạo</h3>
+              <p className="text-body-sm text-vv-textMuted mt-1 mb-4">
+                Đăng nhập để điểm danh và nhận hạt gạo mỗi ngày
+              </p>
+              <Button variant="primary" size="md" className="rounded-full" asChild>
+                <Link href="/login">Đăng nhập</Link>
+              </Button>
+            </div>
+          )}
+        </FadeInView>
 
         {/* Section 2: Nhiệm vụ mở rộng */}
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Gift className="h-5 w-5 text-orange-500" />
-              <h2 className="font-semibold text-lg">Nhiệm vụ mở rộng</h2>
+        <FadeInView delay={0.1}>
+          <div className="rounded-md border border-hairline bg-canvas p-5 tablet:p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-title-md text-ink flex items-center gap-2">
+                <Gift className="h-5 w-5 text-[var(--vv-primary)]" />
+                Nhiệm vụ mở rộng
+              </h2>
+              <Link
+                href="/dashboard/missions"
+                className="text-body-sm text-[var(--vv-primary)] font-medium flex items-center gap-1 hover:underline"
+              >
+                Xem tất cả <ChevronRight className="h-4 w-4" />
+              </Link>
             </div>
-            <Link
-              href="/dashboard/missions"
-              className="text-orange-500 text-sm font-medium flex items-center gap-1 hover:underline"
-            >
-              Xem tất cả <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
 
-          {loadingMissions ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-16 bg-gray-100 rounded-xl animate-pulse" />
-              ))}
-            </div>
-          ) : missions.length === 0 ? (
-            <p className="text-gray-400 text-sm text-center py-6">Chưa có nhiệm vụ nào</p>
-          ) : (
-            <div className="space-y-2">
-              {missions.slice(0, 5).map((mission) => (
-                <Link
-                  key={mission.missionId}
-                  href="/dashboard/missions"
-                  className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-orange-50 transition group"
-                >
-                  <span className="text-2xl">{categoryIcon(mission.category)}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm truncate">{mission.title}</p>
-                    <p className="text-gray-500 text-xs truncate">{mission.description}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-orange-500 font-bold text-sm">+{mission.rewardXu} hạt gạo</p>
-                    {mission.userStatus === 'completed' ? (
-                      <span className="text-xs text-green-600 font-medium">Hoàn thành</span>
-                    ) : (
-                      <span className="text-xs text-gray-400 group-hover:text-orange-500 transition">Làm →</span>
-                    )}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+            {loadingMissions ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="h-16 bg-surface-soft rounded-md animate-pulse" />
+                ))}
+              </div>
+            ) : missions.length === 0 ? (
+              <p className="text-body-sm text-vv-textMuted text-center py-8">Chưa có nhiệm vụ nào</p>
+            ) : (
+              <div className="space-y-2">
+                {missions.slice(0, 5).map((mission) => (
+                  <Link
+                    key={mission.missionId}
+                    href="/dashboard/missions"
+                    className="flex items-center gap-3 p-3 rounded-md hover:bg-surface-soft transition group"
+                  >
+                    <span className="text-2xl">{categoryIcon(mission.category)}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-body-sm font-medium text-ink truncate">{mission.title}</p>
+                      <p className="text-body-sm text-vv-textMuted truncate">{mission.description}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-body-sm text-[var(--vv-primary)] font-semibold">+{mission.rewardXu} hạt gạo</p>
+                      {mission.userStatus === 'completed' ? (
+                        <span className="text-body-sm text-[var(--vv-success)] font-medium">Hoàn thành</span>
+                      ) : (
+                        <span className="text-body-sm text-vv-textMuted group-hover:text-[var(--vv-primary)] transition">Làm →</span>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </FadeInView>
 
         {/* Section 3: Bảng xếp hạng */}
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-yellow-500" />
-              <h2 className="font-semibold text-lg">Bảng xếp hạng</h2>
+        <FadeInView delay={0.2}>
+          <div className="rounded-md border border-hairline bg-canvas p-5 tablet:p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-title-md text-ink flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-[var(--vv-primary)]" />
+                Bảng xếp hạng
+              </h2>
+              <Link
+                href="/rank"
+                className="text-body-sm text-[var(--vv-primary)] font-medium flex items-center gap-1 hover:underline"
+              >
+                Xem tất cả <ChevronRight className="h-4 w-4" />
+              </Link>
             </div>
-            <Link
-              href="/rank"
-              className="text-orange-500 text-sm font-medium flex items-center gap-1 hover:underline"
-            >
-              Xem tất cả <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
 
-          {loadingRank ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-12 bg-gray-100 rounded-xl animate-pulse" />
-              ))}
-            </div>
-          ) : topUsers.length === 0 ? (
-            <p className="text-gray-400 text-sm text-center py-6">Chưa có dữ liệu xếp hạng</p>
-          ) : (
-            <div className="space-y-1">
-              {topUsers.slice(0, 10).map((user, index) => (
-                <div
-                  key={user.userId}
-                  className={`flex items-center gap-3 p-3 rounded-xl ${
-                    index < 3 ? 'bg-yellow-50' : 'bg-gray-50'
-                  }`}
-                >
-                  <span className={`text-lg font-bold w-8 text-center ${
-                    index < 3 ? '' : 'text-gray-400 text-sm'
-                  }`}>
-                    {rankMedal(index)}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm truncate">{user.fullName}</p>
-                    <p className="text-gray-500 text-xs">{user.totalOrders} đơn hàng</p>
+            {loadingRank ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="h-12 bg-surface-soft rounded-md animate-pulse" />
+                ))}
+              </div>
+            ) : topUsers.length === 0 ? (
+              <p className="text-body-sm text-vv-textMuted text-center py-8">Chưa có dữ liệu xếp hạng</p>
+            ) : (
+              <div className="space-y-1">
+                {topUsers.slice(0, 10).map((user, index) => (
+                  <div
+                    key={user.userId}
+                    className={`flex items-center gap-3 p-3 rounded-md ${
+                      index < 3 ? 'bg-surface-soft' : ''
+                    }`}
+                  >
+                    <span className={`text-body-md font-semibold w-8 text-center ${
+                      index < 3 ? 'text-[var(--vv-primary)]' : 'text-vv-textMuted'
+                    }`}>
+                      {rankMedal(index)}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-body-sm font-medium text-ink truncate">{user.fullName}</p>
+                      <p className="text-body-sm text-vv-textMuted">{user.totalOrders} đơn hàng</p>
+                    </div>
+                    <p className="text-body-sm text-[var(--vv-primary)] font-semibold shrink-0">
+                      {Number(user.coinBalance).toLocaleString('vi-VN')} hạt gạo
+                    </p>
                   </div>
-                  <p className="text-orange-500 font-bold text-sm shrink-0">
-                    {Number(user.coinBalance).toLocaleString('vi-VN')} hạt gạo
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </FadeInView>
 
         {/* Section 4: Link đến Mã giảm giá */}
-        <Link
-          href="/coupons"
-          className="flex items-center gap-4 bg-white rounded-2xl shadow-sm p-4 hover:bg-orange-50 transition group"
-        >
-          <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-            <Ticket className="h-6 w-6 text-orange-500" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-semibold">Mã giảm giá hot</h3>
-            <p className="text-gray-500 text-sm">Shopee, Lazada, TikTok Shop</p>
-          </div>
-          <ChevronRight className="h-5 w-5 text-gray-400 group-hover:text-orange-500 transition" />
-        </Link>
+        <FadeInView delay={0.3}>
+          <Link
+            href="/coupons"
+            className="flex items-center gap-4 rounded-md border border-hairline bg-canvas p-5 hover:shadow-card transition group"
+          >
+            <div className="w-12 h-12 bg-surface-soft rounded-md flex items-center justify-center">
+              <Ticket className="h-6 w-6 text-[var(--vv-primary)]" />
+            </div>
+            <div className="flex-1">
+              <h3 className="text-title-md text-ink">Mã giảm giá hot</h3>
+              <p className="text-body-sm text-vv-textMuted">Shopee, Lazada, TikTok Shop</p>
+            </div>
+            <ChevronRight className="h-5 w-5 text-vv-textMuted group-hover:text-[var(--vv-primary)] transition" />
+          </Link>
+        </FadeInView>
       </div>
     </div>
   );

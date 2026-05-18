@@ -5,13 +5,17 @@ import { useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth.store';
 import { getApiBaseUrl } from '@/lib/utils';
 import { Loader2, AlertCircle, QrCode, Copy, Check, Clock, Banknote } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { TextInput } from '@/components/ui/text-input';
+import { ReservationCard } from '@/components/ui/reservation-card';
+import { FadeInView } from '@/components/ui/fade-in-view';
 
 const API_URL = getApiBaseUrl();
 
 function PageLoading() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="h-10 w-10 border-4 border-orange-600 border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen bg-canvas flex items-center justify-center">
+      <div className="h-10 w-10 border-4 border-vv-orange border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -41,7 +45,6 @@ function PaymentContent() {
 
   const suggestedAmounts = [50000, 100000, 200000, 500000, 1000000];
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
@@ -49,11 +52,10 @@ function PaymentContent() {
     };
   }, []);
 
-  // Load existing payment from ?orderCode= param
   useEffect(() => {
     const orderCode = searchParams.get('orderCode');
     if (!orderCode) { setLoadingOrder(false); return; }
-    if (!accessToken) return; // Wait for auth hydration
+    if (!accessToken) return;
 
     const loadExisting = async () => {
       try {
@@ -88,6 +90,7 @@ function PaymentContent() {
     };
 
     loadExisting();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, accessToken]);
 
   const handleCreatePayment = async () => {
@@ -119,7 +122,7 @@ function PaymentContent() {
       if (data.orderCode && data.qrUrl) {
         setPayment(data);
         startPolling(data.orderCode);
-        startTimer(120 * 60); // 2 hours
+        startTimer(120 * 60);
       } else {
         setError(data.message || 'Không thể tạo thanh toán');
       }
@@ -130,7 +133,6 @@ function PaymentContent() {
     }
   };
 
-  // Poll payment status every 3s
   const startPolling = (orderCode: string) => {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
@@ -148,7 +150,6 @@ function PaymentContent() {
     }, 3000);
   };
 
-  // Countdown timer
   const startTimer = (seconds: number) => {
     setTimeLeft(seconds);
     if (timerRef.current) clearInterval(timerRef.current);
@@ -176,17 +177,20 @@ function PaymentContent() {
     return `${m}:${sec.toString().padStart(2, '0')}`;
   };
 
+  // UNAUTHENTICATED
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
-          <AlertCircle className="h-16 w-16 text-orange-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Cần đăng nhập</h1>
-          <p className="text-gray-600 mb-6">Vui lòng đăng nhập để thực hiện thanh toán</p>
-          <a href="/login?redirect=/payment" className="inline-block px-6 py-3 bg-orange-600 text-white font-semibold rounded-xl hover:bg-orange-700 transition-colors">
-            Đăng nhập ngay
-          </a>
-        </div>
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <FadeInView>
+          <div className="bg-canvas rounded-md shadow-card border border-hairline p-8 max-w-[480px] w-full text-center">
+            <AlertCircle className="h-12 w-12 text-vv-orange mx-auto mb-4" />
+            <h1 className="text-display-md text-ink mb-2">Cần đăng nhập</h1>
+            <p className="text-body-md text-vv-textMuted mb-6">Vui lòng đăng nhập để thực hiện thanh toán</p>
+            <Button variant="primary" size="md" className="w-full" asChild>
+              <a href="/login?redirect=/payment">Đăng nhập ngay</a>
+            </Button>
+          </div>
+        </FadeInView>
       </div>
     );
   }
@@ -194,18 +198,22 @@ function PaymentContent() {
   // SUCCESS SCREEN
   if (paid) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Check className="h-10 w-10 text-green-600" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <FadeInView>
+          <div className="bg-canvas rounded-md shadow-card border border-hairline p-8 max-w-[480px] w-full text-center">
+            <div className="w-16 h-16 bg-surface-soft rounded-full flex items-center justify-center mx-auto mb-4">
+              <Check className="h-8 w-8 text-vv-success" />
+            </div>
+            <h1 className="text-display-md text-ink mb-2">Thanh toán thành công! 🎉</h1>
+            <p className="text-body-md text-vv-textMuted mb-1">
+              Số tiền: <strong className="text-ink">{payment?.amount.toLocaleString('vi-VN')}đ</strong>
+            </p>
+            <p className="text-body-sm text-vv-textMuted mb-6">Mã: {payment?.orderCode}</p>
+            <Button variant="primary" size="md" className="w-full" asChild>
+              <a href="/dashboard">Về Dashboard</a>
+            </Button>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Thanh toán thành công! 🎉</h1>
-          <p className="text-gray-600 mb-2">Số tiền: <strong className="text-orange-600">{payment?.amount.toLocaleString('vi-VN')}đ</strong></p>
-          <p className="text-gray-500 text-sm mb-6">Mã: {payment?.orderCode}</p>
-          <a href="/dashboard" className="inline-block px-6 py-3 bg-orange-600 text-white font-semibold rounded-xl hover:bg-orange-700 transition-colors">
-            Về Dashboard
-          </a>
-        </div>
+        </FadeInView>
       </div>
     );
   }
@@ -213,81 +221,97 @@ function PaymentContent() {
   // QR TRANSFER SCREEN
   if (payment) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="bg-gradient-to-b from-orange-600 to-orange-500 text-white">
-          <div className="max-w-lg mx-auto px-4 py-8 text-center">
-            <QrCode className="h-8 w-8 mx-auto mb-2 text-orange-200" />
-            <h1 className="text-2xl font-bold">Chuyển khoản ngân hàng</h1>
-            <p className="text-orange-100 text-sm mt-1">Quét QR hoặc chuyển khoản thủ công</p>
-          </div>
-        </div>
-
-        <div className="max-w-lg mx-auto px-4 -mt-4 pb-12">
-          <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-            {/* QR Code */}
-            <div className="p-6 text-center border-b border-gray-100">
-              <img
-                src={payment.qrUrl}
-                alt="QR Thanh toán"
-                className="w-56 h-56 mx-auto rounded-xl border border-gray-200"
-              />
-              <p className="text-sm text-gray-500 mt-3">Quét mã QR bằng app ngân hàng</p>
+      <div className="min-h-screen bg-canvas py-8">
+        <div className="max-w-[480px] mx-auto px-4 space-y-6">
+          <FadeInView>
+            {/* Price prominent */}
+            <div className="text-center mb-2">
+              <QrCode className="h-6 w-6 mx-auto mb-2 text-vv-textMuted" />
+              <p className="text-display-md text-ink">{payment.amount.toLocaleString('vi-VN')}đ</p>
+              <p className="text-body-sm text-vv-textMuted mt-1">Chuyển khoản ngân hàng</p>
             </div>
+          </FadeInView>
 
-            {/* Bank Info */}
-            <div className="p-6 space-y-3">
-              <InfoRow label="Ngân hàng" value={payment.bankInfo.bankName} />
-              <InfoRow
-                label="Số tài khoản"
-                value={payment.bankInfo.accountNumber}
-                copyable
-                copied={copied === 'acc'}
-                onCopy={() => copyToClipboard(payment.bankInfo.accountNumber, 'acc')}
-              />
-              <InfoRow label="Chủ tài khoản" value={payment.bankInfo.accountName} />
-              <InfoRow
-                label="Số tiền"
-                value={`${payment.amount.toLocaleString('vi-VN')}đ`}
-                copyable
-                copied={copied === 'amount'}
-                onCopy={() => copyToClipboard(String(payment.amount), 'amount')}
-                highlight
-              />
-              <InfoRow
-                label="Nội dung CK"
-                value={payment.transferContent}
-                copyable
-                copied={copied === 'content'}
-                onCopy={() => copyToClipboard(payment.transferContent, 'content')}
-                highlight
-                mono
-              />
-            </div>
+          <FadeInView delay={0.1}>
+            <div className="bg-canvas rounded-md shadow-card border border-hairline overflow-hidden">
+              {/* QR Code */}
+              <div className="p-6 text-center border-b border-hairline">
+                <img
+                  src={payment.qrUrl}
+                  alt="QR Thanh toán"
+                  className="w-56 h-56 mx-auto rounded-sm border border-hairline"
+                />
+                <p className="text-body-sm text-vv-textMuted mt-3">Quét mã QR bằng app ngân hàng</p>
+              </div>
 
-            {/* Status */}
-            <div className="px-6 pb-6">
-              <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 flex items-center gap-3">
-                <Loader2 className="h-5 w-5 animate-spin text-orange-600 flex-shrink-0" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-orange-800">Đang chờ chuyển khoản...</p>
-                  <p className="text-xs text-orange-600">Tự động xác nhận sau khi nhận tiền</p>
+              {/* Bank Info — stacked fields */}
+              <div className="p-6 space-y-3">
+                <InfoRow label="Ngân hàng" value={payment.bankInfo.bankName} />
+                <InfoRow
+                  label="Số tài khoản"
+                  value={payment.bankInfo.accountNumber}
+                  copyable
+                  copied={copied === 'acc'}
+                  onCopy={() => copyToClipboard(payment.bankInfo.accountNumber, 'acc')}
+                />
+                <InfoRow label="Chủ tài khoản" value={payment.bankInfo.accountName} />
+                <InfoRow
+                  label="Số tiền"
+                  value={`${payment.amount.toLocaleString('vi-VN')}đ`}
+                  copyable
+                  copied={copied === 'amount'}
+                  onCopy={() => copyToClipboard(String(payment.amount), 'amount')}
+                  highlight
+                />
+                <InfoRow
+                  label="Nội dung CK"
+                  value={payment.transferContent}
+                  copyable
+                  copied={copied === 'content'}
+                  onCopy={() => copyToClipboard(payment.transferContent, 'content')}
+                  highlight
+                  mono
+                />
+              </div>
+
+              {/* Fee breakdown */}
+              <div className="border-t border-hairline mx-6 pt-4 pb-6 space-y-2">
+                <div className="flex justify-between text-body-sm">
+                  <span className="text-vv-textMuted">Phí giao dịch</span>
+                  <span className="text-vv-success">Miễn phí</span>
                 </div>
-                {timeLeft > 0 && (
-                  <div className="flex items-center gap-1 text-orange-700">
-                    <Clock className="h-4 w-4" />
-                    <span className="text-sm font-mono font-medium">{formatTime(timeLeft)}</span>
-                  </div>
-                )}
+                <div className="flex justify-between text-body-sm">
+                  <span className="text-vv-textMuted">Thời gian xử lý</span>
+                  <span className="text-ink">Tự động</span>
+                </div>
               </div>
             </div>
+          </FadeInView>
 
-            {/* Warning */}
-            <div className="px-6 pb-6">
-              <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-600">
-                ⚠️ <strong>Quan trọng:</strong> Nội dung chuyển khoản phải chính xác <strong>{payment.transferContent}</strong> để hệ thống tự động xác nhận.
+          <FadeInView delay={0.2}>
+            {/* Status */}
+            <div className="bg-surface-soft border border-hairline rounded-sm p-4 flex items-center gap-3">
+              <Loader2 className="h-5 w-5 animate-spin text-vv-orange flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-caption text-ink">Đang chờ chuyển khoản...</p>
+                <p className="text-caption-sm text-vv-textMuted">Tự động xác nhận sau khi nhận tiền</p>
               </div>
+              {timeLeft > 0 && (
+                <div className="flex items-center gap-1 text-vv-textMuted">
+                  <Clock className="h-4 w-4" />
+                  <span className="text-caption font-mono">{formatTime(timeLeft)}</span>
+                </div>
+              )}
             </div>
-          </div>
+          </FadeInView>
+
+          <FadeInView delay={0.3}>
+            {/* Warning */}
+            <div className="bg-surface-soft border border-hairline rounded-sm p-3 text-caption-sm text-vv-textMuted">
+              ⚠️ <strong className="text-ink">Quan trọng:</strong> Nội dung chuyển khoản phải chính xác{' '}
+              <strong className="text-ink font-mono">{payment.transferContent}</strong> để hệ thống tự động xác nhận.
+            </div>
+          </FadeInView>
         </div>
       </div>
     );
@@ -296,105 +320,151 @@ function PaymentContent() {
   // Loading existing order
   if (loadingOrder) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-10 w-10 animate-spin text-orange-600 mx-auto mb-4" />
-          <p className="text-gray-600">Đang tải thông tin thanh toán...</p>
+          <Loader2 className="h-10 w-10 animate-spin text-vv-orange mx-auto mb-4" />
+          <p className="text-body-md text-vv-textMuted">Đang tải thông tin thanh toán...</p>
         </div>
       </div>
     );
   }
 
-  // CREATE PAYMENT FORM
+  // CREATE PAYMENT FORM — ReservationCard pattern
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-b from-orange-600 to-orange-500 text-white">
-        <div className="max-w-lg mx-auto px-4 py-12 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
-            <Banknote className="h-8 w-8 text-white" />
+    <div className="min-h-screen bg-canvas py-8">
+      <div className="max-w-[480px] mx-auto px-4 space-y-6">
+        <FadeInView>
+          {/* Header */}
+          <div className="text-center">
+            <Banknote className="h-6 w-6 mx-auto mb-2 text-vv-textMuted" />
+            <h1 className="text-display-md text-ink">Nạp Tiền</h1>
+            <p className="text-body-sm text-vv-textMuted mt-1">Chuyển khoản ngân hàng — xác nhận tự động</p>
           </div>
-          <h1 className="text-3xl font-bold mb-2">Nạp Tiền</h1>
-          <p className="text-orange-100">Chuyển khoản ngân hàng — xác nhận tự động</p>
-        </div>
-      </div>
+        </FadeInView>
 
-      <div className="max-w-lg mx-auto px-4 -mt-6 pb-12">
-        <div className="bg-white rounded-2xl shadow-lg p-6">
-          {/* Payment Type */}
-          <div className="flex gap-2 mb-6">
-            <button onClick={() => setPaymentType('NAP_TIEN')} className={`flex-1 py-3 px-4 rounded-xl font-medium transition-all ${paymentType === 'NAP_TIEN' ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-              💰 Nạp Tiền
-            </button>
-            <button onClick={() => setPaymentType('MUA_XU')} className={`flex-1 py-3 px-4 rounded-xl font-medium transition-all ${paymentType === 'MUA_XU' ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-              🪙 Mua hạt gạo
-            </button>
-          </div>
+        <FadeInView delay={0.1}>
+          {/* ReservationCard-style form */}
+          <div className="bg-canvas rounded-md shadow-card border border-hairline p-6 space-y-5">
+            {/* Price prominent */}
+            <div>
+              <p className="text-display-md text-ink">
+                {amount ? `${parseInt(amount).toLocaleString('vi-VN')}đ` : '0đ'}
+              </p>
+              <p className="text-body-sm text-vv-textMuted">
+                Số dư hiện tại: {(user?.balance || 0).toLocaleString('vi-VN')}đ
+              </p>
+            </div>
 
-          {/* Balance */}
-          <div className="bg-gray-50 rounded-xl p-4 mb-6 flex justify-between items-center">
-            <span className="text-gray-600">Số dư:</span>
-            <span className="text-2xl font-bold text-gray-900">{(user?.balance || 0).toLocaleString('vi-VN')}đ</span>
-          </div>
+            {/* Payment Type — stacked fields */}
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPaymentType('NAP_TIEN')}
+                className={`flex-1 h-12 px-4 rounded-sm text-button-md font-medium transition-colors ${
+                  paymentType === 'NAP_TIEN'
+                    ? 'bg-vv-orange text-on-primary'
+                    : 'bg-surface-soft text-ink border border-hairline hover:bg-surface-strong'
+                }`}
+              >
+                💰 Nạp Tiền
+              </button>
+              <button
+                onClick={() => setPaymentType('MUA_XU')}
+                className={`flex-1 h-12 px-4 rounded-sm text-button-md font-medium transition-colors ${
+                  paymentType === 'MUA_XU'
+                    ? 'bg-vv-orange text-on-primary'
+                    : 'bg-surface-soft text-ink border border-hairline hover:bg-surface-strong'
+                }`}
+              >
+                🪙 Mua hạt gạo
+              </button>
+            </div>
 
-          {/* Amount Input */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Số tiền (VNĐ)</label>
-            <input
+            {/* Amount Input */}
+            <TextInput
+              label="Số tiền (VNĐ)"
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="Nhập số tiền..."
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl text-lg font-semibold focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
+              error={error || undefined}
+              className="text-display-sm"
             />
-          </div>
 
-          {/* Suggested */}
-          <div className="grid grid-cols-5 gap-2 mb-6">
-            {suggestedAmounts.map((s) => (
-              <button key={s} onClick={() => setAmount(s.toString())} className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${amount === s.toString() ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-                {(s / 1000).toFixed(0)}K
-              </button>
-            ))}
-          </div>
-
-          {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" /><span>{error}</span>
+            {/* Suggested amounts */}
+            <div className="grid grid-cols-5 gap-2">
+              {suggestedAmounts.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { setAmount(s.toString()); setError(''); }}
+                  className={`h-10 px-2 rounded-sm text-button-sm font-medium transition-colors ${
+                    amount === s.toString()
+                      ? 'bg-vv-orange text-on-primary'
+                      : 'bg-surface-soft text-ink border border-hairline hover:bg-surface-strong'
+                  }`}
+                >
+                  {(s / 1000).toFixed(0)}K
+                </button>
+              ))}
             </div>
-          )}
 
-          <button onClick={handleCreatePayment} disabled={loading || !amount} className="w-full py-4 bg-orange-600 text-white font-semibold rounded-xl hover:bg-orange-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
-            {loading ? (<><Loader2 className="h-5 w-5 animate-spin" />Đang tạo...</>) : (<><QrCode className="h-5 w-5" />Tạo QR thanh toán</>)}
-          </button>
+            {/* Fee breakdown (hairline border-t) */}
+            <div className="border-t border-hairline pt-4 space-y-2">
+              <div className="flex justify-between text-body-sm">
+                <span className="text-vv-textMuted">Số tiền nạp</span>
+                <span className="text-ink">{amount ? parseInt(amount).toLocaleString('vi-VN') : '—'}đ</span>
+              </div>
+              <div className="flex justify-between text-body-sm">
+                <span className="text-vv-textMuted">Phí giao dịch</span>
+                <span className="text-vv-success">Miễn phí</span>
+              </div>
+            </div>
 
-          <div className="mt-6 p-4 bg-blue-50 rounded-xl text-sm text-blue-700">
-            <p className="font-medium mb-1">💡 Thông tin:</p>
-            <ul className="space-y-1 text-blue-600">
+            {/* Primary full-width CTA */}
+            <Button
+              variant="primary"
+              size="md"
+              className="w-full"
+              onClick={handleCreatePayment}
+              disabled={loading || !amount}
+            >
+              {loading ? (
+                <><Loader2 className="h-5 w-5 animate-spin" />Đang tạo...</>
+              ) : (
+                <><QrCode className="h-5 w-5" />Tạo QR thanh toán</>
+              )}
+            </Button>
+          </div>
+        </FadeInView>
+
+        <FadeInView delay={0.2}>
+          {/* Info note */}
+          <div className="bg-surface-soft rounded-sm border border-hairline p-4 text-caption-sm text-vv-textMuted">
+            <p className="font-medium text-ink mb-1">💡 Thông tin:</p>
+            <ul className="space-y-1">
               <li>• Chuyển khoản ngân hàng — xác nhận tự động</li>
               <li>• QR code hết hạn sau 2 giờ</li>
               <li>• Nội dung CK phải chính xác để hệ thống nhận</li>
             </ul>
           </div>
-        </div>
+        </FadeInView>
       </div>
     </div>
   );
 }
 
-// Helper component
 function InfoRow({ label, value, copyable, copied, onCopy, highlight, mono }: {
   label: string; value: string; copyable?: boolean; copied?: boolean; onCopy?: () => void; highlight?: boolean; mono?: boolean;
 }) {
   return (
-    <div className={`flex items-center justify-between p-3 rounded-lg ${highlight ? 'bg-orange-50 border border-orange-200' : 'bg-gray-50'}`}>
-      <span className="text-sm text-gray-500">{label}</span>
+    <div className={`flex items-center justify-between p-3 rounded-sm ${highlight ? 'bg-surface-soft border border-hairline' : 'bg-surface-soft'}`}>
+      <span className="text-body-sm text-vv-textMuted">{label}</span>
       <div className="flex items-center gap-2">
-        <span className={`text-sm font-semibold ${highlight ? 'text-orange-700' : 'text-gray-900'} ${mono ? 'font-mono tracking-wider' : ''}`}>
+        <span className={`text-body-sm font-semibold text-ink ${mono ? 'font-mono tracking-wider' : ''}`}>
           {value}
         </span>
         {copyable && (
-          <button onClick={onCopy} className="p-1 hover:bg-gray-200 rounded transition-colors" title="Sao chép">
-            {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-gray-400" />}
+          <button onClick={onCopy} className="p-1 hover:bg-surface-strong rounded transition-colors" title="Sao chép">
+            {copied ? <Check className="h-4 w-4 text-vv-success" /> : <Copy className="h-4 w-4 text-vv-textMuted" />}
           </button>
         )}
       </div>

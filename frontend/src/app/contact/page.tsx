@@ -1,24 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Clock, 
-  MessageCircle, 
+import {
+  Mail,
+  MapPin,
+  Clock,
   CheckCircle,
   Send,
   Loader2,
-  ExternalLink
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { FadeInView } from '@/components/ui/fade-in-view';
 import toast from 'react-hot-toast';
 import { cmsService } from '@/lib/api';
-import { BrandWordmark, MarketingPageHero } from '@/components/marketing-page-hero';
 
 interface ContactSettings {
   contact_email?: string;
@@ -59,7 +55,6 @@ export default function ContactPage() {
   const loadSettings = async () => {
     try {
       const response = await cmsService.getSettings();
-      // API returns flat object: { contact_email, contact_address, ... }
       const data = response.data || response;
       setSettings({
         contact_email: data.contact_email,
@@ -92,133 +87,136 @@ export default function ContactPage() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center py-20">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-md mx-auto px-4"
-        >
-          <div className="w-24 h-24 bg-gradient-to-br from-green-400 to-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <CheckCircle className="w-12 h-12 text-white" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center py-section">
+        <FadeInView direction="up">
+          <div className="mx-auto max-w-md text-center px-4">
+            <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-vv-orange shadow-card">
+              <CheckCircle className="h-12 w-12 text-on-primary" />
+            </div>
+            <h1 className="text-display-md text-ink mb-4">Đã gửi thành công! 🎉</h1>
+            <p className="text-body-md text-vv-textMuted mb-8 leading-relaxed">
+              Cảm ơn bạn đã liên hệ với Vun Vén. Đội ngũ hỗ trợ sẽ phản hồi qua email
+              trong vòng <span className="font-semibold text-ink">24 giờ</span> làm việc.
+            </p>
+            <Button
+              variant="pill"
+              onClick={() => {
+                setIsSubmitted(false);
+                setFormData({
+                  fullName: '',
+                  email: '',
+                  phone: '',
+                  category: 'general',
+                  subject: '',
+                  message: '',
+                });
+              }}
+            >
+              Gửi yêu cầu khác
+            </Button>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
-            Đã gửi thành công! 🎉
-          </h1>
-          <p className="text-gray-600 mb-8 leading-relaxed">
-            Cảm ơn bạn đã liên hệ với <BrandWordmark className="mx-1" />. 
-            Đội ngũ hỗ trợ sẽ phản hồi qua email trong vòng <span className="font-semibold">24 giờ</span> làm việc.
-          </p>
-          <Button
-            onClick={() => {
-              setIsSubmitted(false);
-              setFormData({
-                fullName: '',
-                email: '',
-                phone: '',
-                category: 'general',
-                subject: '',
-                message: '',
-              });
-            }}
-            className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white px-8 py-3 rounded-xl"
-          >
-            Gửi yêu cầu khác
-          </Button>
-        </motion.div>
+        </FadeInView>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <MarketingPageHero
-        iconName="message"
-        title="Liên hệ với"
-        accent={<BrandWordmark />}
-        description="Gửi yêu cầu hỗ trợ, phản hồi hoặc đề xuất hợp tác. Đội ngũ sẽ phản hồi qua email trong giờ làm việc."
-      >
-        <div className="space-y-3">
-          <a href={`mailto:${settings.contact_email || 'support@vunven.vn'}`} className="block rounded-xl bg-gray-50 px-3 py-2 text-sm font-semibold text-orange-600">
-            {settings.contact_email || 'support@vunven.vn'}
-          </a>
-          <div className="rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-600">
-            {settings.working_hours || 'Thứ 2 - Thứ 6: 8:00 - 18:00'}
-          </div>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Hero */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="mb-3 text-uppercase-tag uppercase tracking-[0.32px] text-vv-textMuted">
+                Hỗ trợ
+              </p>
+              <h1 className="text-display-xl text-ink">Liên hệ với Vun Vén</h1>
+              <p className="mx-auto mt-4 max-w-2xl text-body-md text-vv-textMuted">
+                Gửi yêu cầu hỗ trợ, phản hồi hoặc đề xuất hợp tác. Đội ngũ sẽ phản hồi
+                qua email trong giờ làm việc.
+              </p>
+            </div>
+          </FadeInView>
         </div>
-      </MarketingPageHero>
+      </section>
 
-      <div className="container mx-auto px-4 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {/* Contact Info Cards */}
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="lg:col-span-1 space-y-4">
-            {/* Email Card */}
-            <Card className="border border-gray-100 shadow-sm transition-all duration-300 group">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-7 h-7 text-red-500" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Email</h3>
-                    <a href={`mailto:${settings.contact_email || 'support@vunven.vn'}`} className="text-red-500 hover:text-red-600 font-medium block transition-colors">
-                      {settings.contact_email || 'support@vunven.vn'}
-                    </a>
+      {/* Content */}
+      <section>
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_1fr]">
+            {/* Contact Info */}
+            <FadeInView direction="up" delay={0.1}>
+              <div className="space-y-4">
+                <div className="rounded-md border border-hairline bg-canvas p-6 shadow-card">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-surface-soft">
+                      <Mail className="h-6 w-6 text-vv-orange" />
+                    </div>
+                    <div>
+                      <h3 className="text-title-md text-ink mb-1">Email</h3>
+                      <a
+                        href={`mailto:${settings.contact_email || 'support@vunven.vn'}`}
+                        className="text-body-sm text-vv-orange hover:underline"
+                      >
+                        {settings.contact_email || 'support@vunven.vn'}
+                      </a>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
 
-            {/* Address Card */}
-            <Card className="border border-gray-100 shadow-sm transition-all duration-300 group">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-7 h-7 text-orange-500" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Địa chỉ</h3>
-                    <p className="text-gray-600 leading-relaxed">{settings.contact_address || '123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh'}</p>
+                <div className="rounded-md border border-hairline bg-canvas p-6 shadow-card">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-surface-soft">
+                      <MapPin className="h-6 w-6 text-vv-orange" />
+                    </div>
+                    <div>
+                      <h3 className="text-title-md text-ink mb-1">Địa chỉ</h3>
+                      <p className="text-body-sm text-vv-textMuted leading-relaxed">
+                        {settings.contact_address || '123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh'}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
 
-            {/* Working Hours */}
-            <Card className="border border-gray-100 shadow-sm transition-all duration-300 group">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Clock className="w-6 h-6 text-orange-500" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Giờ làm việc</h3>
-                    <p className="text-gray-600 whitespace-pre-line leading-relaxed">{settings.working_hours || 'Thứ 2 - Thứ 6: 8:00 - 18:00\nThứ 7: 8:00 - 12:00'}</p>
+                <div className="rounded-md border border-hairline bg-canvas p-6 shadow-card">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-surface-soft">
+                      <Clock className="h-6 w-6 text-vv-orange" />
+                    </div>
+                    <div>
+                      <h3 className="text-title-md text-ink mb-1">Giờ làm việc</h3>
+                      <p className="text-body-sm text-vv-textMuted whitespace-pre-line leading-relaxed">
+                        {settings.working_hours || 'Thứ 2 - Thứ 6: 8:00 - 18:00\nThứ 7: 8:00 - 12:00'}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+              </div>
+            </FadeInView>
 
-          {/* Contact Form */}
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="lg:col-span-2">
-            <Card className="border border-gray-100 shadow-sm">
-              <CardContent className="p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Gửi tin nhắn cho chúng tôi</h2>
-                <p className="text-gray-500 mb-6">Chúng tôi sẽ phản hồi trong vòng 24 giờ làm việc.</p>
+            {/* Contact Form */}
+            <FadeInView direction="up" delay={0.2}>
+              <div className="rounded-md border border-hairline bg-canvas p-8 shadow-card">
+                <h2 className="text-display-sm text-ink mb-2">Gửi tin nhắn cho chúng tôi</h2>
+                <p className="text-body-sm text-vv-textMuted mb-6">
+                  Chúng tôi sẽ phản hồi trong vòng 24 giờ làm việc.
+                </p>
 
                 {/* Category Selection */}
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Bạn cần hỗ trợ về vấn đề gì?</label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  <label className="block text-body-sm text-ink mb-3">
+                    Bạn cần hỗ trợ về vấn đề gì?
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 tablet:grid-cols-3">
                     {contactCategories.map((cat) => (
                       <button
                         key={cat.value}
                         type="button"
                         onClick={() => setFormData({ ...formData, category: cat.value })}
-                        className={formData.category === cat.value
-                          ? 'p-3 rounded-xl text-sm font-medium transition-all bg-orange-500 text-white shadow-sm'
-                          : 'p-3 rounded-xl text-sm font-medium transition-all bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200'
+                        className={
+                          formData.category === cat.value
+                            ? 'rounded-sm p-3 text-body-sm bg-vv-orange text-on-primary shadow-card transition-colors'
+                            : 'rounded-sm p-3 text-body-sm bg-surface-soft text-ink border border-hairline hover:bg-surface-strong transition-colors'
                         }
                       >
                         <span className="mr-1">{cat.icon}</span> {cat.label}
@@ -228,61 +226,117 @@ export default function ContactPage() {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 gap-5 tablet:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Họ và tên <span className="text-red-500">*</span></label>
-                      <Input type="text" required value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} className="h-12 rounded-xl border-gray-200" placeholder="Nguyễn Văn A" />
+                      <label className="block text-body-sm text-ink mb-2">
+                        Họ và tên <span className="text-vv-orange">*</span>
+                      </label>
+                      <Input
+                        type="text"
+                        required
+                        value={formData.fullName}
+                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                        className="h-12 rounded-sm border-hairline"
+                        placeholder="Nguyễn Văn A"
+                      />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Email <span className="text-red-500">*</span></label>
-                      <Input type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="h-12 rounded-xl border-gray-200" placeholder="email@example.com" />
+                      <label className="block text-body-sm text-ink mb-2">
+                        Email <span className="text-vv-orange">*</span>
+                      </label>
+                      <Input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="h-12 rounded-sm border-hairline"
+                        placeholder="email@example.com"
+                      />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 gap-5 tablet:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Số điện thoại</label>
-                      <Input type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-12 rounded-xl border-gray-200" placeholder="0912 345 678" />
+                      <label className="block text-body-sm text-ink mb-2">Số điện thoại</label>
+                      <Input
+                        type="tel"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="h-12 rounded-sm border-hairline"
+                        placeholder="0912 345 678"
+                      />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Tiêu đề <span className="text-red-500">*</span></label>
-                      <Input type="text" required value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} className="h-12 rounded-xl border-gray-200" placeholder="Tiêu đề tin nhắn của bạn" />
+                      <label className="block text-body-sm text-ink mb-2">
+                        Tiêu đề <span className="text-vv-orange">*</span>
+                      </label>
+                      <Input
+                        type="text"
+                        required
+                        value={formData.subject}
+                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                        className="h-12 rounded-sm border-hairline"
+                        placeholder="Tiêu đề tin nhắn của bạn"
+                      />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nội dung <span className="text-red-500">*</span></label>
-                    <textarea required rows={5} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-red-300 focus:ring focus:ring-red-200 focus:ring-opacity-50 resize-none transition-colors" placeholder="Mô tả chi tiết vấn đề hoặc câu hỏi của bạn..." />
+                    <label className="block text-body-sm text-ink mb-2">
+                      Nội dung <span className="text-vv-orange">*</span>
+                    </label>
+                    <textarea
+                      required
+                      rows={5}
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      className="w-full rounded-sm border border-hairline bg-canvas px-4 py-3 text-ink transition-colors focus:border-ink focus:outline-none focus:ring-0 resize-none"
+                      placeholder="Mô tả chi tiết vấn đề hoặc câu hỏi của bạn..."
+                    />
                   </div>
 
                   <div className="flex items-center justify-between pt-4">
-                    <p className="text-sm text-gray-500"><span className="text-red-500">*</span> Thông tin bắt buộc</p>
-                    <Button type="submit" disabled={isSubmitting} className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white px-8 py-3 h-12 rounded-xl font-semibold">
-                      {isSubmitting ? (<><Loader2 className="mr-2 h-5 w-5 animate-spin" />Đang gửi...</>) : (<><Send className="mr-2 h-5 w-5" />Gửi tin nhắn</>)}
+                    <p className="text-body-sm text-vv-textMuted">
+                      <span className="text-vv-orange">*</span> Thông tin bắt buộc
+                    </p>
+                    <Button type="submit" disabled={isSubmitting} variant="pill">
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Đang gửi...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="mr-2 h-5 w-5" />
+                          Gửi tin nhắn
+                        </>
+                      )}
                     </Button>
                   </div>
                 </form>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
-
-        {/* FAQ Quick Links */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-16 max-w-2xl mx-auto">
-          <Card className="border-0 shadow-lg bg-gradient-to-r from-gray-50 to-white">
-            <CardContent className="p-8 text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">❓</span>
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-3">Câu hỏi thường gặp</h2>
-              <p className="text-gray-600 mb-6">Có thể câu trả lời bạn cần đã có trong mục FAQ của chúng tôi.</p>
-              <Button asChild variant="outline" className="rounded-xl border-2 border-gray-200 hover:border-red-300 hover:bg-red-50 px-6">
-                <a href="/faq" className="inline-flex items-center">Xem FAQ<ExternalLink className="ml-2 h-4 w-4" /></a>
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
+            </FadeInView>
+          </div>
+
+          {/* FAQ Quick Link */}
+          <FadeInView direction="up" delay={0.3}>
+            <div className="mx-auto mt-section max-w-2xl text-center">
+              <div className="rounded-md border border-hairline bg-surface-soft p-8 shadow-card">
+                <span className="mb-4 block text-3xl">❓</span>
+                <h2 className="text-display-sm text-ink mb-3">Câu hỏi thường gặp</h2>
+                <p className="text-body-md text-vv-textMuted mb-6">
+                  Có thể câu trả lời bạn cần đã có trong mục FAQ của chúng tôi.
+                </p>
+                <Button asChild variant="outline" className="rounded-full">
+                  <a href="/faq" className="inline-flex items-center">
+                    Xem FAQ <ExternalLink className="ml-2 h-4 w-4" />
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </FadeInView>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,0 +1,207 @@
+# VunVen Server 1 — API Only (no PostgreSQL)
+# Connects to Server 2's PostgreSQL via DB_HOST env var
+
+services:
+  # NestJS Backend
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: vunven_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Database — points to Server 2
+      DATABASE_HOST: ${DB_HOST}
+      DATABASE_PORT: ${DB_PORT:-5432}
+      DATABASE_USERNAME: ${DB_USERNAME:-postgres}
+      DATABASE_PASSWORD: ${DB_PASSWORD}
+      DATABASE_NAME: ${DB_DATABASE:-vunven_platform}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+      # Redis — local
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # Auth
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      # Features
+      FEATURE_WRAPPED: ${FEATURE_WRAPPED:-true}
+      FEATURE_SOCIAL: ${FEATURE_SOCIAL:-true}
+      FEATURE_EVENTS: ${FEATURE_EVENTS:-true}
+      BACKEND_ROLE: ${BACKEND_ROLE:-web}
+      RUN_SCHEDULERS: ${RUN_SCHEDULERS:-false}
+      # Business
+      MIN_WITHDRAWAL_AMOUNT: ${MIN_WITHDRAWAL_AMOUNT:-10000}
+      REFERRAL_BONUS: ${REFERRAL_BONUS:-50000}
+      COMMISSION_USER_RATE: ${COMMISSION_USER_RATE:-60}
+      # Google OAuth
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+      GOOGLE_IOS_CLIENT_ID: ${GOOGLE_IOS_CLIENT_ID:-}
+      # Cloudflare Turnstile
+      CLOUDFLARE_TURNSTILE_SECRET_KEY: ${CLOUDFLARE_TURNSTILE_SECRET_KEY:-}
+      # URLs
+      FRONTEND_URL: ${FRONTEND_URL:-https://vunven.vn}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://vunven.vn,https://www.vunven.vn,https://app.vunven.vn,https://admin.vunven.vn,https://nhanvien.vunven.vn,https://events.vunven.vn,https://payments.vunven.vn,https://tool.vunven.vn}
+      # Ecosystem
+      ECOSYSTEM_INTERNAL_KEY: ${ECOSYSTEM_INTERNAL_KEY}
+      IOS_APP_CONTENT_KEY: ${IOS_APP_CONTENT_KEY:-}
+      DEAL1K_SIGNED_CALLER: ${DEAL1K_SIGNED_CALLER:-deal1k-web}
+      DEAL1K_HMAC_SECRET: ${DEAL1K_HMAC_SECRET:-}
+      ECOSYSTEM_SIGNED_SKEW_SECONDS: ${ECOSYSTEM_SIGNED_SKEW_SECONDS:-60}
+      ECOSYSTEM_SIGNED_NONCE_TTL_SECONDS: ${ECOSYSTEM_SIGNED_NONCE_TTL_SECONDS:-90}
+      # Facebook
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
+      FACEBOOK_PAGE_ACCESS_TOKEN: ${FACEBOOK_PAGE_ACCESS_TOKEN:-}
+      MESSENGER_PAGE_ACCESS_TOKEN: ${MESSENGER_PAGE_ACCESS_TOKEN:-}
+      MESSENGER_VERIFY_TOKEN: ${MESSENGER_VERIFY_TOKEN:-}
+      # Telegram
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-VunVenBot}
+      TELEGRAM_LINK_CODE_EXPIRY_MINUTES: 15
+      TELEGRAM_LINK_CODE_LENGTH: 6
+      ADMIN_TELEGRAM_BOT_TOKEN: ${ADMIN_TELEGRAM_BOT_TOKEN:-}
+      ADMIN_TELEGRAM_CHAT_ID: ${ADMIN_TELEGRAM_CHAT_ID:-}
+      CONVERTER_BOT_TOKEN: ${CONVERTER_BOT_TOKEN:-}
+      PRICE_BOT_TOKEN: ${PRICE_BOT_TOKEN:-}
+      VIDEO_BOT_TOKEN: ${VIDEO_BOT_TOKEN:-}
+      VIDEO_BOT_ADMIN_IDS: ${VIDEO_BOT_ADMIN_IDS:-}
+      # URL Shortener
+      SHORT_URL_BASE: ${SHORT_URL_BASE:-https://vunven.vn/s}
+      # API Keys
+      PUBLIC_API_KEYS: ${PUBLIC_API_KEYS:-}
+      WEBHOOK_SECRETS: ${WEBHOOK_SECRETS:-}
+      WEBHOOK_BOT_USER_ID: ${WEBHOOK_BOT_USER_ID:-1}
+      # Cloudflare R2
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET_NAME: ${R2_BUCKET_NAME:-vunven-cashback}
+      R2_PUBLIC_URL: ${R2_PUBLIC_URL:-https://cdn.vunven.vn}
+      # ImgBB
+      IMGBB_API_KEY: ${IMGBB_API_KEY:-}
+      # Apple Push
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-}
+      APNS_PRIVATE_KEY_BASE64: ${APNS_PRIVATE_KEY_BASE64:-}
+      APNS_ENV: ${APNS_ENV:-production}
+      # Email SMTP
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Vun Vén}
+      EMAIL_FROM_EMAIL: ${EMAIL_FROM_EMAIL:-noreply@vunven.vn}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-support@vunven.vn}
+      # Web
+      WEB_SIGNING_SECRET: ${WEB_SIGNING_SECRET:-}
+      ANON_SESSION_TTL_SECONDS: ${ANON_SESSION_TTL_SECONDS:-1800}
+      # SePay
+      SEPAY_BANK_NAME: ${SEPAY_BANK_NAME:-MB Bank}
+      SEPAY_BANK_CODE: ${SEPAY_BANK_CODE:-MBBank}
+      SEPAY_ACCOUNT_NUMBER: ${SEPAY_ACCOUNT_NUMBER:-}
+      SEPAY_ACCOUNT_NAME: ${SEPAY_ACCOUNT_NAME:-}
+      SEPAY_IPN_SECRET: ${SEPAY_IPN_SECRET:-}
+      # Addon
+      ADDON_WEBHOOK_SECRET: ${ADDON_WEBHOOK_SECRET:-}
+      N8N_ADDON_WEBHOOK_URL: ${N8N_ADDON_WEBHOOK_URL:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - vunven_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.vunven.vn/api/v1}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+        NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: ${CLOUDFLARE_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+    container_name: vunven_frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.vunven.vn/api/v1}
+      INTERNAL_API_URL: http://backend:3000
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      NEXT_PUBLIC_FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: ${CLOUDFLARE_TURNSTILE_SITE_KEY:-}
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+      ECOSYSTEM_INTERNAL_KEY: ${ECOSYSTEM_INTERNAL_KEY:-}
+      WEB_SIGNING_SECRET: ${WEB_SIGNING_SECRET:-}
+      ANON_SESSION_TTL_SECONDS: ${ANON_SESSION_TTL_SECONDS:-1800}
+    ports:
+      - "3001:3001"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - vunven_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Redis Cache
+  redis:
+    image: redis:7.2-alpine
+    container_name: vunven_redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - vunven_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Auto-Deploy — polls git, rebuilds on new commits
+  deployer:
+    build:
+      context: ../deployer
+      dockerfile: Dockerfile
+    container_name: vunven_deployer
+    restart: unless-stopped
+    environment:
+      SERVER_ROLE: server1
+      GIT_BRANCH: ${GIT_BRANCH:-main}
+      POLL_INTERVAL: ${POLL_INTERVAL:-30}
+    volumes:
+      - /opt/vunven:/repo
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - vunven_network
+
+volumes:
+  redis_data:
+
+networks:
+  vunven_network:
+    driver: bridge

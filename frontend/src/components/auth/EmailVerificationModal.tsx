@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, AlertCircle, ArrowRight, Link2, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TextInput } from '@/components/ui/text-input';
 import api, { ApiResponse } from '@/lib/api';
 
 interface EmailVerificationModalProps {
@@ -149,8 +149,6 @@ export function EmailVerificationModal({
   const handleStartMerge = () => {
     setStep('merge-code');
     setError(null);
-    // Note: User needs to login to old account to get targetUserId
-    // This is handled in the UI instructions
   };
 
   if (!isOpen) return null;
@@ -161,19 +159,20 @@ export function EmailVerificationModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
         <motion.div
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}
-          className="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6"
+          className="relative w-full max-w-[480px] bg-canvas rounded-md border border-hairline shadow-card p-6"
         >
           {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+            className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full text-vv-textMuted hover:text-ink hover:bg-surface-soft transition-colors"
+            aria-label="Đóng"
           >
             <X className="h-5 w-5" />
           </button>
@@ -182,43 +181,43 @@ export function EmailVerificationModal({
           {step === 'enter-email' && (
             <div className="space-y-4">
               <div className="text-center">
-                <div className="mx-auto w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mb-4">
-                  <Mail className="h-6 w-6 text-orange-500" />
+                <div className="mx-auto w-12 h-12 bg-surface-strong rounded-full flex items-center justify-center mb-4">
+                  <Mail className="h-6 w-6 text-vv-orange" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">Cập nhật Email</h2>
-                <p className="text-gray-500 mt-1 text-sm">
+                <h2 className="text-display-sm text-ink">Cập nhật Email</h2>
+                <p className="text-body-sm text-vv-textMuted mt-1">
                   Tài khoản Facebook của bạn chưa có email. Vui lòng nhập email để liên kết.
                 </p>
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 p-3 text-sm text-red-700 bg-red-50 rounded-lg">
+                <div className="flex items-center gap-2 p-3 text-body-sm text-vv-error bg-surface-soft border border-hairline rounded-sm">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" />
                   {error}
                 </div>
               )}
 
-              <div>
-                <Input
-                  type="email"
-                  placeholder="email@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="h-12"
-                  disabled={isLoading}
-                />
-              </div>
+              <TextInput
+                type="email"
+                label="Email"
+                placeholder="email@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+              />
 
               <Button
                 onClick={handleCheckEmail}
                 disabled={isLoading || !email}
-                className="w-full h-12 bg-orange-500 hover:bg-orange-600"
+                variant="primary"
+                size="md"
+                className="w-full"
               >
                 {isLoading ? 'Đang kiểm tra...' : 'Tiếp tục'}
-                <ArrowRight className="ml-2 h-4 w-4" />
+                {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>
 
-              <p className="text-xs text-gray-400 text-center">
+              <p className="text-caption-sm text-vv-textMuted text-center">
                 Email hiện tại: {currentEmail}
               </p>
             </div>
@@ -228,19 +227,19 @@ export function EmailVerificationModal({
           {step === 'email-exists' && (
             <div className="space-y-4">
               <div className="text-center">
-                <div className="mx-auto w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
-                  <AlertCircle className="h-6 w-6 text-yellow-600" />
+                <div className="mx-auto w-12 h-12 bg-surface-strong rounded-full flex items-center justify-center mb-4">
+                  <AlertCircle className="h-6 w-6 text-vv-orange" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">Email đã tồn tại</h2>
-                <p className="text-gray-500 mt-1 text-sm">
-                  Email <strong>{email}</strong> đã được sử dụng cho tài khoản khác.
+                <h2 className="text-display-sm text-ink">Email đã tồn tại</h2>
+                <p className="text-body-sm text-vv-textMuted mt-1">
+                  Email <strong className="text-ink">{email}</strong> đã được sử dụng cho tài khoản khác.
                 </p>
               </div>
 
               {existingAccountInfo && (
-                <div className="p-3 bg-gray-50 rounded-lg text-sm">
-                  <p className="font-medium text-gray-700">Tài khoản này được liên kết với:</p>
-                  <ul className="mt-1 text-gray-500 space-y-1">
+                <div className="p-3 bg-surface-soft rounded-sm border border-hairline text-body-sm">
+                  <p className="font-medium text-ink">Tài khoản này được liên kết với:</p>
+                  <ul className="mt-1 text-vv-textMuted space-y-1">
                     {existingAccountInfo.hasPassword && <li>• Mật khẩu</li>}
                     {existingAccountInfo.hasGoogle && <li>• Google</li>}
                     {existingAccountInfo.hasFacebook && <li>• Facebook (khác)</li>}
@@ -249,7 +248,7 @@ export function EmailVerificationModal({
               )}
 
               {error && (
-                <div className="flex items-center gap-2 p-3 text-sm text-red-700 bg-red-50 rounded-lg">
+                <div className="flex items-center gap-2 p-3 text-body-sm text-vv-error bg-surface-soft border border-hairline rounded-sm">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" />
                   {error}
                 </div>
@@ -258,8 +257,9 @@ export function EmailVerificationModal({
               <div className="space-y-3">
                 <Button
                   onClick={handleEnterDifferentEmail}
-                  variant="outline"
-                  className="w-full h-12"
+                  variant="secondary"
+                  size="md"
+                  className="w-full border border-hairline"
                 >
                   <Mail className="mr-2 h-4 w-4" />
                   Nhập email khác
@@ -267,7 +267,9 @@ export function EmailVerificationModal({
 
                 <Button
                   onClick={handleStartMerge}
-                  className="w-full h-12 bg-orange-500 hover:bg-orange-600"
+                  variant="primary"
+                  size="md"
+                  className="w-full"
                 >
                   <Link2 className="mr-2 h-4 w-4" />
                   Liên kết tài khoản
@@ -280,52 +282,54 @@ export function EmailVerificationModal({
           {step === 'merge-code' && (
             <div className="space-y-4">
               <div className="text-center">
-                <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-                  <Link2 className="h-6 w-6 text-blue-500" />
+                <div className="mx-auto w-12 h-12 bg-surface-strong rounded-full flex items-center justify-center mb-4">
+                  <Link2 className="h-6 w-6 text-legal-link" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">Liên kết tài khoản</h2>
+                <h2 className="text-display-sm text-ink">Liên kết tài khoản</h2>
               </div>
 
-              <div className="p-4 bg-blue-50 rounded-lg text-sm space-y-2">
-                <p className="font-medium text-blue-800">Để liên kết, vui lòng:</p>
-                <ol className="text-blue-700 space-y-1 list-decimal list-inside">
+              <div className="p-4 bg-surface-soft rounded-sm border border-hairline text-body-sm space-y-2">
+                <p className="font-medium text-ink">Để liên kết, vui lòng:</p>
+                <ol className="text-vv-textMuted space-y-1 list-decimal list-inside">
                   <li>Mở tab mới và đăng nhập tài khoản cũ ({email})</li>
-                  <li>Vào <strong>Cài đặt → Bảo mật → Lấy mã liên kết</strong></li>
+                  <li>Vào <strong className="text-ink">Cài đặt → Bảo mật → Lấy mã liên kết</strong></li>
                   <li>Nhập mã 6 ký tự vào đây</li>
                 </ol>
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 p-3 text-sm text-red-700 bg-red-50 rounded-lg">
+                <div className="flex items-center gap-2 p-3 text-body-sm text-vv-error bg-surface-soft border border-hairline rounded-sm">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" />
                   {error}
                 </div>
               )}
 
-              <div>
-                <Input
-                  type="text"
-                  placeholder="VD: ABC123"
-                  value={mergeCode}
-                  onChange={(e) => setMergeCode(e.target.value.toUpperCase())}
-                  className="h-12 text-center text-xl tracking-widest font-mono"
-                  maxLength={6}
-                  disabled={isLoading}
-                />
-              </div>
+              <TextInput
+                type="text"
+                label="Mã liên kết"
+                placeholder="VD: ABC123"
+                value={mergeCode}
+                onChange={(e) => setMergeCode(e.target.value.toUpperCase())}
+                className="text-center text-xl tracking-widest font-mono"
+                maxLength={6}
+                disabled={isLoading}
+              />
 
               <div className="flex gap-3">
                 <Button
                   onClick={handleEnterDifferentEmail}
-                  variant="outline"
-                  className="flex-1 h-12"
+                  variant="secondary"
+                  size="md"
+                  className="flex-1 border border-hairline"
                 >
                   Quay lại
                 </Button>
                 <Button
                   onClick={handleMerge}
                   disabled={isLoading || mergeCode.length !== 6}
-                  className="flex-1 h-12 bg-orange-500 hover:bg-orange-600"
+                  variant="primary"
+                  size="md"
+                  className="flex-1"
                 >
                   {isLoading ? 'Đang xử lý...' : 'Liên kết'}
                 </Button>
@@ -336,16 +340,18 @@ export function EmailVerificationModal({
           {/* Step: Success */}
           {step === 'success' && (
             <div className="space-y-4 text-center">
-              <div className="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                <CheckCircle className="h-6 w-6 text-green-500" />
+              <div className="mx-auto w-12 h-12 bg-surface-soft rounded-full flex items-center justify-center">
+                <CheckCircle className="h-6 w-6 text-vv-success" />
               </div>
-              <h2 className="text-xl font-bold text-gray-900">Cập nhật thành công!</h2>
-              <p className="text-gray-500">
-                Email của bạn đã được cập nhật thành <strong>{email}</strong>
+              <h2 className="text-display-sm text-ink">Cập nhật thành công!</h2>
+              <p className="text-body-sm text-vv-textMuted">
+                Email của bạn đã được cập nhật thành <strong className="text-ink">{email}</strong>
               </p>
               <Button
                 onClick={onClose}
-                className="w-full h-12 bg-orange-500 hover:bg-orange-600"
+                variant="primary"
+                size="md"
+                className="w-full"
               >
                 Tiếp tục
               </Button>

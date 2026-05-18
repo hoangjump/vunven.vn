@@ -52,8 +52,8 @@ export default async function RelatedMerchants({
   if (filtered.length === 0) return null;
 
   return (
-    <section className="bg-gray-50 rounded-2xl p-6 mt-8">
-      <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+    <section className="bg-surface-soft rounded-md p-6 mt-8">
+      <h3 className="text-lg font-bold text-ink mb-4 flex items-center gap-2">
         🏪 {title}
       </h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -61,9 +61,9 @@ export default async function RelatedMerchants({
           <Link
             key={merchant.merchantId}
             href={`/merchants/${merchant.merchantId}`}
-            className="flex items-center gap-3 bg-white rounded-xl p-3 hover:shadow-md transition-all group"
+            className="flex items-center gap-3 bg-canvas rounded-md p-3 hover:shadow-card transition-all group border border-hairline-soft"
           >
-            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+            <div className="relative w-10 h-10 rounded-sm overflow-hidden bg-surface-soft flex-shrink-0">
               {merchant.logoUrl ? (
                 <Image
                   src={merchant.logoUrl}
@@ -73,17 +73,17 @@ export default async function RelatedMerchants({
                   sizes="40px"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-sm font-bold text-gray-400">
+                <div className="w-full h-full flex items-center justify-center text-sm font-bold text-vv-textMuted">
                   {merchant.merchantName.charAt(0)}
                 </div>
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate group-hover:text-orange-600 transition-colors">
+              <p className="text-sm font-medium text-ink truncate group-hover:text-vv-orange transition-colors">
                 {merchant.merchantName}
               </p>
               {merchant.commissionRate && (
-                <p className="text-xs text-orange-600 font-semibold">
+                <p className="text-xs text-vv-orange font-semibold">
                   Hoàn đến {merchant.commissionRate}%
                 </p>
               )}
@@ -93,7 +93,7 @@ export default async function RelatedMerchants({
       </div>
       <Link
         href="/merchants"
-        className="inline-flex items-center gap-1 text-sm text-orange-600 hover:text-orange-700 font-medium mt-4"
+        className="inline-flex items-center gap-1 text-sm text-vv-orange hover:text-vv-orangeHover font-medium mt-4"
       >
         Xem tất cả cửa hàng →
       </Link>

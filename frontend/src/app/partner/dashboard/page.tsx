@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import api from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { TextInput } from '@/components/ui/text-input';
+import { FadeInView } from '@/components/ui/fade-in-view';
 import {
   Rocket,
   Zap,
@@ -35,10 +38,10 @@ interface PartnerAnalytics {
   limit: number;
 }
 
-const tierConfig: Record<string, { icon: React.ElementType; color: string; bg: string; label: string }> = {
-  free: { icon: Rocket, color: 'text-gray-700', bg: 'bg-gray-100', label: 'Free' },
-  pro: { icon: Zap, color: 'text-orange-700', bg: 'bg-orange-100', label: 'Pro' },
-  ultra: { icon: Crown, color: 'text-purple-700', bg: 'bg-purple-100', label: 'Ultra' },
+const tierConfig: Record<string, { icon: React.ElementType; label: string }> = {
+  free: { icon: Rocket, label: 'Free' },
+  pro: { icon: Zap, label: 'Pro' },
+  ultra: { icon: Crown, label: 'Ultra' },
 };
 
 export default function PartnerDashboardPage() {
@@ -72,7 +75,6 @@ export default function PartnerDashboardPage() {
       const res = await api.get('/partner/profile');
       setProfile(res.data.data || res.data);
       setNotRegistered(false);
-      // Load analytics
       try {
         const analyticsRes = await api.get('/partner/analytics');
         setAnalytics(analyticsRes.data.data || analyticsRes.data);
@@ -111,7 +113,7 @@ export default function PartnerDashboardPage() {
   if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--vv-primary)]" />
       </div>
     );
   }
@@ -119,10 +121,10 @@ export default function PartnerDashboardPage() {
   if (error) {
     return (
       <div className="max-w-lg mx-auto mt-20 text-center">
-        <p className="text-red-600 mb-4">{error}</p>
-        <button onClick={loadProfile} className="text-orange-600 hover:underline">
+        <p className="text-body-sm text-[var(--vv-error)] mb-4">{error}</p>
+        <Button variant="tertiary" onClick={loadProfile}>
           Thử lại
-        </button>
+        </Button>
       </div>
     );
   }
@@ -131,47 +133,43 @@ export default function PartnerDashboardPage() {
   if (notRegistered) {
     return (
       <div className="max-w-lg mx-auto mt-12">
-        <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center mx-auto mb-4">
-              <Rocket className="w-8 h-8 text-orange-600" />
+        <FadeInView>
+          <div className="bg-canvas rounded-md border border-hairline shadow-card p-8">
+            <div className="text-center mb-8">
+              <div className="w-14 h-14 rounded-full bg-surface-soft flex items-center justify-center mx-auto mb-4">
+                <Rocket className="w-7 h-7 text-ink" />
+              </div>
+              <h1 className="text-display-lg text-ink">Đăng ký Partner</h1>
+              <p className="text-body-sm text-vv-textMuted mt-2">Tạo tài khoản partner để sử dụng các công cụ affiliate</p>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Đăng ký Partner</h1>
-            <p className="text-gray-500 mt-2">Tạo tài khoản partner để sử dụng các công cụ affiliate</p>
-          </div>
-          <form onSubmit={handleRegister} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Nickname</label>
-              <input
-                type="text"
+            <form onSubmit={handleRegister} className="space-y-5">
+              <TextInput
+                label="Nickname"
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="vd: vunven-partner"
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition"
+                helper={`Định danh đối tác: ${nickname || 'nickname'}`}
               />
-              <p className="text-xs text-gray-400 mt-1">Định danh đối tác: <strong>{nickname || 'nickname'}</strong></p>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Tên hiển thị</label>
-              <input
-                type="text"
+              <TextInput
+                label="Tên hiển thị"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="vd: VunVen Deals"
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition"
               />
-            </div>
-            {regError && <p className="text-red-500 text-sm">{regError}</p>}
-            <button
-              type="submit"
-              disabled={registering}
-              className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-orange-200 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {registering ? <Loader2 className="w-5 h-5 animate-spin" /> : <Rocket className="w-5 h-5" />}
-              {registering ? 'Đang đăng ký...' : 'Đăng ký Partner'}
-            </button>
-          </form>
-        </div>
+              {regError && <p className="text-body-sm text-[var(--vv-error)]">{regError}</p>}
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                className="w-full"
+                disabled={registering}
+              >
+                {registering ? <Loader2 className="w-5 h-5 animate-spin" /> : <Rocket className="w-5 h-5" />}
+                {registering ? 'Đang đăng ký...' : 'Đăng ký Partner'}
+              </Button>
+            </form>
+          </div>
+        </FadeInView>
       </div>
     );
   }
@@ -181,63 +179,67 @@ export default function PartnerDashboardPage() {
   const TierIcon = tier.icon;
 
   const quickActions = [
-    { label: 'Landing Pages', href: '/partner/dashboard/pages', icon: FileText, color: 'text-blue-600 bg-blue-50' },
-    { label: 'API Keys', href: '/partner/dashboard/api-keys', icon: Key, color: 'text-green-600 bg-green-50' },
-    { label: 'Cài đặt', href: '/partner/dashboard/settings', icon: Settings, color: 'text-gray-600 bg-gray-50' },
-    { label: 'Gói dịch vụ', href: '/partner/dashboard/subscription', icon: CreditCard, color: 'text-orange-600 bg-orange-50' },
+    { label: 'Landing Pages', href: '/partner/dashboard/pages', icon: FileText },
+    { label: 'API Keys', href: '/partner/dashboard/api-keys', icon: Key },
+    { label: 'Cài đặt', href: '/partner/dashboard/settings', icon: Settings },
+    { label: 'Gói dịch vụ', href: '/partner/dashboard/subscription', icon: CreditCard },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Xin chào, {profile?.displayName}</h1>
-          <p className="text-gray-500 mt-1">Tổng quan tài khoản partner của bạn</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold ${tier.color} ${tier.bg}`}>
-            <TierIcon className="w-4 h-4" />
-            {tier.label}
-          </span>
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-blue-600" />
-            </div>
-            <span className="text-sm text-gray-500">API Requests tháng này</span>
+      <FadeInView>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-display-lg text-ink">Xin chào, {profile?.displayName}</h1>
+            <p className="text-body-sm text-vv-textMuted mt-1">Tổng quan tài khoản partner của bạn</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-body-sm font-medium bg-surface-soft text-ink">
+              <TierIcon className="w-4 h-4" />
+              {tier.label}
+            </span>
+          </div>
+        </div>
+      </FadeInView>
+
+      {/* Stats Card */}
+      <FadeInView delay={0.1}>
+        <div className="rounded-md border border-hairline bg-canvas p-5">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-surface-soft flex items-center justify-center">
+              <BarChart3 className="w-5 h-5 text-ink" />
+            </div>
+            <span className="text-body-sm text-vv-textMuted">API Requests tháng này</span>
+          </div>
+          <p className="text-display-md text-ink">
             {analytics?.currentMonth?.requests ?? 0}
-            <span className="text-sm font-normal text-gray-400">/{analytics?.limit ?? 500}</span>
+            <span className="text-body-sm font-normal text-vv-textMuted ml-1">/{analytics?.limit ?? 500}</span>
           </p>
         </div>
-      </div>
+      </FadeInView>
 
       {/* Quick Actions */}
-      <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Truy cập nhanh</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {quickActions.map((action) => (
-            <button
-              key={action.href}
-              onClick={() => router.push(action.href)}
-              className="flex flex-col items-center gap-2 p-4 bg-white rounded-xl border border-gray-200 hover:border-orange-300 hover:shadow-md transition-all group"
-            >
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${action.color}`}>
-                <action.icon className="w-5 h-5" />
-              </div>
-              <span className="text-sm font-medium text-gray-700 group-hover:text-orange-600">{action.label}</span>
-              <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-orange-400 transition-colors" />
-            </button>
-          ))}
+      <FadeInView delay={0.2}>
+        <div>
+          <h2 className="text-title-md text-ink mb-4">Truy cập nhanh</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {quickActions.map((action) => (
+              <button
+                key={action.href}
+                onClick={() => router.push(action.href)}
+                className="flex flex-col items-center gap-2 p-4 bg-canvas rounded-md border border-hairline hover:shadow-card transition-shadow group"
+              >
+                <div className="w-10 h-10 rounded-full bg-surface-soft flex items-center justify-center">
+                  <action.icon className="w-5 h-5 text-ink" />
+                </div>
+                <span className="text-body-sm font-medium text-ink">{action.label}</span>
+                <ArrowRight className="w-4 h-4 text-vv-textMuted group-hover:text-ink transition-colors" />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </FadeInView>
     </div>
   );
 }

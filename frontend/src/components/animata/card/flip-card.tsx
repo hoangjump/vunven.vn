@@ -29,7 +29,7 @@ export default function FlipCard({
     <div className={cn('group h-72 w-56 [perspective:1000px]', className)} {...props}>
       <div
         className={cn(
-          'relative h-full rounded-2xl transition-all duration-500 [transform-style:preserve-3d]',
+          'relative h-full rounded-md transition-all duration-500 [transform-style:preserve-3d]',
           self[0]
         )}
       >
@@ -38,7 +38,7 @@ export default function FlipCard({
           <img
             src={image}
             alt="image"
-            className="h-full w-full rounded-2xl object-cover shadow-2xl shadow-black/40"
+            className="h-full w-full rounded-md object-cover shadow-card"
           />
           <div className="absolute bottom-4 left-4 text-xl font-bold text-white">{title}</div>
         </div>
@@ -46,13 +46,13 @@ export default function FlipCard({
         {/* Back */}
         <div
           className={cn(
-            'absolute h-full w-full rounded-2xl bg-black/80 p-4 text-slate-200 [backface-visibility:hidden]',
+            'absolute h-full w-full rounded-md bg-scrim p-4 text-on-primary [backface-visibility:hidden]',
             self[1]
           )}
         >
           <div className="flex min-h-full flex-col gap-2">
-            <h3 className="text-xl font-bold text-white">{subtitle}</h3>
-            <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
+            <h3 className="text-xl font-bold text-on-primary">{subtitle}</h3>
+            <p className="mt-1 border-t border-hairline py-4 text-base font-medium leading-normal text-on-primary/90">
               {description}{' '}
             </p>
           </div>

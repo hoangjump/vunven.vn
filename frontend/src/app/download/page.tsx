@@ -14,9 +14,7 @@ import {
   CheckCircle2,
   QrCode,
 } from 'lucide-react';
-import FadeIn from '@/components/animata/effects/fade-in';
-import { StaggerContainer, StaggerItem } from '@/components/animata/effects/stagger';
-import Image from 'next/image';
+import { FadeInView } from '@/components/ui/fade-in-view';
 
 const features = [
   {
@@ -61,265 +59,250 @@ const appSteps = [
 
 export default function DownloadAppPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas text-ink">
       {/* Hero Section */}
-      <FadeIn direction="down" duration={0.5}>
-        <div className="bg-gradient-to-br from-orange-500 via-orange-400 to-amber-400 text-white">
-          <div className="container mx-auto px-4 py-16">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              {/* Content */}
+      <section className="border-b border-hairline-soft bg-vv-orange text-on-primary">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+            {/* Content */}
+            <FadeInView direction="right">
               <div className="text-center lg:text-left">
-                <Badge className="bg-white/20 text-white border-white/30 mb-4">
-                  <Smartphone className="h-3 w-3 mr-1" />
+                <Badge className="mb-4 border-on-primary/30 bg-on-primary/20 text-on-primary">
+                  <Smartphone className="mr-1 h-3 w-3" />
                   Ứng dụng di động
                 </Badge>
-                <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                  Tải app Vun Vén
-                </h1>
-                <p className="text-xl text-white/90 mb-8">
-                  Mua sắm và nhận hạt gạo thưởng mọi lúc mọi nơi. 
-                  Trải nghiệm tốt hơn với ứng dụng di động.
+                <h1 className="mb-4 text-display-xl text-on-primary">Tải app Vun Vén</h1>
+                <p className="mb-8 text-body-md text-on-primary/90">
+                  Mua sắm và nhận hạt gạo thưởng mọi lúc mọi nơi. Trải nghiệm tốt hơn với ứng
+                  dụng di động.
                 </p>
 
                 {/* Download Buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <div className="flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">
                   <Button
-                    size="lg"
-                    className="bg-black hover:bg-gray-800 text-white h-16 px-8 rounded-xl"
-                    onClick={() => window.open('https://apps.apple.com/app/vunven', '_blank')}
+                    size="md"
+                    className="h-16 rounded-sm bg-ink px-8 text-on-primary hover:bg-ink/90"
+                    onClick={() =>
+                      window.open('https://apps.apple.com/app/vunven', '_blank')
+                    }
                   >
-                    <Apple className="h-8 w-8 mr-3" />
+                    <Apple className="mr-3 h-8 w-8" />
                     <div className="text-left">
                       <div className="text-xs opacity-80">Tải về từ</div>
-                      <div className="text-lg font-semibold">App Store</div>
+                      <div className="text-body-md font-semibold">App Store</div>
                     </div>
                   </Button>
 
                   <Button
-                    size="lg"
-                    className="bg-black hover:bg-gray-800 text-white h-16 px-8 rounded-xl"
-                    onClick={() => window.open('https://play.google.com/store/apps/details?id=com.vunven', '_blank')}
+                    size="md"
+                    className="h-16 rounded-sm bg-ink px-8 text-on-primary hover:bg-ink/90"
+                    onClick={() =>
+                      window.open(
+                        'https://play.google.com/store/apps/details?id=com.vunven',
+                        '_blank',
+                      )
+                    }
                   >
-                    <PlayCircle className="h-8 w-8 mr-3" />
+                    <PlayCircle className="mr-3 h-8 w-8" />
                     <div className="text-left">
                       <div className="text-xs opacity-80">Tải về từ</div>
-                      <div className="text-lg font-semibold">Google Play</div>
+                      <div className="text-body-md font-semibold">Google Play</div>
                     </div>
                   </Button>
                 </div>
 
                 {/* Stats */}
-                <div className="flex gap-8 mt-8 justify-center lg:justify-start">
+                <div className="mt-8 flex justify-center gap-8 lg:justify-start">
                   <div>
-                    <div className="text-3xl font-bold">100K+</div>
-                    <div className="text-sm text-white/80">Lượt tải</div>
+                    <div className="text-display-md text-on-primary">100K+</div>
+                    <div className="text-body-sm text-on-primary/80">Lượt tải</div>
                   </div>
                   <div>
-                    <div className="text-3xl font-bold">4.8</div>
-                    <div className="text-sm text-white/80">Đánh giá</div>
+                    <div className="text-display-md text-on-primary">4.8</div>
+                    <div className="text-body-sm text-on-primary/80">Đánh giá</div>
                   </div>
                   <div>
-                    <div className="text-3xl font-bold">500+</div>
-                    <div className="text-sm text-white/80">Merchants</div>
+                    <div className="text-display-md text-on-primary">500+</div>
+                    <div className="text-body-sm text-on-primary/80">Merchants</div>
                   </div>
                 </div>
               </div>
+            </FadeInView>
 
-              {/* Phone Mockup */}
+            {/* Phone Mockup */}
+            <FadeInView direction="left" delay={0.2}>
               <div className="flex justify-center">
                 <div className="relative">
-                  <div className="w-72 h-[580px] bg-gray-900 rounded-[3rem] p-3 shadow-2xl">
-                    <div className="w-full h-full bg-white rounded-[2.5rem] overflow-hidden relative">
+                  <div className="h-[580px] w-72 rounded-[3rem] bg-ink p-3 shadow-card">
+                    <div className="relative h-full w-full overflow-hidden rounded-[2.5rem] bg-canvas">
                       {/* Notch */}
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-gray-900 rounded-b-2xl z-10" />
-                      
+                      <div className="absolute left-1/2 top-0 z-10 h-7 w-32 -translate-x-1/2 rounded-b-md bg-ink" />
+
                       {/* Screen Content */}
-                      <div className="h-full bg-gradient-to-b from-orange-50 to-white pt-10">
+                      <div className="h-full bg-surface-soft pt-10">
                         <div className="p-4">
-                          <div className="text-center mb-6">
-                            <div className="w-16 h-16 bg-orange-500 rounded-2xl mx-auto mb-3 flex items-center justify-center">
-                              <span className="text-2xl font-bold text-white">HT</span>
+                          <div className="mb-6 text-center">
+                            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-md bg-vv-orange">
+                              <span className="text-2xl font-bold text-on-primary">HT</span>
                             </div>
-                            <h3 className="font-bold text-gray-900">Vun Vén</h3>
-                            <p className="text-xs text-gray-500">Hạt gạo thưởng mua sắm</p>
+                            <h3 className="text-title-md text-ink">Vun Vén</h3>
+                            <p className="text-body-sm text-vv-textMuted">
+                              Hạt gạo thưởng mua sắm
+                            </p>
                           </div>
-                          
+
                           {/* Mock Cards */}
                           <div className="space-y-3">
-                            <div className="bg-white rounded-xl p-3 shadow-sm border">
-                              <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-orange-100 rounded-lg" />
-                                <div className="flex-1">
-                                  <div className="h-3 bg-gray-200 rounded w-24 mb-1" />
-                                  <div className="h-2 bg-gray-100 rounded w-16" />
+                            {['+5%', '+8%', '+3%'].map((pct, i) => (
+                              <div
+                                key={i}
+                                className="flex items-center gap-3 rounded-md border border-hairline bg-canvas p-3 shadow-flat"
+                              >
+                                <div className="h-10 w-10 rounded-sm bg-surface-soft" />
+                                <div className="min-w-0 flex-1">
+                                  <div className="mb-1 h-3 w-24 rounded-full bg-surface-strong" />
+                                  <div className="h-2 w-16 rounded-full bg-surface-soft" />
                                 </div>
-                                <div className="text-orange-500 font-bold text-sm">+5%</div>
+                                <div className="text-title-md text-vv-orange">{pct}</div>
                               </div>
-                            </div>
-                            <div className="bg-white rounded-xl p-3 shadow-sm border">
-                              <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-blue-100 rounded-lg" />
-                                <div className="flex-1">
-                                  <div className="h-3 bg-gray-200 rounded w-20 mb-1" />
-                                  <div className="h-2 bg-gray-100 rounded w-14" />
-                                </div>
-                                <div className="text-orange-500 font-bold text-sm">+8%</div>
-                              </div>
-                            </div>
-                            <div className="bg-white rounded-xl p-3 shadow-sm border">
-                              <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-green-100 rounded-lg" />
-                                <div className="flex-1">
-                                  <div className="h-3 bg-gray-200 rounded w-28 mb-1" />
-                                  <div className="h-2 bg-gray-100 rounded w-12" />
-                                </div>
-                                <div className="text-orange-500 font-bold text-sm">+3%</div>
-                              </div>
-                            </div>
+                            ))}
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  
-                  {/* Decorative elements */}
-                  <div className="absolute -top-4 -right-4 w-20 h-20 bg-white/20 rounded-full blur-xl" />
-                  <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-white/10 rounded-full blur-xl" />
                 </div>
               </div>
-            </div>
+            </FadeInView>
           </div>
         </div>
-      </FadeIn>
+      </section>
 
-      <div className="container mx-auto px-4 py-16">
-        {/* Features */}
-        <FadeIn direction="up" delay={0.2}>
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Tại sao nên dùng app?
-            </h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">
-              Trải nghiệm mua sắm hạt gạo thưởng tốt hơn với những tính năng độc quyền trên ứng dụng
-            </p>
-          </div>
-        </FadeIn>
+      {/* Features */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mb-12 text-center">
+              <h2 className="mb-4 text-display-md text-ink">Tại sao nên dùng app?</h2>
+              <p className="mx-auto max-w-2xl text-body-md text-vv-textMuted">
+                Trải nghiệm mua sắm hạt gạo thưởng tốt hơn với những tính năng độc quyền trên ứng
+                dụng
+              </p>
+            </div>
+          </FadeInView>
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          {features.map((feature, index) => (
-            <StaggerItem key={index}>
-              <Card className="border-2 border-gray-100 hover:border-orange-200 transition h-full">
-                <CardContent className="pt-6">
-                  <div className="h-12 w-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
-                    <feature.icon className="h-6 w-6 text-orange-500" />
-                  </div>
-                  <h3 className="font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                  <p className="text-sm text-gray-500">{feature.description}</p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-
-        {/* How to use */}
-        <FadeIn direction="up" delay={0.3}>
-          <Card className="border-2 border-gray-200 bg-gradient-to-r from-orange-50 to-amber-50">
-            <CardContent className="pt-8 pb-8">
-              <h3 className="text-2xl font-bold text-center text-gray-900 mb-8">
-                Bắt đầu trong 3 bước
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {appSteps.map((item) => (
-                  <div key={item.step} className="text-center">
-                    <div className="w-16 h-16 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
-                      {item.step}
+          <div className="mb-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {features.map((feature, index) => (
+              <FadeInView key={index} direction="up" delay={index * 0.1}>
+                <Card className="h-full border border-hairline transition hover:shadow-card">
+                  <CardContent className="pt-6">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-sm bg-surface-soft">
+                      <feature.icon className="h-6 w-6 text-vv-orange" />
                     </div>
-                    <h4 className="font-semibold text-gray-900 mb-2">{item.title}</h4>
-                    <p className="text-sm text-gray-500">{item.description}</p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </FadeIn>
+                    <h3 className="mb-2 text-title-md text-ink">{feature.title}</h3>
+                    <p className="text-body-sm text-vv-textMuted">{feature.description}</p>
+                  </CardContent>
+                </Card>
+              </FadeInView>
+            ))}
+          </div>
 
-        {/* QR Code Section */}
-        <FadeIn direction="up" delay={0.4}>
-          <div className="mt-16 text-center">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              Quét mã QR để tải app
-            </h3>
-            <p className="text-gray-500 mb-8">
-              Dùng camera điện thoại để quét mã và tải app ngay
-            </p>
-            <div className="flex justify-center gap-8">
-              <div className="text-center">
-                <div className="w-40 h-40 bg-white border-2 border-gray-200 rounded-2xl flex items-center justify-center mb-3">
-                  <QrCode className="h-24 w-24 text-gray-400" />
+          {/* How to use */}
+          <FadeInView direction="up" delay={0.2}>
+            <Card className="border border-hairline bg-surface-soft shadow-flat">
+              <CardContent className="pb-8 pt-8">
+                <h3 className="mb-8 text-center text-display-sm text-ink">Bắt đầu trong 3 bước</h3>
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                  {appSteps.map((item) => (
+                    <div key={item.step} className="text-center">
+                      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-vv-orange text-display-sm font-bold text-on-primary">
+                        {item.step}
+                      </div>
+                      <h4 className="mb-2 text-title-md text-ink">{item.title}</h4>
+                      <p className="text-body-sm text-vv-textMuted">{item.description}</p>
+                    </div>
+                  ))}
                 </div>
-                <p className="text-sm font-medium text-gray-600">iOS App Store</p>
-              </div>
-              <div className="text-center">
-                <div className="w-40 h-40 bg-white border-2 border-gray-200 rounded-2xl flex items-center justify-center mb-3">
-                  <QrCode className="h-24 w-24 text-gray-400" />
+              </CardContent>
+            </Card>
+          </FadeInView>
+
+          {/* QR Code Section */}
+          <FadeInView direction="up" delay={0.3}>
+            <div className="mt-16 text-center">
+              <h3 className="mb-4 text-display-sm text-ink">Quét mã QR để tải app</h3>
+              <p className="mb-8 text-body-md text-vv-textMuted">
+                Dùng camera điện thoại để quét mã và tải app ngay
+              </p>
+              <div className="flex justify-center gap-8">
+                <div className="text-center">
+                  <div className="mb-3 flex h-40 w-40 items-center justify-center rounded-md border border-hairline bg-canvas">
+                    <QrCode className="h-24 w-24 text-vv-textMuted" />
+                  </div>
+                  <p className="text-body-sm text-vv-textMuted">iOS App Store</p>
                 </div>
-                <p className="text-sm font-medium text-gray-600">Google Play</p>
+                <div className="text-center">
+                  <div className="mb-3 flex h-40 w-40 items-center justify-center rounded-md border border-hairline bg-canvas">
+                    <QrCode className="h-24 w-24 text-vv-textMuted" />
+                  </div>
+                  <p className="text-body-sm text-vv-textMuted">Google Play</p>
+                </div>
               </div>
             </div>
-          </div>
-        </FadeIn>
+          </FadeInView>
 
-        {/* Requirements */}
-        <FadeIn direction="up" delay={0.5}>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="border-2 border-gray-200">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <Apple className="h-8 w-8 text-gray-900" />
-                  <h3 className="text-lg font-semibold">Yêu cầu iOS</h3>
-                </div>
-                <ul className="space-y-2 text-sm text-gray-600">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    iOS 14.0 trở lên
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    iPhone 6s trở lên
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    Khoảng 50MB dung lượng
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
+          {/* Requirements */}
+          <FadeInView direction="up" delay={0.4}>
+            <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2">
+              <Card className="border border-hairline shadow-flat">
+                <CardContent className="pt-6">
+                  <div className="mb-4 flex items-center gap-3">
+                    <Apple className="h-8 w-8 text-ink" />
+                    <h3 className="text-title-md text-ink">Yêu cầu iOS</h3>
+                  </div>
+                  <ul className="space-y-2 text-body-sm text-vv-textMuted">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-vv-sprout" />
+                      iOS 14.0 trở lên
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-vv-sprout" />
+                      iPhone 6s trở lên
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-vv-sprout" />
+                      Khoảng 50MB dung lượng
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
 
-            <Card className="border-2 border-gray-200">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <PlayCircle className="h-8 w-8 text-green-600" />
-                  <h3 className="text-lg font-semibold">Yêu cầu Android</h3>
-                </div>
-                <ul className="space-y-2 text-sm text-gray-600">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    Android 8.0 trở lên
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    2GB RAM trở lên
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    Khoảng 30MB dung lượng
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
-        </FadeIn>
-      </div>
+              <Card className="border border-hairline shadow-flat">
+                <CardContent className="pt-6">
+                  <div className="mb-4 flex items-center gap-3">
+                    <PlayCircle className="h-8 w-8 text-vv-sprout" />
+                    <h3 className="text-title-md text-ink">Yêu cầu Android</h3>
+                  </div>
+                  <ul className="space-y-2 text-body-sm text-vv-textMuted">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-vv-sprout" />
+                      Android 8.0 trở lên
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-vv-sprout" />
+                      2GB RAM trở lên
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-vv-sprout" />
+                      Khoảng 30MB dung lượng
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </div>
+          </FadeInView>
+        </div>
+      </section>
     </div>
   );
 }

@@ -20,39 +20,43 @@ const rankIcons: Record<string, React.ReactNode> = {
 };
 
 const sizeClasses = {
-  sm: 'w-6 h-6 text-xs',
-  md: 'w-8 h-8 text-sm',
-  lg: 'w-12 h-12 text-base',
+  sm: 'h-6 w-6',
+  md: 'h-8 w-8',
+  lg: 'h-12 w-12',
+};
+
+const iconPadding = {
+  sm: 'p-1',
+  md: 'p-1.5',
+  lg: 'p-2.5',
 };
 
 const nameSizeClasses = {
-  sm: 'text-xs',
-  md: 'text-sm',
-  lg: 'text-lg font-semibold',
+  sm: 'text-caption-sm',
+  md: 'text-body-sm',
+  lg: 'text-display-sm',
 };
 
 export function RankBadge({ rank, size = 'md', showName = true, className }: RankBadgeProps) {
   const icon = rankIcons[rank.code] || rankIcons.trainee;
-  
+
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <div 
+      <div
         className={cn(
-          'flex items-center justify-center rounded-full p-1.5 shadow-lg',
-          sizeClasses[size]
+          'flex items-center justify-center rounded-full',
+          sizeClasses[size],
+          iconPadding[size],
         )}
-        style={{ 
-          backgroundColor: rank.badgeColor,
-          boxShadow: `0 4px 14px ${rank.badgeColor}40`
-        }}
+        style={{ backgroundColor: rank.badgeColor }}
       >
-        <span className="text-white">
+        <span className="text-on-primary">
           {icon}
         </span>
       </div>
       {showName && (
-        <span 
-          className={cn('font-medium', nameSizeClasses[size])}
+        <span
+          className={cn('font-medium text-ink', nameSizeClasses[size])}
           style={{ color: rank.badgeColor }}
         >
           {rank.nameVi}

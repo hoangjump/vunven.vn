@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import api from '@/lib/api';
+import { FadeInView } from '@/components/ui/fade-in-view';
 import {
   ShoppingBagIcon,
   ComputerDesktopIcon,
@@ -47,52 +48,61 @@ export default function CategoriesPage() {
   const categories: Category[] = data || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">
-          Danh mục cửa hàng
-        </h1>
-        <p className="text-gray-600">
-          Tìm kiếm cửa hàng theo danh mục yêu thích của bạn
-        </p>
-      </div>
+    <div className="min-h-screen bg-canvas text-ink">
+      <div className="mx-auto max-w-[1280px] px-4 py-section">
+        {/* Page heading */}
+        <FadeInView direction="up">
+          <div className="mb-10">
+            <h1 className="text-display-lg text-ink">Danh mục cửa hàng</h1>
+            <p className="mt-2 text-body-md text-vv-textMuted">
+              Tìm kiếm cửa hàng theo danh mục yêu thích của bạn
+            </p>
+          </div>
+        </FadeInView>
 
-      {isLoading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {[...Array(8)].map((_, i) => (
-            <div key={i} className="card p-6 animate-pulse text-center">
-              <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4" />
-              <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto" />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {categories.map((category) => {
-            const IconComponent = categoryIcons[category.slug] || Squares2X2Icon;
-
-            return (
-              <Link
-                key={category.categoryId}
-                href={`/merchants?category=${category.slug}`}
-                className="card p-6 text-center hover:shadow-lg transition-shadow group"
+        {/* Category grid — 4-col desktop, 2-col tablet, 1-col mobile */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
+            {[...Array(8)].map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse rounded-md border border-hairline bg-canvas p-6 text-center shadow-card"
               >
-                <div className="w-16 h-16 bg-primary-50 rounded-full mx-auto mb-4 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
-                  <IconComponent className="w-8 h-8 text-primary-600" />
-                </div>
-                <h3 className="font-semibold text-gray-900 mb-1">
-                  {category.categoryName}
-                </h3>
-                {category.merchantCount !== undefined && (
-                  <p className="text-sm text-gray-500">
-                    {category.merchantCount} cửa hàng
-                  </p>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+                <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-surface-soft" />
+                <div className="mx-auto h-4 w-3/4 rounded bg-surface-soft" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <FadeInView direction="up" delay={0.1}>
+            <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
+              {categories.map((category) => {
+                const IconComponent = categoryIcons[category.slug] || Squares2X2Icon;
+
+                return (
+                  <Link
+                    key={category.categoryId}
+                    href={`/merchants?category=${category.slug}`}
+                    className="group rounded-md border border-hairline bg-canvas p-6 text-center shadow-card transition-shadow hover:shadow-lg"
+                  >
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-soft transition-colors group-hover:bg-surface-strong">
+                      <IconComponent className="h-8 w-8 text-vv-orange" />
+                    </div>
+                    <h3 className="text-title-md text-ink">
+                      {category.categoryName}
+                    </h3>
+                    {category.merchantCount !== undefined && (
+                      <p className="mt-1 text-body-sm text-vv-textMuted">
+                        {category.merchantCount} cửa hàng
+                      </p>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </FadeInView>
+        )}
+      </div>
     </div>
   );
 }

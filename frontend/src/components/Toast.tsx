@@ -50,10 +50,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   };
 
   const colors: Record<ToastType, string> = {
-    success: 'bg-green-500',
-    error: 'bg-red-500',
-    warning: 'bg-yellow-500',
-    info: 'bg-blue-500',
+    success: 'bg-vv-success',
+    error: 'bg-vv-error',
+    warning: 'bg-vv-warning',
+    info: 'bg-legal-link',
   };
 
   return (
@@ -64,16 +64,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex items-center gap-3 px-4 py-3 bg-white rounded-xl shadow-lg shadow-black/10 border border-gray-100 min-w-[260px] max-w-[360px]"
+            className="pointer-events-auto flex items-center gap-3 px-4 py-3 bg-canvas rounded-md shadow-card border border-hairline-soft min-w-[260px] max-w-[360px]"
             style={{ animation: 'toastIn .25s ease-out' }}
           >
             <div className={`w-7 h-7 rounded-full ${colors[t.type]} flex items-center justify-center flex-shrink-0 text-white`}>
               {icons[t.type]}
             </div>
-            <p className="text-[13px] text-gray-700 font-medium flex-1">{t.message}</p>
+            <p className="text-[13px] text-ink font-medium flex-1">{t.message}</p>
             <button
               onClick={() => removeToast(t.id)}
-              className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 flex-shrink-0"
+              className="p-1 rounded-sm hover:bg-surface-soft text-vv-textMuted flex-shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>

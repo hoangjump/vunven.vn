@@ -1,9 +1,7 @@
-import * as React from "react"
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-import { cn } from "@/lib/utils"
-
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {}
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
@@ -11,21 +9,24 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "flex h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200",
-          // iOS Safari: prevent zoom on focus (font-size must be >= 16px)
-          "text-[16px] md:text-sm",
-          // Touch-friendly minimum height
-          "min-h-[44px]",
-          className
+          // Airbnb text-input spec: h-14 (56px), rounded-sm (8px), border-hairline
+          'flex h-14 w-full rounded-sm border border-hairline bg-canvas px-3',
+          'text-body-md text-ink placeholder:text-vv-textMuted',
+          // Focus: 2px ink border, no glow/ring
+          'focus:outline-none focus:border-2 focus:border-ink',
+          // Disabled
+          'disabled:bg-surface-soft disabled:cursor-not-allowed disabled:text-vv-textMutedSoft',
+          // iOS Safari: font-size >= 16px prevents zoom on focus
+          'text-[16px]',
+          'min-h-[44px]',
+          className,
         )}
         ref={ref}
-        // Disable autocomplete zoom on iOS
-        autoComplete={props.autoComplete || "off"}
         {...props}
       />
-    )
-  }
-)
-Input.displayName = "Input"
+    );
+  },
+);
+Input.displayName = 'Input';
 
-export { Input }
+export { Input };

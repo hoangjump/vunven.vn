@@ -11,11 +11,11 @@ interface GoogleLoginButtonProps {
 
 /**
  * Google Login Button Component
- * 
+ *
  * Uses google.accounts.id.renderButton — Google renders its own button
  * that handles auth via iframe (NOT popup).
  * → No CORS preflight during auth
- * → No COOP issues  
+ * → No COOP issues
  * → No popup blockers
  * → Returns JWT credential directly
  */
@@ -37,7 +37,6 @@ export function GoogleLoginButton({
 
     const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
     if (existingScript) {
-      // Script loaded but may need time to initialize
       const checkReady = setInterval(() => {
         // @ts-ignore
         if (window.google?.accounts?.id) {
@@ -54,7 +53,6 @@ export function GoogleLoginButton({
     script.async = true;
     script.defer = true;
     script.onload = () => {
-      // Small delay for Google to initialize
       setTimeout(() => setIsReady(true), 100);
     };
     document.body.appendChild(script);
@@ -103,20 +101,19 @@ export function GoogleLoginButton({
 
   if (!isReady) {
     return (
-      <div className="w-full flex items-center justify-center gap-3 px-4 py-3 
-                     border border-gray-200 rounded-full bg-white text-gray-400">
-        <div className="w-5 h-5 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
-        <span>Đang tải Google...</span>
+      <div className="w-full flex items-center justify-center gap-3 px-4 h-12 border border-hairline rounded-sm bg-canvas text-vv-textMuted">
+        <div className="w-5 h-5 border-2 border-hairline border-t-ink rounded-full animate-spin" />
+        <span className="text-body-sm">Đang tải Google...</span>
       </div>
     );
   }
 
   return (
-    <div 
-      ref={buttonRef} 
+    <div
+      ref={buttonRef}
       className="w-full flex items-center justify-center [&>div]:!mx-auto [&_iframe]:!mx-auto"
-      style={{ 
-        opacity: disabled ? 0.5 : 1, 
+      style={{
+        opacity: disabled ? 0.5 : 1,
         pointerEvents: disabled ? 'none' : 'auto',
         minHeight: '44px',
       }}

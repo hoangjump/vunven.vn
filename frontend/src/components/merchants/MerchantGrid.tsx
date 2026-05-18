@@ -15,17 +15,17 @@ export function MerchantGrid({
   return (
     <div>
       {title && (
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">{title}</h2>
+        <h2 className="text-display-md text-ink mb-6">{title}</h2>
       )}
-      
+
       {merchants.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
           {merchants.map((merchant) => (
             <MerchantCard key={merchant.merchantId} merchant={merchant} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 text-gray-500">{emptyMessage}</div>
+        <div className="py-12 text-center text-vv-textMuted">{emptyMessage}</div>
       )}
     </div>
   );

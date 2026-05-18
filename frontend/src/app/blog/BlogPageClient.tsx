@@ -9,6 +9,7 @@ import {
 import { cmsService } from '@/lib/api';
 import Link from 'next/link';
 import Image from 'next/image';
+import { FadeInView } from '@/components/ui/fade-in-view';
 
 interface BlogPost {
   postId: number;
@@ -80,29 +81,29 @@ function readTime(content?: string) {
 function PostCardLarge({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group block">
-      <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-gray-100">
+      <div className="relative rounded-md overflow-hidden aspect-[16/9] bg-surface-soft">
         {post.featuredImage ? (
           <Image src={post.featuredImage} alt={post.title} fill sizes="(max-width:768px) 100vw, 60vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-orange-300 to-red-400" />
+          <div className="w-full h-full bg-surface-strong" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         {post.isFeatured && (
-          <span className="absolute top-3 left-3 bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
+          <span className="absolute top-3 left-3 bg-vv-orange text-on-primary text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
             <Sparkles className="w-3 h-3" /> Nổi bật
           </span>
         )}
         {post.category && (
-          <span className="absolute top-3 right-3 bg-white/90 text-orange-600 text-xs font-semibold px-2 py-1 rounded-full">
+          <span className="absolute top-3 right-3 bg-canvas/90 text-ink text-xs font-semibold px-2 py-1 rounded-full">
             {post.category.name}
           </span>
         )}
         <div className="absolute bottom-0 p-4 text-white">
-          <h2 className="font-bold text-xl leading-tight line-clamp-2 group-hover:text-orange-300 transition-colors mb-2">
+          <h2 className="font-bold text-xl leading-tight line-clamp-2 group-hover:text-white/80 transition-colors mb-2">
             {post.title}
           </h2>
-          <p className="text-sm text-gray-300 line-clamp-2 mb-3">{post.excerpt}</p>
-          <div className="flex items-center gap-3 text-xs text-gray-400">
+          <p className="text-sm text-white/70 line-clamp-2 mb-3">{post.excerpt}</p>
+          <div className="flex items-center gap-3 text-xs text-white/60">
             <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(post.publishedAt)}</span>
             <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{(post.viewCount || 0).toLocaleString()}</span>
             <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{readTime(post.content)}</span>
@@ -115,22 +116,22 @@ function PostCardLarge({ post }: { post: BlogPost }) {
 
 function PostCardMedium({ post }: { post: BlogPost }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group flex gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors">
-      <div className="relative w-24 h-20 rounded-xl overflow-hidden shrink-0 bg-gray-100">
+    <Link href={`/blog/${post.slug}`} className="group flex gap-3 p-3 rounded-sm hover:bg-surface-soft transition-colors">
+      <div className="relative w-24 h-20 rounded-sm overflow-hidden shrink-0 bg-surface-soft">
         {post.featuredImage ? (
           <Image src={post.featuredImage} alt={post.title} fill sizes="96px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-orange-200 to-red-300" />
+          <div className="w-full h-full bg-surface-strong" />
         )}
       </div>
       <div className="flex-1 min-w-0">
         {post.category && (
-          <span className="text-xs text-orange-500 font-semibold">{post.category.name}</span>
+          <span className="text-xs text-vv-orange font-semibold">{post.category.name}</span>
         )}
-        <h3 className="font-semibold text-gray-800 text-sm line-clamp-2 group-hover:text-orange-500 transition-colors leading-snug mt-0.5">
+        <h3 className="font-semibold text-ink text-body-sm line-clamp-2 group-hover:text-vv-orange transition-colors leading-snug mt-0.5">
           {post.title}
         </h3>
-        <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-400">
+        <div className="flex items-center gap-2 mt-1.5 text-xs text-vv-textMuted">
           <span>{formatDateShort(post.publishedAt)}</span>
           <span>·</span>
           <span className="flex items-center gap-0.5"><Eye className="w-3 h-3" />{post.viewCount || 0}</span>
@@ -142,30 +143,30 @@ function PostCardMedium({ post }: { post: BlogPost }) {
 
 function PostCardGrid({ post }: { post: BlogPost }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group block bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-      <div className="relative aspect-[16/10] bg-gray-100">
+    <Link href={`/blog/${post.slug}`} className="group block bg-canvas rounded-md overflow-hidden border border-hairline hover:shadow-card hover:-translate-y-0.5 transition-all duration-200">
+      <div className="relative aspect-[16/10] bg-surface-soft">
         {post.featuredImage ? (
           <Image src={post.featuredImage} alt={post.title} fill sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-orange-200 to-red-300 flex items-center justify-center">
-            <BookOpen className="w-10 h-10 text-white/50" />
+          <div className="w-full h-full bg-surface-strong flex items-center justify-center">
+            <BookOpen className="w-10 h-10 text-vv-textMuted" />
           </div>
         )}
         {post.category && (
-          <span className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-xs font-semibold px-2 py-0.5 rounded-full">
+          <span className="absolute top-2 left-2 bg-canvas/90 text-ink text-xs font-semibold px-2 py-0.5 rounded-full">
             {post.category.name}
           </span>
         )}
         {post.isFeatured && (
-          <span className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">HOT</span>
+          <span className="absolute top-2 right-2 bg-vv-orange text-on-primary text-xs px-2 py-0.5 rounded-full font-bold">HOT</span>
         )}
       </div>
       <div className="p-4">
-        <h3 className="font-bold text-gray-900 line-clamp-2 group-hover:text-orange-500 transition-colors text-sm leading-snug min-h-[40px]">
+        <h3 className="text-title-md text-ink line-clamp-2 group-hover:text-vv-orange transition-colors leading-snug min-h-[40px]">
           {post.title}
         </h3>
-        <p className="text-xs text-gray-500 line-clamp-2 mt-1.5 mb-3 min-h-[32px]">{post.excerpt}</p>
-        <div className="flex items-center justify-between text-xs text-gray-400 border-t border-gray-50 pt-3">
+        <p className="text-body-sm text-vv-textMuted line-clamp-2 mt-1.5 mb-3 min-h-[32px]">{post.excerpt}</p>
+        <div className="flex items-center justify-between text-body-sm text-vv-textMuted border-t border-hairline-soft pt-3">
           <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(post.publishedAt)}</span>
           <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{readTime(post.content)}</span>
         </div>
@@ -176,15 +177,15 @@ function PostCardGrid({ post }: { post: BlogPost }) {
 
 function TrendingItem({ post, rank }: { post: BlogPost; rank: number }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group flex items-start gap-3 py-3 border-b border-gray-100 last:border-0">
-      <span className={`text-2xl font-black shrink-0 w-7 ${rank <= 3 ? 'text-orange-500' : 'text-gray-200'}`}>
+    <Link href={`/blog/${post.slug}`} className="group flex items-start gap-3 py-3 border-b border-hairline-soft last:border-0">
+      <span className={`text-2xl font-black shrink-0 w-7 ${rank <= 3 ? 'text-vv-orange' : 'text-surface-strong'}`}>
         {rank}
       </span>
       <div className="flex-1 min-w-0">
-        <h4 className="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-orange-500 transition-colors leading-snug">
+        <h4 className="text-body-sm font-semibold text-ink line-clamp-2 group-hover:text-vv-orange transition-colors leading-snug">
           {post.title}
         </h4>
-        <div className="flex items-center gap-2 mt-1 text-xs text-gray-400">
+        <div className="flex items-center gap-2 mt-1 text-xs text-vv-textMuted">
           <span className="flex items-center gap-0.5"><Eye className="w-3 h-3" />{(post.viewCount || 0).toLocaleString()}</span>
           {post.category && <><span>·</span><span>{post.category.name}</span></>}
         </div>
@@ -207,7 +208,7 @@ function BannerSlider() {
   }, [next]);
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-gray-100 select-none">
+    <div className="relative rounded-md overflow-hidden bg-surface-soft select-none">
       {/* Images */}
       <div className="relative w-full" style={{ paddingBottom: '37.5%' }}>
         {BANNERS.map((b, i) => (
@@ -353,22 +354,26 @@ export default function BlogPageClient() {
   const gridPosts = !selectedCategory && !search ? posts : posts.slice(3);
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5]">
+    <div className="min-h-screen bg-canvas">
 
-      <div className="max-w-screen-xl mx-auto px-4 py-6 space-y-8">
+      <div className="max-w-[1080px] mx-auto px-4 py-6 space-y-8">
 
         {/* ── Banner Slider ─────────────────────────────────────── */}
-        {!selectedCategory && !search && <BannerSlider />}
+        {!selectedCategory && !search && (
+          <FadeInView direction="up" distance={16}>
+            <BannerSlider />
+          </FadeInView>
+        )}
 
         {/* ── Category pills ─────────────────────────────────── */}
         {categories.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
             <button
               onClick={() => setSelectedCategory(null)}
-              className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap border ${
+              className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-body-sm font-semibold transition-colors whitespace-nowrap border ${
                 selectedCategory === null
-                  ? 'bg-orange-500 text-white border-orange-500'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300 hover:text-orange-500'
+                  ? 'bg-vv-orange text-on-primary border-vv-orange'
+                  : 'bg-canvas text-vv-textMuted border-hairline hover:border-hairline-soft hover:text-ink'
               }`}
             >
               Tất cả
@@ -377,10 +382,10 @@ export default function BlogPageClient() {
               <button
                 key={cat.categoryId}
                 onClick={() => setSelectedCategory(cat.categoryId)}
-                className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap border ${
+                className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-body-sm font-semibold transition-colors whitespace-nowrap border ${
                   selectedCategory === cat.categoryId
-                    ? 'bg-orange-500 text-white border-orange-500'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300 hover:text-orange-500'
+                    ? 'bg-vv-orange text-on-primary border-vv-orange'
+                    : 'bg-canvas text-vv-textMuted border-hairline hover:border-hairline-soft hover:text-ink'
                 }`}
               >
                 {getCatIcon(cat.slug)}
@@ -398,7 +403,7 @@ export default function BlogPageClient() {
           <div className="space-y-8">
             {loading ? (
               <div className="flex justify-center py-24">
-                <Loader2 className="w-10 h-10 text-orange-500 animate-spin" />
+                <Loader2 className="w-10 h-10 text-vv-orange animate-spin" />
               </div>
             ) : (
               <>
@@ -411,18 +416,18 @@ export default function BlogPageClient() {
                       </div>
                       <div className="flex flex-col gap-4">
                         {sideHeroPosts.map(p => (
-                          <Link key={p.postId} href={`/blog/${p.slug}`} className="group flex gap-3 bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-md transition-all">
-                            <div className="relative w-24 shrink-0 bg-gray-100">
+                          <Link key={p.postId} href={`/blog/${p.slug}`} className="group flex gap-3 bg-canvas rounded-md overflow-hidden border border-hairline hover:shadow-card transition-all">
+                            <div className="relative w-24 shrink-0 bg-surface-soft">
                               {p.featuredImage ? (
                                 <Image src={p.featuredImage} alt={p.title} fill sizes="96px" className="object-cover" />
                               ) : (
-                                <div className="w-full h-full bg-gradient-to-br from-orange-200 to-red-300" />
+                                <div className="w-full h-full bg-surface-strong" />
                               )}
                             </div>
                             <div className="py-3 pr-3 flex-1 min-w-0">
-                              {p.category && <span className="text-xs text-orange-500 font-semibold">{p.category.name}</span>}
-                              <h3 className="text-sm font-bold text-gray-800 line-clamp-3 group-hover:text-orange-500 transition-colors leading-snug mt-0.5">{p.title}</h3>
-                              <p className="text-xs text-gray-400 mt-2">{formatDate(p.publishedAt)}</p>
+                              {p.category && <span className="text-xs text-vv-orange font-semibold">{p.category.name}</span>}
+                              <h3 className="text-body-sm font-bold text-ink line-clamp-3 group-hover:text-vv-orange transition-colors leading-snug mt-0.5">{p.title}</h3>
+                              <p className="text-xs text-vv-textMuted mt-2">{formatDate(p.publishedAt)}</p>
                             </div>
                           </Link>
                         ))}
@@ -434,28 +439,28 @@ export default function BlogPageClient() {
                 {/* Section label */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-orange-500" />
-                    <h2 className="text-lg font-extrabold text-gray-900">
+                    <TrendingUp className="w-5 h-5 text-vv-orange" />
+                    <h2 className="text-display-md text-ink">
                       {selectedCategory
                         ? categories.find(c => c.categoryId === selectedCategory)?.name
                         : search ? `Kết quả: "${search}"`
                         : 'Bài viết mới nhất'}
                     </h2>
                     {totalPosts > 0 && (
-                      <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">{totalPosts} bài</span>
+                      <span className="text-xs text-vv-textMuted bg-surface-soft px-2 py-0.5 rounded-full">{totalPosts} bài</span>
                     )}
                   </div>
                   {search && (
-                    <button onClick={() => { setSearch(''); setSearchInput(''); }} className="text-xs text-orange-500 hover:underline">Xoá tìm kiếm</button>
+                    <button onClick={() => { setSearch(''); setSearchInput(''); }} className="text-xs text-vv-orange hover:underline">Xoá tìm kiếm</button>
                   )}
                 </div>
 
                 {/* Grid */}
                 {gridPosts.length === 0 ? (
-                  <div className="text-center py-16 bg-white rounded-2xl">
-                    <BookOpen className="w-14 h-14 text-gray-200 mx-auto mb-4" />
-                    <p className="text-gray-500 font-medium">Chưa có bài viết nào</p>
-                    <p className="text-gray-400 text-sm mt-1">Thử chọn danh mục khác</p>
+                  <div className="text-center py-16 bg-canvas rounded-md border border-hairline">
+                    <BookOpen className="w-14 h-14 text-vv-textMuted mx-auto mb-4" />
+                    <p className="text-ink font-medium">Chưa có bài viết nào</p>
+                    <p className="text-vv-textMuted text-body-sm mt-1">Thử chọn danh mục khác</p>
                   </div>
                 ) : (
                   <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -471,7 +476,7 @@ export default function BlogPageClient() {
                     <button
                       onClick={loadMore}
                       disabled={loadingMore}
-                      className="inline-flex items-center gap-2 bg-white border-2 border-orange-200 text-orange-500 font-bold px-8 py-3 rounded-full hover:bg-orange-50 hover:border-orange-400 transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-canvas border border-hairline text-ink font-semibold px-8 py-3 rounded-full hover:bg-surface-soft transition-colors disabled:opacity-50"
                     >
                       {loadingMore ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
                       {loadingMore ? 'Đang tải...' : 'Xem thêm bài viết'}
@@ -486,10 +491,10 @@ export default function BlogPageClient() {
           <aside className="space-y-5">
             {/* Trending */}
             {trendingPosts.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-100">
-                <div className="flex items-center gap-2 mb-3 pb-3 border-b border-gray-100">
-                  <Flame className="w-4 h-4 text-orange-500" />
-                  <h3 className="font-extrabold text-gray-900 text-sm">Xem nhiều nhất</h3>
+              <div className="bg-canvas rounded-md p-4 border border-hairline shadow-card">
+                <div className="flex items-center gap-2 mb-3 pb-3 border-b border-hairline-soft">
+                  <Flame className="w-4 h-4 text-vv-orange" />
+                  <h3 className="text-title-md text-ink">Xem nhiều nhất</h3>
                 </div>
                 {trendingPosts.map((post, i) => (
                   <TrendingItem key={post.postId} post={post} rank={i + 1} />
@@ -499,22 +504,22 @@ export default function BlogPageClient() {
 
             {/* Categories */}
             {categories.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-100">
-                <div className="flex items-center gap-2 mb-3 pb-3 border-b border-gray-100">
-                  <Tag className="w-4 h-4 text-orange-500" />
-                  <h3 className="font-extrabold text-gray-900 text-sm">Danh mục</h3>
+              <div className="bg-canvas rounded-md p-4 border border-hairline shadow-card">
+                <div className="flex items-center gap-2 mb-3 pb-3 border-b border-hairline-soft">
+                  <Tag className="w-4 h-4 text-vv-orange" />
+                  <h3 className="text-title-md text-ink">Danh mục</h3>
                 </div>
                 <div className="space-y-1">
                   {categories.map(cat => (
                     <button
                       key={cat.categoryId}
                       onClick={() => setSelectedCategory(selectedCategory === cat.categoryId ? null : cat.categoryId)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm transition-colors ${
-                        selectedCategory === cat.categoryId ? 'bg-orange-50 text-orange-600 font-semibold' : 'text-gray-600 hover:bg-gray-50'
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-sm text-body-sm transition-colors ${
+                        selectedCategory === cat.categoryId ? 'bg-surface-soft text-ink font-semibold' : 'text-vv-textMuted hover:bg-surface-soft'
                       }`}
                     >
                       <span className="flex items-center gap-2">{getCatIcon(cat.slug)}{cat.name}</span>
-                      <span className="text-xs text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">{cat.postCount || 0}</span>
+                      <span className="text-xs text-vv-textMuted bg-surface-soft px-1.5 py-0.5 rounded-full">{cat.postCount || 0}</span>
                     </button>
                   ))}
                 </div>
@@ -522,13 +527,13 @@ export default function BlogPageClient() {
             )}
 
             {/* CTA */}
-            <div className="bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl p-5 text-white text-center">
+            <div className="bg-vv-orange rounded-md p-5 text-on-primary text-center">
               <div className="text-3xl mb-2">💰</div>
-              <h3 className="font-extrabold text-base mb-1">Hạt gạo thưởng ngay hôm nay</h3>
-              <p className="text-white/80 text-xs mb-4">Mua sắm qua Vun Vén — nhận hạt gạo — đổi thưởng về ngân hàng</p>
+              <h3 className="text-title-md text-on-primary mb-1">Hạt gạo thưởng ngay hôm nay</h3>
+              <p className="text-on-primary/80 text-body-sm mb-4">Mua sắm qua Vun Vén — nhận hạt gạo — đổi thưởng về ngân hàng</p>
               <Link
                 href="/generate-link"
-                className="inline-flex items-center gap-1.5 bg-white text-orange-500 font-bold text-sm px-5 py-2 rounded-full hover:bg-white/90 transition-colors"
+                className="inline-flex items-center gap-1.5 bg-canvas text-vv-orange font-bold text-body-sm px-5 py-2 rounded-full hover:bg-surface-soft transition-colors"
               >
                 Thử ngay <ChevronRight className="w-4 h-4" />
               </Link>
@@ -536,10 +541,10 @@ export default function BlogPageClient() {
 
             {/* Latest */}
             {posts.slice(0, 5).length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-100">
-                <div className="flex items-center gap-2 mb-3 pb-3 border-b border-gray-100">
-                  <BookOpen className="w-4 h-4 text-orange-500" />
-                  <h3 className="font-extrabold text-gray-900 text-sm">Bài mới nhất</h3>
+              <div className="bg-canvas rounded-md p-4 border border-hairline shadow-card">
+                <div className="flex items-center gap-2 mb-3 pb-3 border-b border-hairline-soft">
+                  <BookOpen className="w-4 h-4 text-vv-orange" />
+                  <h3 className="text-title-md text-ink">Bài mới nhất</h3>
                 </div>
                 {posts.slice(0, 5).map(post => (
                   <PostCardMedium key={post.postId} post={post} />
@@ -550,28 +555,30 @@ export default function BlogPageClient() {
         </div>
 
         {/* ── Newsletter ────────────────────────────────────────── */}
-        <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl overflow-hidden">
-          <div className="px-8 py-8 md:py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-white">
-              <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-5 h-5 text-orange-400" />
-                <span className="text-orange-400 font-bold text-sm uppercase tracking-wide">Newsletter</span>
+        <FadeInView direction="up" distance={16}>
+          <div className="bg-ink rounded-md overflow-hidden">
+            <div className="px-8 py-8 md:py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="text-on-primary">
+                <div className="flex items-center gap-2 mb-2">
+                  <Zap className="w-5 h-5 text-vv-orange" />
+                  <span className="text-vv-orange font-bold text-body-sm uppercase tracking-wide">Newsletter</span>
+                </div>
+                <h3 className="text-display-md text-on-primary mb-1">Đừng bỏ lỡ deal hot! 🔥</h3>
+                <p className="text-on-primary/60 text-body-sm">Mã giảm giá, flash sale và mẹo tiết kiệm mỗi ngày</p>
               </div>
-              <h3 className="text-2xl font-extrabold mb-1">Đừng bỏ lỡ deal hot! 🔥</h3>
-              <p className="text-gray-400 text-sm">Mã giảm giá, flash sale và mẹo tiết kiệm mỗi ngày</p>
-            </div>
-            <div className="flex gap-2 w-full md:w-auto">
-              <input
-                type="email"
-                placeholder="Email của bạn..."
-                className="flex-1 md:w-64 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm"
-              />
-              <button className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-2.5 rounded-xl transition-colors text-sm whitespace-nowrap">
-                Đăng ký
-              </button>
+              <div className="flex gap-2 w-full md:w-auto">
+                <input
+                  type="email"
+                  placeholder="Email của bạn..."
+                  className="flex-1 md:w-64 px-4 py-2.5 rounded-sm bg-white/10 border border-white/20 text-on-primary placeholder:text-on-primary/40 focus:outline-none focus:ring-2 focus:ring-vv-orange text-body-sm"
+                />
+                <button className="bg-vv-orange hover:bg-vv-orangeHover text-on-primary font-bold px-5 py-2.5 rounded-sm transition-colors text-body-sm whitespace-nowrap">
+                  Đăng ký
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </FadeInView>
 
       </div>
     </div>

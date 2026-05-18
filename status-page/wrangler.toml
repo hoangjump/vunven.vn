@@ -1,0 +1,23 @@
+name = "vunven-status-page"
+main = "src/worker.ts"
+compatibility_date = "2024-05-12"
+
+# KV Namespace for storing health check data
+[[kv_namespaces]]
+binding = "STATUS_KV"
+id = "YOUR_KV_NAMESPACE_ID"
+preview_id = "YOUR_PREVIEW_KV_NAMESPACE_ID"
+
+# Cron trigger - every 1 minute
+[triggers]
+crons = ["* * * * *"]
+
+# Environment variables (override in dashboard or .dev.vars)
+[vars]
+ENDPOINTS = '["https://api.vunven.vn/api/v1/health","https://sg.vunven.vn/api/v1/health","https://vunven.vn","https://admin.vunven.vn"]'
+ENDPOINT_NAMES = '["API (HCMC)","API (SG)","Website","Admin Panel"]'
+CHECK_TIMEOUT_MS = "10000"
+
+# Static assets (HTML page)
+[site]
+bucket = "./public"

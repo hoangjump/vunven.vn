@@ -109,10 +109,10 @@ export function AdminAnnouncementBubble() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="absolute bottom-14 right-0 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden"
+            className="absolute bottom-14 right-0 w-80 sm:w-96 bg-canvas rounded-md shadow-card border border-hairline overflow-hidden"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 flex items-center justify-between">
+            <div className="bg-vv-orange px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-white">
                 <Megaphone className="h-4 w-4" />
                 <span className="font-semibold text-sm">Thông báo</span>
@@ -126,7 +126,7 @@ export function AdminAnnouncementBubble() {
             </div>
 
             {/* Announcements list */}
-            <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
+            <div className="max-h-80 overflow-y-auto divide-y divide-hairline-soft">
               {items.map((item) => {
                 const badge = typeBadge[item.type] || typeBadge.info;
                 return (
@@ -134,7 +134,7 @@ export function AdminAnnouncementBubble() {
                     key={item.id}
                     href="/announcements"
                     onClick={() => setIsOpen(false)}
-                    className="flex items-start gap-3 px-4 py-3 hover:bg-orange-50/50 transition-colors group"
+                    className="flex items-start gap-3 px-4 py-3 hover:bg-surface-soft transition-colors group"
                   >
                     {/* Icon */}
                     <div className={`w-9 h-9 rounded-lg ${badge.bg} flex items-center justify-center flex-shrink-0 text-base`}>
@@ -149,27 +149,27 @@ export function AdminAnnouncementBubble() {
                           {badge.label}
                         </span>
                       </div>
-                      <p className="text-sm font-medium text-gray-900 line-clamp-2 group-hover:text-orange-600 transition-colors">
+                      <p className="text-sm font-medium text-ink line-clamp-2 group-hover:text-vv-orange transition-colors">
                         {item.title}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
-                        <Clock className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                        <span className="text-xs text-gray-400">{timeAgo(item.publishedAt)}</span>
+                        <Clock className="h-3 w-3 text-vv-textMuted flex-shrink-0" />
+                        <span className="text-xs text-vv-textMuted">{timeAgo(item.publishedAt)}</span>
                       </div>
                     </div>
 
-                    <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-orange-400 flex-shrink-0 mt-2 transition-colors" />
+                    <ChevronRight className="h-4 w-4 text-vv-textMuted group-hover:text-vv-orange flex-shrink-0 mt-2 transition-colors" />
                   </Link>
                 );
               })}
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-100 px-4 py-2.5">
+            <div className="border-t border-hairline-soft px-4 py-2.5">
               <Link
                 href="/announcements"
                 onClick={() => setIsOpen(false)}
-                className="text-sm text-orange-600 hover:text-orange-700 font-medium transition-colors flex items-center justify-center gap-1"
+                className="text-sm text-vv-orange hover:text-vv-orangeHover font-medium transition-colors flex items-center justify-center gap-1"
               >
                 Xem tất cả thông báo
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -184,7 +184,7 @@ export function AdminAnnouncementBubble() {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={handleOpen}
-        className={`${isOpen ? 'bg-gray-700' : 'bg-orange-500 hover:bg-orange-600'} text-white rounded-full p-3.5 shadow-lg shadow-black/20 transition-colors relative`}
+        className={`${isOpen ? 'bg-ink' : 'bg-vv-orange hover:bg-vv-orangeHover'} text-white rounded-full p-3.5 shadow-card transition-colors relative`}
       >
         <Bell className="h-5 w-5" />
         {/* New indicator */}

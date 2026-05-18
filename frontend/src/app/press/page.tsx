@@ -1,23 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import Link from 'next/link';
 import {
   Newspaper,
   Calendar,
   Download,
-  Mail,
   FileText,
   Image as ImageIcon,
   ArrowRight,
   Loader2,
-  ExternalLink
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { FadeInView } from '@/components/ui/fade-in-view';
 import { cmsService } from '@/lib/api';
-import Link from 'next/link';
-import { BrandWordmark, MarketingPageHero } from '@/components/marketing-page-hero';
 
 interface PressPost {
   postId: number;
@@ -37,12 +33,10 @@ const mediaAssets = [
   { name: 'Logo thương hiệu (PNG)', type: 'image', size: '2.5 MB' },
   { name: 'Logo thương hiệu (SVG)', type: 'image', size: '156 KB' },
   { name: 'Brand Guidelines', type: 'pdf', size: '5.8 MB' },
-  { name: 'Press Kit 2026', type: 'zip', size: '15 MB' }
+  { name: 'Press Kit 2026', type: 'zip', size: '15 MB' },
 ];
 
-const mediaLogos = [
-  'VnExpress', 'CafeF', 'Zing News', 'GenK', 'VietnamNet', 'Báo Mới'
-];
+const mediaLogos = ['VnExpress', 'CafeF', 'Zing News', 'GenK', 'VietnamNet', 'Báo Mới'];
 
 export default function PressPage() {
   const [pressReleases, setPressReleases] = useState<PressPost[]>([]);
@@ -71,178 +65,190 @@ export default function PressPage() {
     return date.toLocaleDateString('vi-VN', {
       day: '2-digit',
       month: '2-digit',
-      year: 'numeric'
+      year: 'numeric',
     });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <MarketingPageHero
-        iconName="newspaper"
-        title="Thông tin"
-        accent="báo chí"
-        description={<>Thông cáo, tài liệu thương hiệu và đầu mối liên hệ truyền thông của <BrandWordmark className="mx-1" />.</>}
-      >
-        <div className="space-y-3">
-          {mediaAssets.slice(0, 3).map((asset) => (
-            <div key={asset.name} className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
-              <span className="text-sm font-medium text-gray-700">{asset.name}</span>
-              <span className="text-xs text-gray-400">{asset.size}</span>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Hero */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="mb-3 text-uppercase-tag uppercase tracking-[0.32px] text-vv-textMuted">
+                Truyền thông
+              </p>
+              <h1 className="text-display-xl text-ink">Thông tin báo chí</h1>
+              <p className="mx-auto mt-4 max-w-2xl text-body-md text-vv-textMuted">
+                Thông cáo, tài liệu thương hiệu và đầu mối liên hệ truyền thông của
+                Vun Vén.
+              </p>
             </div>
-          ))}
+          </FadeInView>
         </div>
-      </MarketingPageHero>
+      </section>
 
-      <div className="container mx-auto px-4 pb-20">
-        {/* Press Releases */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-16">
-          <h2 className="text-2xl font-bold mb-6">
-            <span className="text-gray-900">Thông cáo </span>
-            <span className="text-orange-500">báo chí</span>
-          </h2>
-          
+      {/* Press Releases */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <h2 className="text-display-md text-ink mb-8">Thông cáo báo chí</h2>
+          </FadeInView>
+
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 text-orange-500 animate-spin" />
+              <Loader2 className="h-10 w-10 animate-spin text-vv-orange" />
             </div>
           ) : pressReleases.length === 0 ? (
-            <Card className="border border-gray-100 shadow-sm">
-              <CardContent className="p-12 text-center">
-                <Newspaper className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500">Chưa có thông cáo báo chí nào</p>
-              </CardContent>
-            </Card>
+            <FadeInView direction="up">
+              <div className="rounded-md border border-hairline bg-canvas p-12 text-center shadow-card">
+                <Newspaper className="mx-auto mb-4 h-12 w-12 text-vv-textMuted" />
+                <p className="text-body-md text-vv-textMuted">Chưa có thông cáo báo chí nào</p>
+              </div>
+            </FadeInView>
           ) : (
-            <div className="grid md:grid-cols-2 gap-6">
-              {pressReleases.map((release) => (
-                <Link key={release.postId} href={`/press/${release.slug}`}>
-                  <Card className="border-0 shadow-lg hover:shadow-xl transition-all group overflow-hidden h-full">
-                    <CardContent className="p-0">
-                      <div className="h-48 bg-gradient-to-br from-red-100 to-orange-100 flex items-center justify-center">
+            <div className="grid gap-6 tablet:grid-cols-2">
+              {pressReleases.map((release, index) => (
+                <FadeInView key={release.postId} direction="up" delay={index * 0.05}>
+                  <Link href={`/press/${release.slug}`}>
+                    <div className="group overflow-hidden rounded-md border border-hairline bg-canvas shadow-card transition-colors hover:border-hairline h-full">
+                      <div className="h-48 bg-surface-soft flex items-center justify-center">
                         {release.featuredImage ? (
-                          <img 
-                            src={release.featuredImage} 
+                          <img
+                            src={release.featuredImage}
                             alt={release.title}
-                            className="w-full h-full object-cover"
+                            className="h-full w-full object-cover"
                           />
                         ) : (
-                          <Newspaper className="w-16 h-16 text-orange-300" />
+                          <Newspaper className="h-16 w-16 text-vv-textMuted" />
                         )}
                       </div>
                       <div className="p-6">
-                        <div className="flex items-center gap-3 text-sm text-gray-500 mb-3">
+                        <div className="mb-3 flex items-center gap-3 text-body-sm text-vv-textMuted">
                           <span className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4" /> {formatDate(release.publishedAt)}
+                            <Calendar className="h-4 w-4" /> {formatDate(release.publishedAt)}
                           </span>
                           {release.category && (
-                            <span className="px-2 py-0.5 bg-gray-100 rounded-full text-xs">
+                            <span className="rounded-full bg-surface-soft px-2 py-0.5 text-body-sm">
                               {release.category.name}
                             </span>
                           )}
                         </div>
-                        <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-orange-500 transition-colors line-clamp-2">
+                        <h3 className="text-title-md text-ink mb-2 line-clamp-2 group-hover:text-vv-orange transition-colors">
                           {release.title}
                         </h3>
-                        <p className="text-sm text-gray-600 line-clamp-2 mb-4">
+                        <p className="text-body-sm text-vv-textMuted line-clamp-2 mb-4">
                           {release.excerpt}
                         </p>
-                        <Button variant="ghost" className="p-0 h-auto text-orange-500 hover:text-orange-600">
-                          Đọc thêm <ArrowRight className="w-4 h-4 ml-1" />
-                        </Button>
+                        <span className="inline-flex items-center text-body-sm text-vv-orange">
+                          Đọc thêm <ArrowRight className="ml-1 h-4 w-4" />
+                        </span>
                       </div>
-                    </CardContent>
-                  </Card>
-                </Link>
+                    </div>
+                  </Link>
+                </FadeInView>
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
+      </section>
 
-        {/* Media Mentions */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-16">
-          <h2 className="text-2xl font-bold mb-6">
-            <span className="text-gray-900">Được đưa tin bởi</span>
-          </h2>
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-            {mediaLogos.map((name, index) => (
-              <Card key={index} className="border-0 shadow-md hover:shadow-lg transition-all">
-                <CardContent className="p-6 flex items-center justify-center h-24">
-                  <span className="text-gray-400 font-medium text-center">{name}</span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </motion.div>
+      {/* Media Mentions */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <h2 className="text-display-md text-ink mb-8">Được đưa tin bởi</h2>
+          </FadeInView>
+          <FadeInView direction="up" delay={0.1}>
+            <div className="grid grid-cols-3 gap-4 tablet:grid-cols-6">
+              {mediaLogos.map((name) => (
+                <div
+                  key={name}
+                  className="flex h-24 items-center justify-center rounded-md border border-hairline bg-canvas shadow-card"
+                >
+                  <span className="text-body-sm text-vv-textMuted text-center">{name}</span>
+                </div>
+              ))}
+            </div>
+          </FadeInView>
+        </div>
+      </section>
 
-        {/* Media Assets */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-          <h2 className="text-2xl font-bold mb-6">
-            <span className="text-gray-900">Tài liệu </span>
-            <span className="text-orange-500">truyền thông</span>
-          </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {mediaAssets.map((asset, index) => (
-              <Card key={index} className="border-0 shadow-md hover:shadow-lg transition-all cursor-pointer group">
-                <CardContent className="p-5">
+      {/* Media Assets */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <h2 className="text-display-md text-ink mb-8">Tài liệu truyền thông</h2>
+          </FadeInView>
+          <FadeInView direction="up" delay={0.1}>
+            <div className="grid gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
+              {mediaAssets.map((asset) => (
+                <div
+                  key={asset.name}
+                  className="group cursor-pointer rounded-md border border-hairline bg-canvas p-5 shadow-card transition-colors hover:border-hairline"
+                >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-red-100 to-orange-100 rounded-xl flex items-center justify-center shrink-0 group-hover:from-red-500 group-hover:to-orange-500 transition-colors">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-surface-soft transition-colors group-hover:bg-vv-orange">
                       {asset.type === 'image' ? (
-                        <ImageIcon className="w-6 h-6 text-orange-500 group-hover:text-white transition-colors" />
+                        <ImageIcon className="h-6 w-6 text-vv-orange transition-colors group-hover:text-on-primary" />
                       ) : (
-                        <FileText className="w-6 h-6 text-orange-500 group-hover:text-white transition-colors" />
+                        <FileText className="h-6 w-6 text-vv-orange transition-colors group-hover:text-on-primary" />
                       )}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 mb-1 truncate">{asset.name}</h3>
-                      <p className="text-sm text-gray-500">{asset.size}</p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-title-md text-ink truncate">{asset.name}</h3>
+                      <p className="text-body-sm text-vv-textMuted">{asset.size}</p>
                     </div>
-                    <Download className="w-5 h-5 text-gray-400 group-hover:text-orange-500 transition-colors shrink-0" />
+                    <Download className="h-5 w-5 shrink-0 text-vv-textMuted transition-colors group-hover:text-vv-orange" />
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </motion.div>
+                </div>
+              ))}
+            </div>
+          </FadeInView>
+        </div>
+      </section>
 
-        {/* Brand Colors */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-16">
-          <h2 className="text-2xl font-bold mb-6">
-            <span className="text-gray-900">Màu sắc </span>
-            <span className="text-orange-500">thương hiệu</span>
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card className="border-0 shadow-md overflow-hidden">
-              <div className="h-24 bg-red-500" />
-              <CardContent className="p-4">
-                <p className="font-medium">Primary Red</p>
-                <p className="text-sm text-gray-500">#EF4444</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-md overflow-hidden">
-              <div className="h-24 bg-orange-500" />
-              <CardContent className="p-4">
-                <p className="font-medium">Primary Orange</p>
-                <p className="text-sm text-gray-500">#F97316</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-md overflow-hidden">
-              <div className="h-24 bg-gray-900" />
-              <CardContent className="p-4">
-                <p className="font-medium">Text Dark</p>
-                <p className="text-sm text-gray-500">#111827</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-md overflow-hidden">
-              <div className="h-24 bg-gray-100" />
-              <CardContent className="p-4">
-                <p className="font-medium">Background</p>
-                <p className="text-sm text-gray-500">#F3F4F6</p>
-              </CardContent>
-            </Card>
-          </div>
-        </motion.div>
-      </div>
+      {/* Brand Colors */}
+      <section>
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <h2 className="text-display-md text-ink mb-8">Màu sắc thương hiệu</h2>
+          </FadeInView>
+          <FadeInView direction="up" delay={0.1}>
+            <div className="grid grid-cols-2 gap-4 tablet:grid-cols-4">
+              <div className="overflow-hidden rounded-md border border-hairline shadow-card">
+                <div className="h-24 bg-vv-orange" />
+                <div className="p-4">
+                  <p className="text-title-md text-ink">VunVen Orange</p>
+                  <p className="text-body-sm text-vv-textMuted">#f47b20</p>
+                </div>
+              </div>
+              <div className="overflow-hidden rounded-md border border-hairline shadow-card">
+                <div className="h-24 bg-ink" />
+                <div className="p-4">
+                  <p className="text-title-md text-ink">Ink</p>
+                  <p className="text-body-sm text-vv-textMuted">#222222</p>
+                </div>
+              </div>
+              <div className="overflow-hidden rounded-md border border-hairline shadow-card">
+                <div className="h-24 bg-surface-soft border-b border-hairline-soft" />
+                <div className="p-4">
+                  <p className="text-title-md text-ink">Surface Soft</p>
+                  <p className="text-body-sm text-vv-textMuted">#f7f7f7</p>
+                </div>
+              </div>
+              <div className="overflow-hidden rounded-md border border-hairline shadow-card">
+                <div className="h-24 bg-canvas border-b border-hairline-soft" />
+                <div className="p-4">
+                  <p className="text-title-md text-ink">Canvas</p>
+                  <p className="text-body-sm text-vv-textMuted">#ffffff</p>
+                </div>
+              </div>
+            </div>
+          </FadeInView>
+        </div>
+      </section>
     </div>
   );
 }

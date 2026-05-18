@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { Header, Footer, MobileBottomNav } from '@/components/layout';
 import { AdminAnnouncementBubble } from '@/components/AdminAnnouncementBubble';
+import { AuthModal } from '@/components/auth';
 
 // Các trang không hiển thị Header/Footer
 const NO_LAYOUT_PATHS = ['/403', '/404', '/500', '/s/', '/partner-tool'];
@@ -36,6 +37,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
       <Footer className="hidden md:block" />
       <MobileBottomNav />
       <AdminAnnouncementBubble />
+      <AuthModal />
     </div>
   );
 }

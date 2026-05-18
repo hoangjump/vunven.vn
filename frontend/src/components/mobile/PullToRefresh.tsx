@@ -118,7 +118,7 @@ export function PullToRefresh({
       >
         <motion.div
           style={{ opacity, scale }}
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-lg"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-canvas shadow-card"
         >
           <motion.div
             style={{ rotate: isRefreshing ? undefined : rotation }}

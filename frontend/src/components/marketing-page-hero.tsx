@@ -71,31 +71,31 @@ export function MarketingPageHero({
   const Icon = icons[iconName];
 
   return (
-    <section className="border-b border-[#ddd4c6] bg-[#faf9f6]">
+    <section className="border-b border-hairline bg-surface-soft">
       <div className="container mx-auto px-4 py-8 md:py-10">
-        <div className="grid gap-6 rounded-3xl border border-[#ddd4c6] bg-[linear-gradient(135deg,#fff9ea_0%,#fffdf8_56%,#fff7ed_100%)] p-5 shadow-sm shadow-[#5a3823]/5 md:p-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
+        <div className="grid gap-6 rounded-md border border-hairline bg-canvas p-5 shadow-card md:p-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
           <div>
-            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#dec393] bg-white text-[#f47b20] shadow-sm shadow-[#5a3823]/5">
+            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-md border border-hairline bg-canvas text-vv-orange shadow-card">
               <Icon className="h-5 w-5" />
             </div>
-            <h1 className="max-w-3xl text-3xl font-black tracking-tight text-[#2b2118] md:text-4xl">
+            <h1 className="max-w-3xl text-3xl font-black tracking-tight text-ink md:text-4xl">
               {title}
-              {accent ? <span className="ml-3 inline-flex align-middle text-[#ad4b2d]">{accent}</span> : null}
+              {accent ? <span className="ml-3 inline-flex align-middle text-vv-orange">{accent}</span> : null}
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-[#6b6258] md:text-lg">
+            <p className="mt-3 max-w-2xl text-base leading-7 text-vv-textMuted md:text-lg">
               {description}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#ddd4c6] bg-white/85 p-4 shadow-sm shadow-[#5a3823]/5">
+          <div className="rounded-md border border-hairline bg-canvas p-4 shadow-card">
             {children ? (
               children
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 {stats.map((stat) => (
-                  <div key={stat.label} className="rounded-2xl bg-[#faf9f6] p-4">
-                    <div className="text-2xl font-black text-[#2b2118]">{stat.value}</div>
-                    <div className="mt-1 text-xs font-bold uppercase tracking-wide text-[#6b6258]">{stat.label}</div>
+                  <div key={stat.label} className="rounded-md bg-surface-soft p-4">
+                    <div className="text-2xl font-black text-ink">{stat.value}</div>
+                    <div className="mt-1 text-xs font-bold uppercase tracking-wide text-vv-textMuted">{stat.label}</div>
                   </div>
                 ))}
               </div>

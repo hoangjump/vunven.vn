@@ -320,7 +320,7 @@ export default function PartnerPagesPage() {
   if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-vv-orange" />
       </div>
     );
   }
@@ -332,18 +332,18 @@ export default function PartnerPagesPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Landing Pages</h1>
-          <p className="text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-ink">Landing Pages</h1>
+          <p className="text-vv-textMuted mt-1">
             {pages.length}/{pagesLimit} pages
             {profile?.tier === 'free' && (
-              <span className="text-orange-500 ml-2">(Nâng cấp để thêm pages)</span>
+              <span className="text-vv-orange ml-2">(Nâng cấp để thêm pages)</span>
             )}
           </p>
         </div>
         <button
           onClick={() => setShowCreate(true)}
           disabled={atLimit}
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white px-5 py-2.5 rounded-xl font-semibold hover:shadow-lg hover:shadow-orange-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 bg-vv-orange text-on-primary px-5 py-2.5 rounded-sm font-semibold hover:bg-vv-orangeHover transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="w-5 h-5" />
           Tạo page mới
@@ -351,52 +351,52 @@ export default function PartnerPagesPage() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+        <div className="bg-vv-error/10 border border-vv-error/30 text-vv-error px-4 py-3 rounded-sm text-sm">
           {error}
-          <button onClick={() => setError('')} className="ml-2 text-red-500 hover:underline">Đóng</button>
+          <button onClick={() => setError('')} className="ml-2 text-vv-error hover:underline">Đóng</button>
         </div>
       )}
 
       {/* Create form modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md mx-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim">
+          <div className="bg-canvas rounded-md p-6 w-full max-w-md mx-4 shadow-card">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Tạo Landing Page mới</h2>
-              <button onClick={() => setShowCreate(false)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-500" />
+              <h2 className="text-lg font-semibold text-ink">Tạo Landing Page mới</h2>
+              <button onClick={() => setShowCreate(false)} className="p-1 hover:bg-surface-soft rounded-sm">
+                <X className="w-5 h-5 text-vv-textMuted" />
               </button>
             </div>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Slug</label>
+                <label className="block text-sm font-medium text-ink mb-1">Slug</label>
                 <input
                   type="text"
                   value={newSlug}
                   onChange={(e) => setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
                   placeholder="vd: deal-hot-hom-nay"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm"
+                  className="w-full px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm"
                 />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-vv-textMuted mt-1">
                   URL: tool.vunven.vn/{newSlug || 'slug'}
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tiêu đề</label>
+                <label className="block text-sm font-medium text-ink mb-1">Tiêu đề</label>
                 <input
                   type="text"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="vd: Deal Hot Hôm Nay"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm"
+                  className="w-full px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm"
                 />
               </div>
-              {createError && <p className="text-red-500 text-sm">{createError}</p>}
+              {createError && <p className="text-vv-error text-sm">{createError}</p>}
               <div className="flex gap-3">
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white py-2.5 rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-vv-orange text-on-primary py-2.5 rounded-sm font-semibold hover:bg-vv-orangeHover transition-all disabled:opacity-50"
                 >
                   {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   {creating ? 'Đang tạo...' : 'Tạo page'}
@@ -404,7 +404,7 @@ export default function PartnerPagesPage() {
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2.5 bg-surface-soft text-ink rounded-sm font-medium hover:bg-surface-strong transition-colors"
                 >
                   Hủy
                 </button>
@@ -416,27 +416,27 @@ export default function PartnerPagesPage() {
 
       {/* Delete confirm */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm mx-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim">
+          <div className="bg-canvas rounded-md p-6 w-full max-w-sm mx-4 shadow-card">
             <div className="flex items-start gap-3 mb-4">
-              <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0" />
+              <AlertTriangle className="w-6 h-6 text-vv-error flex-shrink-0" />
               <div>
-                <h3 className="font-semibold text-gray-900">Xóa landing page?</h3>
-                <p className="text-sm text-gray-500 mt-1">Hành động này không thể hoàn tác.</p>
+                <h3 className="font-semibold text-ink">Xóa landing page?</h3>
+                <p className="text-sm text-vv-textMuted mt-1">Hành động này không thể hoàn tác.</p>
               </div>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-red-600 text-white py-2.5 rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-vv-error text-on-primary py-2.5 rounded-sm font-medium hover:bg-vv-errorHover transition-colors disabled:opacity-50"
               >
                 {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Xóa
               </button>
               <button
                 onClick={() => setDeleteId(null)}
-                className="flex-1 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                className="flex-1 py-2.5 bg-surface-soft text-ink rounded-sm font-medium hover:bg-surface-strong transition-colors"
               >
                 Hủy
               </button>
@@ -448,35 +448,35 @@ export default function PartnerPagesPage() {
 
       {/* Pages list */}
       {pages.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-700 mb-2">Chưa có landing page</h3>
-          <p className="text-gray-400 text-sm">Tạo landing page đầu tiên để bắt đầu.</p>
+        <div className="bg-canvas rounded-sm border border-hairline p-12 text-center">
+          <FileText className="w-12 h-12 text-hairline mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-ink mb-2">Chưa có landing page</h3>
+          <p className="text-vv-textMuted text-sm">Tạo landing page đầu tiên để bắt đầu.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {pages.map((page) => (
             <div
               key={page.pageId}
-              className="bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-300 transition-colors"
+              className="bg-canvas rounded-sm border border-hairline p-5 hover:border-hairline-soft transition-colors"
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-gray-900 truncate">{page.title}</h3>
+                    <h3 className="font-semibold text-ink truncate">{page.title}</h3>
                     <span
                       className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        page.isPublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        page.isPublished ? 'bg-vv-sproutSoft text-vv-sprout' : 'bg-surface-soft text-vv-textMuted'
                       }`}
                     >
                       {page.isPublished ? 'Đã đăng' : 'Nháp'}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-400 truncate">
+                  <p className="text-sm text-vv-textMuted truncate">
                     tool.vunven.vn/{page.slug}
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-gray-500">
+                <div className="flex items-center gap-4 text-sm text-vv-textMuted">
                   <div className="flex items-center gap-1" title="Lượt xem">
                     <Eye className="w-4 h-4" />
                     <span>{page.views ?? 0}</span>
@@ -491,17 +491,17 @@ export default function PartnerPagesPage() {
                     href={`https://tool.vunven.vn/${page.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    className="p-2 text-vv-textMuted hover:text-legal-link hover:bg-surface-soft rounded-sm transition-colors"
                     title="Xem trước"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </a>
                   <button
                     onClick={() => toggleSettings(page)}
-                    className={`p-2 rounded-lg transition-colors ${
+                    className={`p-2 rounded-sm transition-colors ${
                       expandedPageId === page.pageId
-                        ? 'text-orange-600 bg-orange-50'
-                        : 'text-gray-400 hover:text-orange-600 hover:bg-orange-50'
+                        ? 'text-vv-orange bg-surface-soft'
+                        : 'text-vv-textMuted hover:text-vv-orange hover:bg-surface-soft'
                     }`}
                     title="Cài đặt trang"
                   >
@@ -510,20 +510,20 @@ export default function PartnerPagesPage() {
                   <button
                     onClick={() => handleTogglePublish(page)}
                     disabled={toggling === page.pageId}
-                    className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors disabled:opacity-50"
+                    className="p-2 text-vv-textMuted hover:text-vv-orange hover:bg-surface-soft rounded-sm transition-colors disabled:opacity-50"
                     title={page.isPublished ? 'Ẩn page' : 'Đăng page'}
                   >
                     {toggling === page.pageId ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : page.isPublished ? (
-                      <ToggleRight className="w-5 h-5 text-green-500" />
+                      <ToggleRight className="w-5 h-5 text-vv-sprout" />
                     ) : (
                       <ToggleLeft className="w-5 h-5" />
                     )}
                   </button>
                   <button
                     onClick={() => setDeleteId(page.pageId)}
-                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-2 text-vv-textMuted hover:text-vv-error hover:bg-surface-soft rounded-sm transition-colors"
                     title="Xóa"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -533,50 +533,50 @@ export default function PartnerPagesPage() {
 
               {/* Inline expandable settings */}
               {expandedPageId === page.pageId && settingsPage && (
-                <div className="mt-4 pt-4 border-t border-gray-100 space-y-5">
+                <div className="mt-4 pt-4 border-t border-hairline space-y-5">
                   {settingsSuccess && (
-                    <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm">
+                    <div className="bg-vv-sproutSoft border border-vv-sprout/30 text-vv-sprout px-4 py-2 rounded-sm text-sm">
                       {settingsSuccess}
                     </div>
                   )}
                   {settingsError && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+                    <div className="bg-vv-error/10 border border-vv-error/30 text-vv-error px-4 py-2 rounded-sm text-sm">
                       {settingsError}
                     </div>
                   )}
 
                   {/* Mode Selection */}
                   <div>
-                    <h3 className="font-semibold text-gray-900 text-sm mb-2">Chế độ hiển thị</h3>
+                    <h3 className="font-semibold text-ink text-sm mb-2">Chế độ hiển thị</h3>
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => setPageMode('facebook')}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+                        className={`flex items-center gap-3 p-3 rounded-sm border-2 transition-all text-left ${
                           pageMode === 'facebook'
-                            ? 'border-orange-500 bg-orange-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                            ? 'border-vv-orange bg-surface-soft'
+                            : 'border-hairline hover:border-hairline-soft'
                         }`}
                       >
-                        <Share2 className={`w-5 h-5 ${pageMode === 'facebook' ? 'text-orange-600' : 'text-gray-400'}`} />
+                        <Share2 className={`w-5 h-5 ${pageMode === 'facebook' ? 'text-vv-orange' : 'text-vv-textMuted'}`} />
                         <div>
-                          <p className={`font-medium text-sm ${pageMode === 'facebook' ? 'text-orange-900' : 'text-gray-700'}`}>Facebook</p>
-                          <p className="text-xs text-gray-400">Tạo link Shopee cho Facebook</p>
+                          <p className="font-medium text-sm text-ink">Facebook</p>
+                          <p className="text-xs text-vv-textMuted">Tạo link Shopee cho Facebook</p>
                         </div>
                       </button>
                       <button
                         type="button"
                         onClick={() => setPageMode('youtube')}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+                        className={`flex items-center gap-3 p-3 rounded-sm border-2 transition-all text-left ${
                           pageMode === 'youtube'
-                            ? 'border-red-500 bg-red-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                            ? 'border-vv-error bg-surface-soft'
+                            : 'border-hairline hover:border-hairline-soft'
                         }`}
                       >
-                        <Layout className={`w-5 h-5 ${pageMode === 'youtube' ? 'text-red-600' : 'text-gray-400'}`} />
+                        <Layout className={`w-5 h-5 ${pageMode === 'youtube' ? 'text-vv-error' : 'text-vv-textMuted'}`} />
                         <div>
-                          <p className={`font-medium text-sm ${pageMode === 'youtube' ? 'text-red-900' : 'text-gray-700'}`}>YouTube</p>
-                          <p className="text-xs text-gray-400">Tạo link Shopee cho YouTube</p>
+                          <p className="font-medium text-sm text-ink">YouTube</p>
+                          <p className="text-xs text-vv-textMuted">Tạo link Shopee cho YouTube</p>
                         </div>
                       </button>
                     </div>
@@ -586,21 +586,21 @@ export default function PartnerPagesPage() {
                   {pageMode === 'facebook' && (
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
-                        <Share2 className="w-4 h-4 text-blue-600" />
-                        <h3 className="font-semibold text-gray-900 text-sm">Cài đặt Facebook</h3>
+                        <Share2 className="w-4 h-4 text-legal-link" />
+                        <h3 className="font-semibold text-ink text-sm">Cài đặt Facebook</h3>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Link bài viết Facebook</label>
-                        <p className="text-xs text-gray-400 mb-1.5">Nút &quot;Đăng lên Facebook ngay&quot; sẽ mở link này</p>
+                        <label className="block text-sm font-medium text-ink mb-1">Link bài viết Facebook</label>
+                        <p className="text-xs text-vv-textMuted mb-1.5">Nút &quot;Đăng lên Facebook ngay&quot; sẽ mở link này</p>
                         <div className="flex items-center gap-2">
-                          <Link className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <Link className="w-4 h-4 text-vv-textMuted flex-shrink-0" />
                           <input
                             type="url"
                             value={fbRedirectUrl}
                             onChange={(e) => setFbRedirectUrl(e.target.value)}
                             onBlur={() => { if (fbRedirectUrl && !fbRedirectUrl.startsWith('http')) setFbRedirectUrl(`https://${fbRedirectUrl}`); }}
                             placeholder="https://facebook.com/share/p/..."
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm"
+                            className="flex-1 px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm"
                           />
                         </div>
                       </div>
@@ -611,66 +611,66 @@ export default function PartnerPagesPage() {
                   {pageMode === 'youtube' && (
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
-                        <Layout className="w-4 h-4 text-red-600" />
-                        <h3 className="font-semibold text-gray-900 text-sm">Cài đặt YouTube</h3>
+                        <Layout className="w-4 h-4 text-vv-error" />
+                        <h3 className="font-semibold text-ink text-sm">Cài đặt YouTube</h3>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Link video YouTube</label>
-                        <p className="text-xs text-gray-400 mb-1.5">Nút &quot;Xem video trên YouTube&quot; sẽ mở link này</p>
+                        <label className="block text-sm font-medium text-ink mb-1">Link video YouTube</label>
+                        <p className="text-xs text-vv-textMuted mb-1.5">Nút &quot;Xem video trên YouTube&quot; sẽ mở link này</p>
                         <div className="flex items-center gap-2">
-                          <Link className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <Link className="w-4 h-4 text-vv-textMuted flex-shrink-0" />
                           <input
                             type="url"
                             value={fbRedirectUrl}
                             onChange={(e) => setFbRedirectUrl(e.target.value)}
                             onBlur={() => { if (fbRedirectUrl && !fbRedirectUrl.startsWith('http')) setFbRedirectUrl(`https://${fbRedirectUrl}`); }}
                             placeholder="https://youtube.com/watch?v=..."
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm"
+                            className="flex-1 px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm"
                           />
                         </div>
                       </div>
 
                       {/* Google Sheet Script URL */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Apps Script URL</label>
-                        <p className="text-xs text-gray-400 mb-1.5">URL deployment từ Google Apps Script (sau khi deploy sheet mẫu)</p>
+                        <label className="block text-sm font-medium text-ink mb-1">Apps Script URL</label>
+                        <p className="text-xs text-vv-textMuted mb-1.5">URL deployment từ Google Apps Script (sau khi deploy sheet mẫu)</p>
                         <div className="flex items-center gap-2">
-                          <Link className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <Link className="w-4 h-4 text-vv-textMuted flex-shrink-0" />
                           <input
                             type="url"
                             value={scriptUrl}
                             onChange={(e) => setScriptUrl(e.target.value)}
                             placeholder="https://script.google.com/macros/s/.../exec"
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm"
+                            className="flex-1 px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm"
                           />
                         </div>
                       </div>
 
                       {/* API Token */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Script Secret</label>
-                        <p className="text-xs text-gray-400 mb-1.5">Paste API Token từ <a href="/partner/dashboard/api-keys" className="text-orange-600 underline">API Keys</a> vào đây (cùng secret đã cấu hình trong Apps Script)</p>
+                        <label className="block text-sm font-medium text-ink mb-1">Script Secret</label>
+                        <p className="text-xs text-vv-textMuted mb-1.5">Paste API Token từ <a href="/partner/dashboard/api-keys" className="text-vv-orange underline">API Keys</a> vào đây (cùng secret đã cấu hình trong Apps Script)</p>
                         <div className="flex items-center gap-2">
-                          <Link className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <Link className="w-4 h-4 text-vv-textMuted flex-shrink-0" />
                           <input
                             type="password"
                             value={scriptSecret}
                             onChange={(e) => setScriptSecret(e.target.value)}
                             placeholder="tvp_live_..."
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm font-mono"
+                            className="flex-1 px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm font-mono"
                           />
                         </div>
                       </div>
 
                       {/* Google Sheet mẫu */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Google Sheet mẫu</label>
-                        <p className="text-xs text-gray-400 mb-1.5">Clone sheet mẫu, mở Apps Script, paste API Token vào SECRET, deploy.</p>
+                        <label className="block text-sm font-medium text-ink mb-1">Google Sheet mẫu</label>
+                        <p className="text-xs text-vv-textMuted mb-1.5">Clone sheet mẫu, mở Apps Script, paste API Token vào SECRET, deploy.</p>
                         <a
                           href="https://docs.google.com/spreadsheets/d/1EyxoINoFrGU4Pi7xyqyoH8pBZBDV2-h4BrMCuLTcNiA/copy"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-medium hover:bg-green-100 transition-colors border border-green-200"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-vv-sproutSoft text-vv-sprout rounded-sm text-sm font-medium hover:bg-vv-sproutSoft/80 transition-colors border border-vv-sprout/30"
                         >
                           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
                           Clone Google Sheet mẫu
@@ -683,27 +683,27 @@ export default function PartnerPagesPage() {
                   {/* Sub ID Tracking */}
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Tag className="w-4 h-4 text-orange-600" />
-                      <h3 className="font-semibold text-gray-900 text-sm">Sub ID Tracking</h3>
+                      <Tag className="w-4 h-4 text-vv-orange" />
+                      <h3 className="font-semibold text-ink text-sm">Sub ID Tracking</h3>
                     </div>
-                    <p className="text-xs text-gray-400 mb-1">Cấu trúc: <code className="bg-gray-100 px-1 rounded text-[11px]">{profile?.nickname || 'nickname'}-value2-value3-value4-value5</code></p>
-                    <p className="text-xs text-gray-400 mb-3">Value 1 = nickname (tự động). Value 2-5 bạn tự nhập:</p>
+                    <p className="text-xs text-vv-textMuted mb-1">Cấu trúc: <code className="bg-surface-soft px-1 rounded text-[11px]">{profile?.nickname || 'nickname'}-value2-value3-value4-value5</code></p>
+                    <p className="text-xs text-vv-textMuted mb-3">Value 1 = nickname (tự động). Value 2-5 bạn tự nhập:</p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <div>
-                        <label className="block text-xs text-gray-500 mb-1">Value 2</label>
-                        <input type="text" value={subId2} onChange={(e) => setSubId2(e.target.value)} placeholder="vd: campaign" maxLength={100} className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+                        <label className="block text-xs text-vv-textMuted mb-1">Value 2</label>
+                        <input type="text" value={subId2} onChange={(e) => setSubId2(e.target.value)} placeholder="vd: campaign" maxLength={100} className="w-full px-3 py-1.5 border border-hairline rounded-sm text-sm" />
                       </div>
                       <div>
-                        <label className="block text-xs text-gray-500 mb-1">Value 3</label>
-                        <input type="text" value={subId3} onChange={(e) => setSubId3(e.target.value)} placeholder="vd: source" maxLength={100} className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+                        <label className="block text-xs text-vv-textMuted mb-1">Value 3</label>
+                        <input type="text" value={subId3} onChange={(e) => setSubId3(e.target.value)} placeholder="vd: source" maxLength={100} className="w-full px-3 py-1.5 border border-hairline rounded-sm text-sm" />
                       </div>
                       <div>
-                        <label className="block text-xs text-gray-500 mb-1">Value 4</label>
-                        <input type="text" value={subId4} onChange={(e) => setSubId4(e.target.value)} placeholder="vd: medium" maxLength={100} className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+                        <label className="block text-xs text-vv-textMuted mb-1">Value 4</label>
+                        <input type="text" value={subId4} onChange={(e) => setSubId4(e.target.value)} placeholder="vd: medium" maxLength={100} className="w-full px-3 py-1.5 border border-hairline rounded-sm text-sm" />
                       </div>
                       <div>
-                        <label className="block text-xs text-gray-500 mb-1">Value 5</label>
-                        <input type="text" value={subId5} onChange={(e) => setSubId5(e.target.value)} maxLength={100} className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+                        <label className="block text-xs text-vv-textMuted mb-1">Value 5</label>
+                        <input type="text" value={subId5} onChange={(e) => setSubId5(e.target.value)} maxLength={100} className="w-full px-3 py-1.5 border border-hairline rounded-sm text-sm" />
                       </div>
                     </div>
                   </div>
@@ -711,30 +711,30 @@ export default function PartnerPagesPage() {
                   {/* SEO (Pro+ only) */}
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Globe className="w-4 h-4 text-orange-600" />
-                      <h3 className="font-semibold text-gray-900 text-sm">SEO</h3>
-                      {profile?.tier === 'free' && <Lock className="w-3.5 h-3.5 text-gray-400" />}
+                      <Globe className="w-4 h-4 text-vv-orange" />
+                      <h3 className="font-semibold text-ink text-sm">SEO</h3>
+                      {profile?.tier === 'free' && <Lock className="w-3.5 h-3.5 text-vv-textMuted" />}
                     </div>
                     {profile?.tier === 'free' ? (
-                      <div className="flex items-center gap-2 p-3 bg-orange-50 rounded-lg border border-orange-100">
-                        <Lock className="w-4 h-4 text-orange-500 flex-shrink-0" />
-                        <p className="text-xs text-orange-700">SEO settings yêu cầu gói <strong>Pro</strong> trở lên. <button type="button" onClick={() => router.push('/partner/dashboard/subscription')} className="underline font-medium">Nâng cấp</button></p>
+                      <div className="flex items-center gap-2 p-3 bg-surface-soft rounded-sm border border-hairline">
+                        <Lock className="w-4 h-4 text-vv-orange flex-shrink-0" />
+                        <p className="text-xs text-ink">SEO settings yêu cầu gói <strong>Pro</strong> trở lên. <button type="button" onClick={() => router.push('/partner/dashboard/subscription')} className="underline font-medium text-vv-orange">Nâng cấp</button></p>
                       </div>
                     ) : (
                       <div className="space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">SEO Title</label>
-                            <input type="text" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Tiêu đề trên Google" maxLength={200} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm" />
+                            <label className="block text-xs font-medium text-ink mb-1">SEO Title</label>
+                            <input type="text" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Tiêu đề trên Google" maxLength={200} className="w-full px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm" />
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">OG Image URL</label>
-                            <input type="url" value={ogImage} onChange={(e) => setOgImage(e.target.value)} placeholder="https://example.com/og.jpg" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm" />
+                            <label className="block text-xs font-medium text-ink mb-1">OG Image URL</label>
+                            <input type="url" value={ogImage} onChange={(e) => setOgImage(e.target.value)} placeholder="https://example.com/og.jpg" className="w-full px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm" />
                           </div>
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-gray-700 mb-1">SEO Description</label>
-                          <textarea value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} placeholder="Mô tả trên Google" rows={2} maxLength={500} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm resize-none" />
+                          <label className="block text-xs font-medium text-ink mb-1">SEO Description</label>
+                          <textarea value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} placeholder="Mô tả trên Google" rows={2} maxLength={500} className="w-full px-3 py-2 border border-hairline rounded-sm focus:ring-2 focus:ring-ink focus:border-ink outline-none text-sm resize-none" />
                         </div>
                       </div>
                     )}
@@ -744,33 +744,33 @@ export default function PartnerPagesPage() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <MessageCircle className="w-4 h-4 text-orange-600" />
-                        <h3 className="font-semibold text-gray-900 text-sm">Floating Icons</h3>
-                        {profile?.tier === 'free' && <Lock className="w-3.5 h-3.5 text-gray-400" />}
+                        <MessageCircle className="w-4 h-4 text-vv-orange" />
+                        <h3 className="font-semibold text-ink text-sm">Floating Icons</h3>
+                        {profile?.tier === 'free' && <Lock className="w-3.5 h-3.5 text-vv-textMuted" />}
                       </div>
                       {profile?.tier !== 'free' && (
-                        <button type="button" onClick={addFloatingIcon} className="inline-flex items-center gap-1 px-2.5 py-1 bg-orange-50 text-orange-600 rounded-lg text-xs font-medium hover:bg-orange-100 transition-colors">
+                        <button type="button" onClick={addFloatingIcon} className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-soft text-vv-orange rounded-sm text-xs font-medium hover:bg-surface-strong transition-colors">
                           <Plus className="w-3.5 h-3.5" />
                           Thêm
                         </button>
                       )}
                     </div>
                     {profile?.tier === 'free' ? (
-                      <div className="flex items-center gap-2 p-3 bg-orange-50 rounded-lg border border-orange-100">
-                        <Lock className="w-4 h-4 text-orange-500 flex-shrink-0" />
-                        <p className="text-xs text-orange-700">Floating icons yêu cầu gói <strong>Pro</strong> trở lên. <button type="button" onClick={() => router.push('/partner/dashboard/subscription')} className="underline font-medium">Nâng cấp</button></p>
+                      <div className="flex items-center gap-2 p-3 bg-surface-soft rounded-sm border border-hairline">
+                        <Lock className="w-4 h-4 text-vv-orange flex-shrink-0" />
+                        <p className="text-xs text-ink">Floating icons yêu cầu gói <strong>Pro</strong> trở lên. <button type="button" onClick={() => router.push('/partner/dashboard/subscription')} className="underline font-medium text-vv-orange">Nâng cấp</button></p>
                       </div>
                     ) : floatingIcons.length === 0 ? (
-                      <p className="text-xs text-gray-400">Chưa có floating icon.</p>
+                      <p className="text-xs text-vv-textMuted">Chưa có floating icon.</p>
                     ) : (
                       <div className="space-y-2">
                         {floatingIcons.map((icon, index) => (
                           <div key={index} className="flex items-center gap-2">
-                            <select value={icon.type} onChange={(e) => updateFloatingIcon(index, 'type', e.target.value)} className="w-32 px-2 py-1.5 border border-gray-300 rounded-lg text-sm">
+                            <select value={icon.type} onChange={(e) => updateFloatingIcon(index, 'type', e.target.value)} className="w-32 px-2 py-1.5 border border-hairline rounded-sm text-sm">
                               {iconTypes.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                             </select>
-                            <input type="text" value={icon.url} onChange={(e) => updateFloatingIcon(index, 'url', e.target.value)} placeholder="URL hoặc SĐT" className="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
-                            <button type="button" onClick={() => removeFloatingIcon(index)} className="p-1.5 text-red-400 hover:text-red-600 rounded">
+                            <input type="text" value={icon.url} onChange={(e) => updateFloatingIcon(index, 'url', e.target.value)} placeholder="URL hoặc SĐT" className="flex-1 px-3 py-1.5 border border-hairline rounded-sm text-sm" />
+                            <button type="button" onClick={() => removeFloatingIcon(index)} className="p-1.5 text-vv-error hover:text-vv-errorHover rounded">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -784,7 +784,7 @@ export default function PartnerPagesPage() {
                     <button
                       onClick={handleSaveSettings}
                       disabled={savingSettings}
-                      className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white px-5 py-2 rounded-lg font-semibold text-sm hover:shadow-lg hover:shadow-orange-200 transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-vv-orange text-on-primary px-5 py-2 rounded-sm font-semibold text-sm hover:bg-vv-orangeHover transition-all disabled:opacity-50"
                     >
                       {savingSettings ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                       {savingSettings ? 'Đang lưu...' : 'Lưu cài đặt'}

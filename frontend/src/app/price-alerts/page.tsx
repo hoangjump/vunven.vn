@@ -77,16 +77,16 @@ export default function PriceAlertsPage() {
   const pausedAlerts = alerts.filter(a => !a.is_active && !a.is_triggered);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b">
+    <div className="min-h-screen bg-canvas">
+      <div className="bg-canvas border-b border-hairline">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">
+            <Link href="/dashboard" className="text-vv-textMuted hover:text-ink">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Cảnh báo giá</h1>
-              <p className="text-gray-500 mt-1">Theo dõi giá sản phẩm và nhận thông báo khi giảm</p>
+              <h1 className="text-2xl font-bold text-ink">Cảnh báo giá</h1>
+              <p className="text-vv-textMuted mt-1">Theo dõi giá sản phẩm và nhận thông báo khi giảm</p>
             </div>
           </div>
         </div>
@@ -95,11 +95,11 @@ export default function PriceAlertsPage() {
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-vv-orange"></div>
           </div>
         ) : alerts.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
-            <Bell className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+          <div className="text-center py-20 text-vv-textMuted">
+            <Bell className="w-12 h-12 mx-auto mb-4 text-vv-textMuted" />
             <p className="mb-2">Bạn chưa có cảnh báo giá nào</p>
             <p className="text-sm">Tạo cảnh báo từ trang sản phẩm để theo dõi giá</p>
           </div>
@@ -128,8 +128,8 @@ export default function PriceAlertsPage() {
             {/* Active */}
             {activeAlerts.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-orange-500" /> Đang theo dõi ({activeAlerts.length})
+                <h2 className="text-sm font-semibold text-vv-textMuted uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-vv-orange" /> Đang theo dõi ({activeAlerts.length})
                 </h2>
                 <div className="space-y-3">
                   {activeAlerts.map(alert => (
@@ -148,7 +148,7 @@ export default function PriceAlertsPage() {
             {/* Paused */}
             {pausedAlerts.length > 0 && (
               <div>
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-vv-textMuted uppercase tracking-wider mb-3 flex items-center gap-2">
                   <BellOff className="w-4 h-4" /> Tạm dừng ({pausedAlerts.length})
                 </h2>
                 <div className="space-y-3">
@@ -182,26 +182,26 @@ function AlertCard({
   const priceReached = alert.current_price <= alert.target_price;
 
   return (
-    <div className={`bg-white rounded-xl border p-4 flex gap-4 ${alert.is_triggered ? 'border-green-200 bg-green-50/30' : !alert.is_active ? 'opacity-60' : ''}`}>
+    <div className={`bg-canvas rounded-md border border-hairline p-4 flex gap-4 shadow-card ${alert.is_triggered ? 'border-green-200 bg-green-50/30' : !alert.is_active ? 'opacity-60' : ''}`}>
       {alert.product_image && (
         <img
           src={alert.product_image}
           alt={alert.product_name}
-          className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+          className="w-16 h-16 rounded-sm object-cover flex-shrink-0"
         />
       )}
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-gray-900 text-sm line-clamp-2">{alert.product_name}</p>
+        <p className="font-medium text-ink text-sm line-clamp-2">{alert.product_name}</p>
         <div className="flex items-center gap-3 mt-1">
           <span className="text-sm">
-            Hiện: <span className={`font-semibold ${priceReached ? 'text-green-600' : 'text-gray-900'}`}>{formatPrice(alert.current_price)}</span>
+            Hiện: <span className={`font-semibold ${priceReached ? 'text-green-600' : 'text-ink'}`}>{formatPrice(alert.current_price)}</span>
           </span>
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-vv-textMuted">
             Mục tiêu: <span className="font-medium">{formatPrice(alert.target_price)}</span>
           </span>
         </div>
         <div className="flex items-center gap-2 mt-1">
-          <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full capitalize">{alert.platform}</span>
+          <span className="text-xs text-vv-textMuted bg-surface-soft px-2 py-0.5 rounded-full capitalize">{alert.platform}</span>
           {alert.is_triggered && (
             <span className="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full flex items-center gap-1">
               <TrendingDown className="w-3 h-3" /> Đã giảm!
@@ -215,7 +215,7 @@ function AlertCard({
             href={alert.product_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+            className="p-2 text-vv-textMuted hover:text-blue-500 hover:bg-blue-50 rounded-sm transition-colors"
             title="Xem sản phẩm"
           >
             <ExternalLink className="w-4 h-4" />
@@ -224,7 +224,7 @@ function AlertCard({
         {!alert.is_triggered && (
           <button
             onClick={() => onToggle(alert.id)}
-            className={`p-2 rounded-lg transition-colors ${alert.is_active ? 'text-orange-500 hover:bg-orange-50' : 'text-gray-400 hover:bg-gray-50'}`}
+            className={`p-2 rounded-sm transition-colors ${alert.is_active ? 'text-vv-orange hover:bg-orange-50' : 'text-vv-textMuted hover:bg-surface-soft'}`}
             title={alert.is_active ? 'Tạm dừng' : 'Tiếp tục'}
           >
             {alert.is_active ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -232,7 +232,7 @@ function AlertCard({
         )}
         <button
           onClick={() => onDelete(alert.id)}
-          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+          className="p-2 text-vv-textMuted hover:text-red-500 hover:bg-red-50 rounded-sm transition-colors"
           title="Xoá"
         >
           <Trash2 className="w-4 h-4" />

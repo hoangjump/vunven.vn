@@ -33,6 +33,7 @@ export interface Merchant {
   merchantId: number;
   merchantName: string;
   logoUrl?: string;
+  coverImageUrl?: string;
   description?: string;
   websiteUrl: string;
   categoryId?: number;

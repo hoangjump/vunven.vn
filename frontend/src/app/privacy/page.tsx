@@ -301,19 +301,19 @@ export default function PrivacyPage({ searchParams }: PageProps) {
   const localeOptions = getLegalLocaleSwitcher('/privacy', locale);
 
   return (
-    <main className="min-h-screen bg-vv-cream text-vv-soil">
-      <section className="border-b border-vv-border bg-vv-cream py-10 md:py-14">
+    <main className="min-h-screen bg-canvas text-ink">
+      <section className="border-b border-hairline-soft bg-canvas py-10 md:py-14">
         <div className="container mx-auto max-w-5xl px-4">
           <div className="mb-5 flex items-start justify-between gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-vv-sprout shadow-sm">
+            <div className="flex h-14 w-14 items-center justify-center rounded-sm bg-surface-soft text-vv-orange shadow-card">
               <Lock className="h-7 w-7" />
             </div>
-            <div className="vv-lang-switcher flex rounded-full p-1 text-sm font-bold">
+            <div className="vv-lang-switcher flex rounded-full p-1 text-body-sm">
               {localeOptions.map((option) => (
                 <Link
                   key={option.locale}
                   href={option.href}
-                  className={`rounded-full px-4 py-2 transition-colors ${option.active ? 'vv-lang-option-active-sprout' : 'vv-lang-option hover:bg-vv-cream'}`}
+                  className={`rounded-full px-4 py-2 transition-colors ${option.active ? 'vv-lang-option-active-sprout' : 'vv-lang-option hover:bg-surface-soft'}`}
                   aria-current={option.active ? 'page' : undefined}
                   title={option.label}
                 >
@@ -322,20 +322,20 @@ export default function PrivacyPage({ searchParams }: PageProps) {
               ))}
             </div>
           </div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-vv-sprout">{content.eyebrow}</p>
-          <h1 className="text-4xl font-bold tracking-tight text-vv-soil md:text-5xl">{content.title}</h1>
-          <p className="mt-4 max-w-3xl text-lg leading-8 text-vv-muted">{content.description}</p>
-          <p className="mt-4 text-sm text-vv-muted">{content.updatedLabel}: {updatedAt} • {content.effectiveLabel}: {updatedAt}</p>
+          <p className="mb-3 text-body-sm font-semibold uppercase tracking-[0.18em] text-vv-orange">{content.eyebrow}</p>
+          <h1 className="text-display-xl text-ink">{content.title}</h1>
+          <p className="mt-4 max-w-3xl text-body-md leading-8 text-vv-textMuted">{content.description}</p>
+          <p className="mt-4 text-body-sm text-vv-textMuted">{content.updatedLabel}: {updatedAt} • {content.effectiveLabel}: {updatedAt}</p>
         </div>
       </section>
 
       <section className="container mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[280px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-vv-border bg-white p-4 shadow-sm">
-            <p className="mb-3 font-semibold text-vv-soil">{content.toc}</p>
-            <nav className="space-y-1 text-sm">
+          <div className="rounded-md border border-hairline bg-canvas p-4 shadow-card">
+            <p className="mb-3 text-title-md text-ink">{content.toc}</p>
+            <nav className="space-y-1 text-body-sm">
               {content.sections.map((section) => (
-                <a key={section.id} href={`#${section.id}`} className="block rounded-xl px-3 py-2 text-vv-muted hover:bg-vv-cream hover:text-vv-soil">
+                <a key={section.id} href={`#${section.id}`} className="block rounded-sm px-3 py-2 text-vv-textMuted hover:bg-surface-soft hover:text-ink">
                   {section.title}
                 </a>
               ))}
@@ -346,31 +346,31 @@ export default function PrivacyPage({ searchParams }: PageProps) {
         <div className="space-y-5">
           <div className="grid gap-4 md:grid-cols-3">
             {content.highlights.map((item) => (
-              <div key={item.title} className="rounded-2xl border border-vv-border bg-white p-4 shadow-sm">
-                <item.icon className="h-6 w-6 text-vv-sprout" />
-                <p className="mt-3 font-semibold text-vv-soil">{item.title}</p>
-                <p className="mt-1 text-sm leading-6 text-vv-muted">{item.desc}</p>
+              <div key={item.title} className="rounded-md border border-hairline bg-canvas p-4 shadow-card">
+                <item.icon className="h-6 w-6 text-vv-orange" />
+                <p className="mt-3 text-title-md text-ink">{item.title}</p>
+                <p className="mt-1 text-body-sm leading-6 text-vv-textMuted">{item.desc}</p>
               </div>
             ))}
           </div>
 
           {content.sections.map((section) => (
-            <section key={section.id} id={section.id} className="scroll-mt-24 rounded-2xl border border-vv-border bg-white p-6 shadow-sm md:p-8">
-              <h2 className="text-2xl font-bold text-vv-soil">{section.title}</h2>
-              <div className="mt-4 space-y-4 leading-8 text-vv-brown">
+            <section key={section.id} id={section.id} className="scroll-mt-24 rounded-md border border-hairline bg-canvas p-6 shadow-card md:p-8">
+              <h2 className="text-display-sm text-ink">{section.title}</h2>
+              <div className="mt-4 space-y-4 leading-8 text-vv-textMuted">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                  <p key={paragraph} className="text-body-md">{paragraph}</p>
                 ))}
               </div>
             </section>
           ))}
 
-          <section className="rounded-2xl border border-vv-border bg-white p-6 shadow-sm md:p-8">
+          <section className="rounded-md border border-hairline bg-canvas p-6 shadow-card md:p-8">
             <div className="flex gap-3">
-              <Mail className="mt-1 h-5 w-5 flex-shrink-0 text-vv-sprout" />
+              <Mail className="mt-1 h-5 w-5 flex-shrink-0 text-vv-orange" />
               <div>
-                <h2 className="text-2xl font-bold text-vv-soil">{content.contactTitle}</h2>
-                <p className="mt-3 leading-8 text-vv-brown">{content.contactBody}</p>
+                <h2 className="text-display-sm text-ink">{content.contactTitle}</h2>
+                <p className="mt-3 text-body-md leading-8 text-vv-textMuted">{content.contactBody}</p>
               </div>
             </div>
           </section>

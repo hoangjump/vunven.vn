@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import {
   Heart,
   Users,
@@ -8,16 +9,14 @@ import {
   Shield,
   Zap,
   Globe,
-  Calendar
 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FadeIn } from '@/components/fade-in';
-import { BrandWordmark, MarketingPageHero } from '@/components/marketing-page-hero';
+import { FadeInView } from '@/components/ui/fade-in-view';
 
 export const metadata: Metadata = {
   title: 'Về Chúng Tôi - Vun Vén | Nền Tảng Hoàn Tiền Mua Sắm Online #1 Việt Nam',
-  description: 'Vun Vén (vunven.vn) là nền tảng hạt gạo thưởng mua sắm online hàng đầu Việt Nam. Hỗ trợ Shopee, Lazada, TikTok Shop và 1000+ cửa hàng. Hạt gạo thưởng nhanh, đổi thưởng dễ dàng về ngân hàng.',
+  description:
+    'Vun Vén (vunven.vn) là nền tảng hạt gạo thưởng mua sắm online hàng đầu Việt Nam. Hỗ trợ Shopee, Lazada, TikTok Shop và 1000+ cửa hàng. Hạt gạo thưởng nhanh, đổi thưởng dễ dàng về ngân hàng.',
   keywords: [
     'về chúng tôi Vun Vén',
     'giới thiệu vunven',
@@ -29,7 +28,8 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Về Chúng Tôi - Vun Vén',
-    description: 'Nền tảng hạt gạo thưởng mua sắm online hàng đầu Việt Nam. Hỗ trợ Shopee, Lazada, TikTok Shop.',
+    description:
+      'Nền tảng hạt gạo thưởng mua sắm online hàng đầu Việt Nam. Hỗ trợ Shopee, Lazada, TikTok Shop.',
     url: 'https://vunven.vn/about',
     siteName: 'Vun Vén',
     locale: 'vi_VN',
@@ -50,118 +50,143 @@ export const metadata: Metadata = {
 
 const stats = [
   { value: '500K+', label: 'Người dùng', icon: Users },
-  { value: '1000+', label: 'Đối tác', icon: Globe },
+  { value: '1.000+', label: 'Đối tác', icon: Globe },
   { value: '50 tỷ+', label: 'Hạt gạo thưởng', icon: TrendingUp },
-  { value: '99.9%', label: 'Hài lòng', icon: Heart }
+  { value: '99,9%', label: 'Hài lòng', icon: Heart },
 ];
 
 const values = [
   {
     icon: Heart,
     title: 'Khách hàng là trọng tâm',
-    description: 'Mọi quyết định đều hướng đến lợi ích tốt nhất cho người dùng'
+    description: 'Mọi quyết định đều hướng đến lợi ích tốt nhất cho người dùng.',
   },
   {
     icon: Shield,
     title: 'Minh bạch & Tin cậy',
-    description: 'Cam kết rõ ràng về mức hạt gạo thưởng và thời gian xử lý'
+    description: 'Cam kết rõ ràng về mức hạt gạo thưởng và thời gian xử lý.',
   },
   {
     icon: Zap,
     title: 'Đổi mới liên tục',
-    description: 'Không ngừng cải tiến để mang đến trải nghiệm tốt hơn'
+    description: 'Không ngừng cải tiến để mang đến trải nghiệm tốt hơn.',
   },
   {
     icon: Target,
     title: 'Chất lượng dịch vụ',
-    description: 'Hỗ trợ nhanh chóng và giải quyết vấn đề hiệu quả'
-  }
+    description: 'Hỗ trợ nhanh chóng và giải quyết vấn đề hiệu quả.',
+  },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <MarketingPageHero
-        iconName="target"
-        title="Về"
-        accent={<BrandWordmark />}
-        description="Nền tảng hạt gạo thưởng mua sắm giúp người dùng tiết kiệm rõ ràng hơn sau mỗi đơn hàng online."
-        stats={stats.map(({ value, label }) => ({ value, label }))}
-      />
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Hero */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="mb-3 text-uppercase-tag uppercase tracking-[0.32px] text-vv-textMuted">
+                Về Vun Vén
+              </p>
+              <h1 className="text-display-xl text-ink">
+                Tiết kiệm thông minh hơn từ mỗi đơn mua sắm online.
+              </h1>
+              <p className="mx-auto mt-4 max-w-2xl text-body-md text-vv-textMuted">
+                Vun Vén là nền tảng hạt gạo thưởng mua sắm giúp người Việt nhận lại
+                một phần giá trị từ những gì họ chi tiêu hàng ngày.
+              </p>
+              <div className="mt-6">
+                <Button asChild variant="pill" size="pill">
+                  <Link href="/register">Bắt đầu ngay — Miễn phí</Link>
+                </Button>
+              </div>
+            </div>
+          </FadeInView>
 
-      {/* Mission Section */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <FadeIn delay={0.2}>
-              <Card className="border border-orange-100 shadow-sm bg-white overflow-hidden">
-                <CardContent className="p-10 text-center relative">
-                  <div className="relative z-10">
-                    <Target className="w-10 h-10 mx-auto mb-4 text-orange-600" />
-                    <h2 className="text-3xl font-bold mb-4 text-gray-950">Sứ mệnh của chúng tôi</h2>
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                      "Giúp mỗi người Việt Nam tiết kiệm thông minh hơn khi mua sắm online. 
-                      Chúng tôi tin rằng mọi người đều xứng đáng được nhận lại giá trị từ những gì họ chi tiêu."
-                    </p>
+          <FadeInView direction="up" delay={0.15}>
+            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-8 tablet:grid-cols-4">
+              {stats.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <div key={s.label} className="flex flex-col items-center text-center">
+                    <Icon className="h-6 w-6 text-ink" aria-hidden />
+                    <p className="mt-3 text-display-md text-ink tabular-nums">{s.value}</p>
+                    <p className="text-body-sm text-vv-textMuted">{s.label}</p>
                   </div>
-                </CardContent>
-              </Card>
-            </FadeIn>
+                );
+              })}
+            </div>
+          </FadeInView>
+        </div>
+      </section>
+
+      {/* Mission */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto max-w-3xl text-center">
+              <Target className="mx-auto mb-4 h-8 w-8 text-ink" aria-hidden />
+              <h2 className="text-display-md text-ink">Sứ mệnh của chúng tôi</h2>
+              <p className="mx-auto mt-4 text-body-md text-body">
+                Giúp mỗi người Việt Nam tiết kiệm thông minh hơn khi mua sắm online.
+                Chúng tôi tin rằng mọi người đều xứng đáng được nhận lại giá trị từ
+                những gì họ chi tiêu.
+              </p>
+            </div>
+          </FadeInView>
+        </div>
+      </section>
+
+      {/* Values */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <h2 className="text-display-md text-ink">Giá trị cốt lõi</h2>
+              <p className="mt-2 text-body-sm text-vv-textMuted">
+                Những nguyên tắc định hướng mọi hoạt động của Vun Vén.
+              </p>
+            </div>
+          </FadeInView>
+
+          <div className="grid grid-cols-1 gap-8 tablet:grid-cols-2 desktop:grid-cols-4 desktop:gap-12">
+            {values.map((v, i) => {
+              const Icon = v.icon;
+              return (
+                <FadeInView key={v.title} direction="up" delay={i * 0.1}>
+                  <div className="flex flex-col gap-3">
+                    <Icon className="h-6 w-6 text-ink" aria-hidden />
+                    <h3 className="text-title-md text-ink">{v.title}</h3>
+                    <p className="text-body-md text-body">{v.description}</p>
+                  </div>
+                </FadeInView>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Values Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <FadeIn delay={0.2}>
-            <h2 className="text-3xl font-bold text-center mb-4">
-              <span className="text-gray-900">Giá trị </span>
-              <span className="text-orange-500">cốt lõi</span>
-            </h2>
-            <p className="text-gray-600 text-center mb-10 max-w-xl mx-auto">
-              Những nguyên tắc định hướng mọi hoạt động của <BrandWordmark className="mx-1" />
-            </p>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {values.map((value, index) => (
-                <Card key={index} className="border-0 shadow-lg hover:shadow-xl transition-all group">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-14 h-14 bg-gradient-to-br from-red-500 to-orange-500 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                      <value.icon className="w-7 h-7 text-white" />
-                    </div>
-                    <h3 className="font-semibold text-gray-900 mb-2">{value.title}</h3>
-                    <p className="text-sm text-gray-600">{value.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
+      {/* CTA */}
+      <section>
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
+              <Award className="h-8 w-8 text-ink" aria-hidden />
+              <h2 className="text-display-md text-ink">Đồng hành cùng Vun Vén</h2>
+              <p className="text-body-md text-vv-textMuted">
+                Khám phá cơ hội nghề nghiệp hoặc trở thành đối tác của chúng tôi.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button asChild variant="pill" size="pill">
+                  <Link href="/careers">Cơ hội nghề nghiệp</Link>
+                </Button>
+                <Button asChild variant="secondary" size="sm">
+                  <Link href="/partnership">Trở thành đối tác</Link>
+                </Button>
+              </div>
             </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <FadeIn delay={0.5}>
-            <Card className="border-0 shadow-xl bg-gradient-to-r from-red-500 to-orange-500 text-white max-w-3xl mx-auto">
-              <CardContent className="p-10 text-center">
-                <Award className="w-12 h-12 mx-auto mb-4 opacity-90" />
-                <h2 className="text-2xl font-bold mb-3">
-                  Trở thành một phần của <BrandWordmark className="ml-1 brightness-0 invert" />
-                </h2>
-                <p className="mb-6 opacity-90">Khám phá cơ hội nghề nghiệp hoặc trở thành đối tác của chúng tôi</p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button asChild variant="secondary" className="rounded-xl px-6">
-                    <a href="/careers">Cơ hội nghề nghiệp</a>
-                  </Button>
-                  <Button asChild variant="outline" className="rounded-xl px-6 bg-transparent border-white text-white hover:bg-white/10">
-                    <a href="/partnership">Trở thành đối tác</a>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </FadeIn>
+          </FadeInView>
         </div>
       </section>
     </div>

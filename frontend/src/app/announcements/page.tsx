@@ -11,7 +11,6 @@ import {
   Info,
   Tag,
   Pin,
-  ChevronLeft,
   Loader2,
   Calendar,
   Heart,
@@ -23,6 +22,8 @@ import {
 import { useAuthStore } from '@/lib/store/auth.store';
 import { sanitizeHtml } from '@/lib/utils/sanitizer';
 import { getApiBaseUrl } from '@/lib/utils';
+import { FadeInView } from '@/components/ui/fade-in-view';
+import { Button } from '@/components/ui/button';
 
 interface Announcement {
   id: number;
@@ -54,39 +55,42 @@ interface Comment {
 
 const API_URL = getApiBaseUrl();
 
-const typeConfig: Record<string, { color: string; bg: string; border: string; icon: React.ReactNode; label: string }> = {
+const typeConfig: Record<
+  string,
+  { color: string; bg: string; border: string; icon: React.ReactNode; label: string }
+> = {
   info: {
-    color: 'text-blue-600',
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
+    color: 'text-ink',
+    bg: 'bg-surface-soft',
+    border: 'border-hairline',
     icon: <Info className="h-4 w-4" />,
     label: 'Thông báo',
   },
   update: {
-    color: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-200',
+    color: 'text-vv-sprout',
+    bg: 'bg-surface-soft',
+    border: 'border-hairline',
     icon: <Sparkles className="h-4 w-4" />,
     label: 'Cập nhật',
   },
   promo: {
-    color: 'text-orange-600',
-    bg: 'bg-orange-50',
-    border: 'border-orange-200',
+    color: 'text-vv-orange',
+    bg: 'bg-surface-soft',
+    border: 'border-hairline',
     icon: <Tag className="h-4 w-4" />,
     label: 'Khuyến mãi',
   },
   warning: {
-    color: 'text-amber-600',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
+    color: 'text-vv-warning',
+    bg: 'bg-surface-soft',
+    border: 'border-hairline',
     icon: <AlertTriangle className="h-4 w-4" />,
     label: 'Cảnh báo',
   },
   maintenance: {
-    color: 'text-gray-600',
-    bg: 'bg-gray-50',
-    border: 'border-gray-200',
+    color: 'text-vv-textMuted',
+    bg: 'bg-surface-soft',
+    border: 'border-hairline',
     icon: <Wrench className="h-4 w-4" />,
     label: 'Bảo trì',
   },
@@ -124,16 +128,15 @@ function groupByMonth(items: Announcement[]) {
   items.forEach((item) => {
     const d = new Date(item.publishedAt);
     const label = d.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
-    if (!groups[label]) groups[label] = { date: new Date(d.getFullYear(), d.getMonth(), 1), items: [] };
+    if (!groups[label])
+      groups[label] = { date: new Date(d.getFullYear(), d.getMonth(), 1), items: [] };
     groups[label].items.push(item);
   });
 
-  // Sort months newest first
   const sorted = Object.entries(groups).sort(
-    ([, a], [, b]) => b.date.getTime() - a.date.getTime()
+    ([, a], [, b]) => b.date.getTime() - a.date.getTime(),
   );
 
-  // Within each month: pinned first, then by date desc
   const result: Record<string, Announcement[]> = {};
   for (const [label, group] of sorted) {
     group.items.sort((a, b) => {
@@ -191,7 +194,6 @@ export default function AnnouncementsPage() {
     }
   };
 
-  // ==================== LIKE ====================
   const handleLike = async (id: number) => {
     if (!isAuthenticated) return;
     try {
@@ -211,7 +213,6 @@ export default function AnnouncementsPage() {
     }
   };
 
-  // ==================== COMMENTS ====================
   const toggleComments = async (id: number) => {
     if (commentsOpen === id) {
       setCommentsOpen(null);
@@ -253,7 +254,6 @@ export default function AnnouncementsPage() {
       setReplyTo(null);
       await fetchComments(announcementId);
 
-      // Update comment count
       setAnnouncements((prev) =>
         prev.map((a) =>
           a.id === announcementId ? { ...a, commentCount: a.commentCount + 1 } : a,
@@ -288,288 +288,318 @@ export default function AnnouncementsPage() {
   const grouped = groupByMonth(announcements);
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <Link
-            href="/dashboard"
-            className="p-2 rounded-xl hover:bg-gray-100 transition-colors text-gray-500"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Link>
-          <div className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-xl bg-orange-100 flex items-center justify-center">
-              <Megaphone className="h-5 w-5 text-orange-600" />
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Hero */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="mb-3 text-uppercase-tag uppercase tracking-[0.32px] text-vv-textMuted">
+                Cập nhật
+              </p>
+              <h1 className="text-display-xl text-ink">Thông báo từ Vun Vén</h1>
+              <p className="mx-auto mt-4 max-w-lg text-body-md text-vv-textMuted">
+                Cập nhật mới nhất về chương trình hạt gạo thưởng, khuyến mãi và tính năng mới.
+              </p>
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-gray-900">Thông báo</h1>
-              <p className="text-xs text-gray-500">Cập nhật mới nhất từ Vun Vén</p>
-            </div>
-          </div>
+          </FadeInView>
         </div>
+      </section>
 
-        {/* Loading */}
-        {loading && announcements.length === 0 && (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
-          </div>
-        )}
+      {/* Timeline Content */}
+      <section>
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <div className="mx-auto max-w-2xl">
+            {/* Loading */}
+            {loading && announcements.length === 0 && (
+              <div className="flex items-center justify-center py-20">
+                <Loader2 className="h-6 w-6 animate-spin text-vv-orange" />
+              </div>
+            )}
 
-        {/* Empty */}
-        {!loading && announcements.length === 0 && (
-          <div className="text-center py-20">
-            <Megaphone className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500">Chưa có thông báo nào</p>
-          </div>
-        )}
+            {/* Empty */}
+            {!loading && announcements.length === 0 && (
+              <div className="py-20 text-center">
+                <Megaphone className="mx-auto mb-3 h-12 w-12 text-vv-textMuted" />
+                <p className="text-body-md text-vv-textMuted">Chưa có thông báo nào</p>
+              </div>
+            )}
 
-        {/* Timeline */}
-        {Object.entries(grouped).map(([monthLabel, items]) => (
-          <div key={monthLabel} className="mb-8">
-            {/* Month label */}
-            <div className="flex items-center gap-2 mb-4">
-              <Calendar className="h-4 w-4 text-gray-400" />
-              <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                {monthLabel}
-              </span>
-              <div className="flex-1 h-px bg-gray-200" />
-            </div>
+            {/* Timeline */}
+            {Object.entries(grouped).map(([monthLabel, items]) => (
+              <div key={monthLabel} className="mb-8">
+                {/* Month label */}
+                <div className="mb-4 flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-vv-textMuted" />
+                  <span className="text-caption uppercase tracking-wide text-vv-textMuted">
+                    {monthLabel}
+                  </span>
+                  <div className="h-px flex-1 bg-hairline" />
+                </div>
 
-            {/* Timeline items */}
-            <div className="relative">
-              <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-gray-200" />
+                {/* Timeline items */}
+                <div className="relative">
+                  <div className="absolute bottom-2 left-[19px] top-2 w-0.5 bg-hairline" />
 
-              <div className="space-y-4">
-                {items.map((item, index) => {
-                  const config = typeConfig[item.type] || typeConfig.info;
-                  const isExpanded = expandedId === item.id;
-                  const isCommentsOpen = commentsOpen === item.id;
-                  const comments = commentsMap[item.id] || [];
+                  <div className="space-y-4">
+                    {items.map((item, index) => {
+                      const config = typeConfig[item.type] || typeConfig.info;
+                      const isExpanded = expandedId === item.id;
+                      const isCommentsOpen = commentsOpen === item.id;
+                      const comments = commentsMap[item.id] || [];
 
-                  return (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="relative pl-12"
-                    >
-                      {/* Timeline dot */}
-                      <div
-                        className={`absolute left-2.5 top-3 w-4 h-4 rounded-full border-2 border-white shadow-sm ${config.bg} flex items-center justify-center`}
-                      >
-                        <div className={`w-2 h-2 rounded-full ${config.color.replace('text-', 'bg-')}`} />
-                      </div>
-
-                      {/* Card */}
-                      <div
-                        className={`w-full rounded-xl border ${config.border} ${config.bg}/30 bg-white hover:shadow-md transition-all duration-200 overflow-hidden`}
-                      >
-                        {/* Clickable header */}
-                        <button
-                          onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                          className="w-full text-left p-4 group"
+                      return (
+                        <motion.div
+                          key={item.id}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.05 }}
+                          className="relative pl-12"
                         >
-                          {/* Pinned badge */}
-                          {item.isPinned && (
-                            <div className="flex items-center gap-1 text-orange-500 text-xs font-medium mb-1.5">
-                              <Pin className="h-3 w-3" />
-                              Ghim
-                            </div>
-                          )}
-
-                          {/* Title row */}
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${config.bg} ${config.color}`}>
-                                  {config.icon}
-                                  {config.label}
-                                </span>
-                              </div>
-                              <h3 className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">
-                                {item.icon} {item.title}
-                              </h3>
-                            </div>
-                            <div className="text-right flex-shrink-0">
-                              <div className="text-xs text-gray-400">{formatDate(item.publishedAt)}</div>
-                              <div className="text-xs text-gray-300">{formatTime(item.publishedAt)}</div>
-                            </div>
+                          {/* Timeline dot */}
+                          <div
+                            className={`absolute left-2.5 top-3 flex h-4 w-4 items-center justify-center rounded-full border-2 border-canvas shadow-flat ${config.bg}`}
+                          >
+                            <div className="h-2 w-2 rounded-full bg-vv-orange" />
                           </div>
 
-                          {/* Expandable content */}
-                          <AnimatePresence>
-                            {isExpanded && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="mt-3 pt-3 border-t border-gray-100"
-                              >
-                                <div
-                                  className="text-sm text-gray-600 leading-relaxed prose prose-sm max-w-none"
-                                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.content) }}
-                                />
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-
-                          {/* Expand hint */}
-                          {!isExpanded && (
-                            <p className="text-xs text-gray-400 mt-2">Nhấn để xem chi tiết →</p>
-                          )}
-                        </button>
-
-                        {/* Like & Comment bar */}
-                        <div className="flex items-center border-t border-gray-100 px-4 py-2 gap-1">
-                          <button
-                            onClick={() => handleLike(item.id)}
-                            disabled={!isAuthenticated}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all ${
-                              item.isLiked
-                                ? 'text-red-500 bg-red-50 hover:bg-red-100'
-                                : 'text-gray-500 hover:bg-gray-100'
-                            } ${!isAuthenticated ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          {/* Card */}
+                          <div
+                            className={`w-full overflow-hidden rounded-md border ${config.border} bg-canvas transition-all duration-200 hover:shadow-card`}
                           >
-                            <Heart className={`h-4 w-4 ${item.isLiked ? 'fill-red-500' : ''}`} />
-                            <span className="font-medium">{item.likeCount || 0}</span>
-                          </button>
-
-                          <button
-                            onClick={() => toggleComments(item.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all ${
-                              isCommentsOpen
-                                ? 'text-blue-600 bg-blue-50 hover:bg-blue-100'
-                                : 'text-gray-500 hover:bg-gray-100'
-                            }`}
-                          >
-                            <MessageCircle className={`h-4 w-4 ${isCommentsOpen ? 'fill-blue-100' : ''}`} />
-                            <span className="font-medium">{item.commentCount || 0}</span>
-                          </button>
-                        </div>
-
-                        {/* Comments section */}
-                        <AnimatePresence>
-                          {isCommentsOpen && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="border-t border-gray-100 bg-gray-50/50"
+                            {/* Clickable header */}
+                            <button
+                              onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                              className="group w-full p-4 text-left"
                             >
-                              {/* Comments list */}
-                              <div className="px-4 py-3 space-y-3 max-h-80 overflow-y-auto">
-                                {comments.length === 0 && (
-                                  <p className="text-sm text-gray-400 text-center py-4">
-                                    Chưa có bình luận nào. Hãy là người đầu tiên! 💬
-                                  </p>
-                                )}
-                                {comments.map((c) => (
-                                  <CommentItem
-                                    key={c.id}
-                                    comment={c}
-                                    currentUserId={user?.userId}
-                                    announcementId={item.id}
-                                    onDelete={handleDeleteComment}
-                                    onReply={(commentId, userName) => {
-                                      setReplyTo({ commentId, userName });
-                                      commentInputRef.current?.focus();
-                                    }}
-                                    isAuthenticated={isAuthenticated}
-                                  />
-                                ))}
-                              </div>
-
-                              {/* Comment input */}
-                              {isAuthenticated ? (
-                                <div className="px-4 py-3 border-t border-gray-100 bg-white">
-                                  {replyTo && (
-                                    <div className="flex items-center gap-1 text-xs text-blue-600 mb-1.5">
-                                      <CornerDownRight className="h-3 w-3" />
-                                      <span>Trả lời <strong>{replyTo.userName}</strong></span>
-                                      <button
-                                        onClick={() => setReplyTo(null)}
-                                        className="ml-1 text-gray-400 hover:text-gray-600"
-                                      >
-                                        ✕
-                                      </button>
-                                    </div>
-                                  )}
-                                  <div className="flex items-center gap-2">
-                                    {/* Avatar */}
-                                    <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                      {user?.avatar ? (
-                                        <img src={user.avatar} alt="" className="w-8 h-8 object-cover" />
-                                      ) : (
-                                        <span className="text-orange-600 text-xs font-bold">
-                                          {user?.fullName?.charAt(0) || '?'}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <input
-                                      ref={commentInputRef}
-                                      type="text"
-                                      placeholder={replyTo ? `Trả lời ${replyTo.userName}...` : 'Viết bình luận...'}
-                                      value={commentText}
-                                      onChange={(e) => setCommentText(e.target.value)}
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter' && !e.shiftKey) {
-                                          e.preventDefault();
-                                          handleSubmitComment(item.id);
-                                        }
-                                      }}
-                                      className="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-300 transition-all"
-                                    />
-                                    <button
-                                      onClick={() => handleSubmitComment(item.id)}
-                                      disabled={!commentText.trim() || commentLoading}
-                                      className="p-2 text-orange-500 hover:bg-orange-50 rounded-full transition-colors disabled:opacity-30"
-                                    >
-                                      {commentLoading ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                      ) : (
-                                        <Send className="h-4 w-4" />
-                                      )}
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="px-4 py-3 border-t border-gray-100 text-center">
-                                  <Link href="/login" className="text-sm text-orange-600 hover:underline font-medium">
-                                    Đăng nhập để bình luận
-                                  </Link>
+                              {/* Pinned badge */}
+                              {item.isPinned && (
+                                <div className="mb-1.5 flex items-center gap-1 text-body-sm font-medium text-vv-orange">
+                                  <Pin className="h-3 w-3" />
+                                  Ghim
                                 </div>
                               )}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ))}
 
-        {/* Load more */}
-        {page < totalPages && (
-          <div className="text-center py-4">
-            <button
-              onClick={() => fetchAnnouncements(page + 1)}
-              disabled={loading}
-              className="px-6 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-50"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin mx-auto" />
-              ) : (
-                'Xem thêm thông báo'
-              )}
-            </button>
+                              {/* Title row */}
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <div className="mb-1 flex items-center gap-2">
+                                    <span
+                                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-body-sm font-medium ${config.bg} ${config.color}`}
+                                    >
+                                      {config.icon}
+                                      {config.label}
+                                    </span>
+                                  </div>
+                                  <h3 className="text-title-md text-ink transition-colors group-hover:text-vv-orange">
+                                    {item.icon} {item.title}
+                                  </h3>
+                                </div>
+                                <div className="flex-shrink-0 text-right">
+                                  <div className="text-body-sm text-vv-textMuted">
+                                    {formatDate(item.publishedAt)}
+                                  </div>
+                                  <div className="text-body-sm text-vv-textMuted/60">
+                                    {formatTime(item.publishedAt)}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Expandable content */}
+                              <AnimatePresence>
+                                {isExpanded && (
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="mt-3 border-t border-hairline-soft pt-3"
+                                  >
+                                    <div
+                                      className="prose prose-sm max-w-none text-body-sm leading-relaxed text-vv-textMuted"
+                                      dangerouslySetInnerHTML={{
+                                        __html: sanitizeHtml(item.content),
+                                      }}
+                                    />
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+
+                              {/* Expand hint */}
+                              {!isExpanded && (
+                                <p className="mt-2 text-body-sm text-vv-textMuted">
+                                  Nhấn để xem chi tiết →
+                                </p>
+                              )}
+                            </button>
+
+                            {/* Like & Comment bar */}
+                            <div className="flex items-center gap-1 border-t border-hairline-soft px-4 py-2">
+                              <button
+                                onClick={() => handleLike(item.id)}
+                                disabled={!isAuthenticated}
+                                className={`flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-body-sm transition-all ${
+                                  item.isLiked
+                                    ? 'bg-surface-soft text-vv-error hover:bg-surface-strong'
+                                    : 'text-vv-textMuted hover:bg-surface-soft'
+                                } ${!isAuthenticated ? 'cursor-not-allowed opacity-50' : ''}`}
+                              >
+                                <Heart
+                                  className={`h-4 w-4 ${item.isLiked ? 'fill-current' : ''}`}
+                                />
+                                <span className="font-medium">{item.likeCount || 0}</span>
+                              </button>
+
+                              <button
+                                onClick={() => toggleComments(item.id)}
+                                className={`flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-body-sm transition-all ${
+                                  isCommentsOpen
+                                    ? 'bg-surface-soft text-ink hover:bg-surface-strong'
+                                    : 'text-vv-textMuted hover:bg-surface-soft'
+                                }`}
+                              >
+                                <MessageCircle
+                                  className={`h-4 w-4 ${isCommentsOpen ? 'fill-surface-strong' : ''}`}
+                                />
+                                <span className="font-medium">{item.commentCount || 0}</span>
+                              </button>
+                            </div>
+
+                            {/* Comments section */}
+                            <AnimatePresence>
+                              {isCommentsOpen && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  className="border-t border-hairline-soft bg-surface-soft"
+                                >
+                                  {/* Comments list */}
+                                  <div className="max-h-80 space-y-3 overflow-y-auto px-4 py-3">
+                                    {comments.length === 0 && (
+                                      <p className="py-4 text-center text-body-sm text-vv-textMuted">
+                                        Chưa có bình luận nào. Hãy là người đầu tiên! 💬
+                                      </p>
+                                    )}
+                                    {comments.map((c) => (
+                                      <CommentItem
+                                        key={c.id}
+                                        comment={c}
+                                        currentUserId={user?.userId}
+                                        announcementId={item.id}
+                                        onDelete={handleDeleteComment}
+                                        onReply={(commentId, userName) => {
+                                          setReplyTo({ commentId, userName });
+                                          commentInputRef.current?.focus();
+                                        }}
+                                        isAuthenticated={isAuthenticated}
+                                      />
+                                    ))}
+                                  </div>
+
+                                  {/* Comment input */}
+                                  {isAuthenticated ? (
+                                    <div className="border-t border-hairline-soft bg-canvas px-4 py-3">
+                                      {replyTo && (
+                                        <div className="mb-1.5 flex items-center gap-1 text-body-sm text-ink">
+                                          <CornerDownRight className="h-3 w-3" />
+                                          <span>
+                                            Trả lời <strong>{replyTo.userName}</strong>
+                                          </span>
+                                          <button
+                                            onClick={() => setReplyTo(null)}
+                                            className="ml-1 text-vv-textMuted hover:text-ink"
+                                          >
+                                            ✕
+                                          </button>
+                                        </div>
+                                      )}
+                                      <div className="flex items-center gap-2">
+                                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-soft">
+                                          {user?.avatar ? (
+                                            <img
+                                              src={user.avatar}
+                                              alt=""
+                                              className="h-8 w-8 object-cover"
+                                            />
+                                          ) : (
+                                            <span className="text-body-sm font-bold text-vv-orange">
+                                              {user?.fullName?.charAt(0) || '?'}
+                                            </span>
+                                          )}
+                                        </div>
+                                        <input
+                                          ref={commentInputRef}
+                                          type="text"
+                                          placeholder={
+                                            replyTo
+                                              ? `Trả lời ${replyTo.userName}...`
+                                              : 'Viết bình luận...'
+                                          }
+                                          value={commentText}
+                                          onChange={(e) => setCommentText(e.target.value)}
+                                          onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && !e.shiftKey) {
+                                              e.preventDefault();
+                                              handleSubmitComment(item.id);
+                                            }
+                                          }}
+                                          className="flex-1 rounded-full bg-surface-soft px-4 py-2 text-body-sm outline-none transition-all focus:ring-2 focus:ring-ink"
+                                        />
+                                        <button
+                                          onClick={() => handleSubmitComment(item.id)}
+                                          disabled={!commentText.trim() || commentLoading}
+                                          className="rounded-full p-2 text-vv-orange transition-colors hover:bg-surface-soft disabled:opacity-30"
+                                        >
+                                          {commentLoading ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                          ) : (
+                                            <Send className="h-4 w-4" />
+                                          )}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="border-t border-hairline-soft px-4 py-3 text-center">
+                                      <Link
+                                        href="/login"
+                                        className="text-body-sm font-medium text-vv-orange hover:underline"
+                                      >
+                                        Đăng nhập để bình luận
+                                      </Link>
+                                    </div>
+                                  )}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Load more */}
+            {page < totalPages && (
+              <div className="py-4 text-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fetchAnnouncements(page + 1)}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                  ) : (
+                    'Xem thêm thông báo'
+                  )}
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -596,33 +626,35 @@ function CommentItem({
   const isOwn = currentUserId && comment.user?.id === currentUserId;
 
   return (
-    <div className={`${isReply ? 'ml-8 pl-3 border-l-2 border-gray-200' : ''}`}>
-      <div className="flex items-start gap-2 group">
+    <div className={`${isReply ? 'ml-8 border-l-2 border-hairline pl-3' : ''}`}>
+      <div className="group flex items-start gap-2">
         {/* Avatar */}
-        <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 overflow-hidden mt-0.5">
+        <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-strong">
           {comment.user?.avatar ? (
-            <img src={comment.user.avatar} alt="" className="w-7 h-7 object-cover" />
+            <img src={comment.user.avatar} alt="" className="h-7 w-7 object-cover" />
           ) : (
-            <span className="text-gray-500 text-[10px] font-bold">
+            <span className="text-[10px] font-bold text-vv-textMuted">
               {comment.user?.fullName?.charAt(0) || '?'}
             </span>
           )}
         </div>
 
         {/* Content */}
-        <div className="flex-1 min-w-0">
-          <div className="bg-white rounded-xl px-3 py-2 inline-block max-w-full">
-            <span className="text-xs font-semibold text-gray-900">
+        <div className="min-w-0 flex-1">
+          <div className="inline-block max-w-full rounded-sm border border-hairline-soft bg-canvas px-3 py-2">
+            <span className="text-body-sm font-semibold text-ink">
               {comment.user?.fullName || 'Ẩn danh'}
             </span>
-            <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{comment.content}</p>
+            <p className="whitespace-pre-wrap break-words text-body-sm text-vv-textMuted">
+              {comment.content}
+            </p>
           </div>
-          <div className="flex items-center gap-3 mt-0.5 px-1">
-            <span className="text-[11px] text-gray-400">{timeAgo(comment.createdAt)}</span>
+          <div className="mt-0.5 flex items-center gap-3 px-1">
+            <span className="text-body-sm text-vv-textMuted">{timeAgo(comment.createdAt)}</span>
             {isAuthenticated && !isReply && (
               <button
                 onClick={() => onReply(comment.id, comment.user?.fullName || 'Ẩn danh')}
-                className="text-[11px] text-gray-400 hover:text-blue-500 font-medium transition-colors"
+                className="text-body-sm font-medium text-vv-textMuted transition-colors hover:text-ink"
               >
                 Trả lời
               </button>
@@ -630,7 +662,7 @@ function CommentItem({
             {isOwn && (
               <button
                 onClick={() => onDelete(announcementId, comment.id)}
-                className="text-[11px] text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                className="text-body-sm text-vv-textMuted opacity-0 transition-all hover:text-vv-error group-hover:opacity-100"
               >
                 <Trash2 className="h-3 w-3" />
               </button>

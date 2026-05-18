@@ -1,16 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { PropertyCard } from '@/components/ui/property-card';
 import { Coupon } from '@/types';
-import { Copy, Check, Clock } from 'lucide-react';
 
 interface CouponCardProps {
   coupon: Coupon;
 }
 
+/**
+ * CouponCard — Airbnb-style PropertyCard variant for coupons.
+ *
+ * Uses PropertyCard with:
+ * - priceLine showing "Giảm X% / -Y₫"
+ * - badge `hot` for featured/hot coupons
+ * - metaLines for min spend and time left
+ */
 export function CouponCard({ coupon }: CouponCardProps) {
   const [copied, setCopied] = useState(false);
 
@@ -20,27 +25,36 @@ export function CouponCard({ coupon }: CouponCardProps) {
   const shopNameMatch = coupon.name.match(/^\[([^\]]+)\]/);
   const shopName = shopNameMatch ? shopNameMatch[1] : coupon.merchant;
 
-  // Format min spend
-  const formatMinSpend = () => {
+  // Format discount for priceLine.primary — "Giảm X% / -Y₫"
+  const formatDiscount = (): string => {
+    if (coupon.discount_percentage > 0) {
+      return `Giảm ${coupon.discount_percentage}%`;
+    }
+    if (coupon.discount_value > 0) {
+      return `-${Number(coupon.discount_value).toLocaleString('vi-VN')}₫`;
+    }
+    return coupon.name;
+  };
+
+  // Format min spend for metaLines
+  const formatMinSpend = (): string | null => {
     if (coupon.min_spend > 0) {
-      if (coupon.min_spend >= 1000000) {
-        return `Đơn hàng từ ${(coupon.min_spend / 1000000).toFixed(0)}M`;
+      if (coupon.min_spend >= 1_000_000) {
+        return `Đơn từ ${(coupon.min_spend / 1_000_000).toFixed(0)}M`;
       }
-      if (coupon.min_spend >= 1000) {
-        return `Đơn hàng từ ${(coupon.min_spend / 1000).toFixed(0)}K`;
+      if (coupon.min_spend >= 1_000) {
+        return `Đơn từ ${(coupon.min_spend / 1_000).toFixed(0)}K`;
       }
-      return `Đơn hàng từ ${coupon.min_spend}`;
+      return `Đơn từ ${coupon.min_spend}`;
     }
     return null;
   };
 
-  // Parse time left - extract days
-  const parseTimeLeft = () => {
+  // Parse time left
+  const parseTimeLeft = (): string | null => {
     if (!coupon.time_left) return null;
     const match = coupon.time_left.match(/Còn (\d+) ngày/);
-    if (match) {
-      return `Còn ${match[1]} ngày`;
-    }
+    if (match) return `Còn ${match[1]} ngày`;
     return coupon.time_left;
   };
 
@@ -48,88 +62,41 @@ export function CouponCard({ coupon }: CouponCardProps) {
     try {
       await navigator.clipboard.writeText(couponCode);
       setCopied(true);
-      // Open affiliate link immediately
       window.open(coupon.aff_link || coupon.link, '_blank');
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
+    } catch {
       window.open(coupon.aff_link || coupon.link, '_blank');
     }
   };
 
-  // Calculate usage percentage
   const usagePercent = Math.max(0, Math.min(100, 100 - coupon.remain));
+  const isFeatured = coupon.is_hot === '1' || coupon.is_hot === 'true' || usagePercent >= 70;
+
+  const metaLines: string[] = [];
+  const minSpend = formatMinSpend();
+  if (minSpend) metaLines.push(minSpend);
+  const timeLeft = parseTimeLeft();
+  if (timeLeft) metaLines.push(timeLeft);
+
+  // Fallback image: avatar placeholder
+  const imageSrc =
+    coupon.image ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(shopName)}&background=f47b20&color=fff&size=200`;
 
   return (
-    <div className="bg-red-50 rounded-xl md:rounded-2xl p-2.5 md:p-4 hover:shadow-md transition-all">
-      {/* Header: Logo + Shop Name + Badge + Time */}
-      <div className="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-        {/* Shop Logo */}
-        <div className="relative w-10 h-10 md:w-16 md:h-16 rounded-lg md:rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 shadow-sm">
-          {coupon.image ? (
-            <Image
-              src={coupon.image}
-              alt={shopName}
-              fill
-              sizes="(max-width: 768px) 40px, 64px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500 to-red-500 text-white font-bold text-sm md:text-xl">
-              {shopName.charAt(0)}
-            </div>
-          )}
-        </div>
-
-        {/* Shop Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1 flex-wrap">
-            <span className="font-bold text-gray-900 text-xs md:text-base truncate">{shopName}</span>
-            <Badge className="bg-orange-500 hover:bg-orange-500 text-white text-[8px] md:text-[10px] px-1.5 md:px-2 py-0.5 font-semibold">
-              SHOPEE
-            </Badge>
-          </div>
-          {parseTimeLeft() && (
-            <p className="text-[10px] md:text-sm text-gray-500 flex items-center gap-1">
-              <Clock className="h-3 w-3 md:h-3.5 md:w-3.5" />
-              {parseTimeLeft()}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Min Spend */}
-      {formatMinSpend() && (
-        <p className="font-bold text-gray-900 text-sm md:text-lg mb-2 md:mb-3 truncate">
-          {formatMinSpend()}
-        </p>
-      )}
-
-      {/* Coupon Code Box - Click to copy & redirect */}
-      <button
-        onClick={handleCopyAndRedirect}
-        className="w-full bg-white border-2 border-dashed border-orange-300 rounded-lg px-2 md:px-4 py-2.5 md:py-4 flex items-center justify-center gap-2 md:gap-3 hover:border-orange-500 hover:bg-orange-50 transition-all cursor-pointer group mb-2 md:mb-3"
-      >
-        <span className="font-mono font-bold text-orange-600 text-xs md:text-lg tracking-wider truncate">
-          {couponCode}
-        </span>
-        {copied ? (
-          <Check className="h-4 w-4 md:h-5 md:w-5 text-green-500 flex-shrink-0" />
-        ) : (
-          <Copy className="h-4 w-4 md:h-5 md:w-5 text-orange-400 flex-shrink-0 group-hover:text-orange-600" />
-        )}
-      </button>
-
-      {/* Usage Progress */}
-      <div className="flex items-center justify-between text-[10px] md:text-xs text-gray-500 mb-1">
-        <span>Đang cập nhật</span>
-        <span>{usagePercent}% đã dùng</span>
-      </div>
-      <div className="h-1 md:h-1.5 bg-white rounded-full overflow-hidden">
-        <div 
-          className="h-full rounded-full bg-gradient-to-r from-orange-400 to-red-500 transition-all"
-          style={{ width: `${usagePercent}%` }}
-        />
-      </div>
+    <div onClick={handleCopyAndRedirect} className="cursor-pointer">
+      <PropertyCard
+        href={coupon.aff_link || coupon.link || '#'}
+        image={{ src: imageSrc, alt: shopName }}
+        badge={isFeatured ? { label: 'HOT', variant: 'hot' } : undefined}
+        title={shopName}
+        metaLines={metaLines.length > 0 ? metaLines : undefined}
+        priceLine={{
+          primary: formatDiscount(),
+          secondary: couponCode ? `Mã: ${couponCode}` : undefined,
+        }}
+        className="pointer-events-none"
+      />
     </div>
   );
 }

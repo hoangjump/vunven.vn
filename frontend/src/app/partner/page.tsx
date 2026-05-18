@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/lib/store';
+import { FadeInView } from '@/components/ui/fade-in-view';
+import { Button } from '@/components/ui/button';
 import {
   Rocket,
   Zap,
@@ -28,8 +30,6 @@ const tiers = [
     cta: 'Bắt đầu miễn phí',
     highlight: false,
     icon: Rocket,
-    color: 'from-gray-500 to-gray-600',
-    borderColor: 'border-gray-200',
     features: [
       '5 lượt tìm kiếm/ngày (Extension)',
       '1 keyword, tối đa 50 SP',
@@ -50,8 +50,6 @@ const tiers = [
     cta: 'Nâng cấp Pro',
     highlight: true,
     icon: Zap,
-    color: 'from-orange-500 to-red-500',
-    borderColor: 'border-orange-400',
     features: [
       '100 lượt tìm kiếm/ngày (Extension)',
       '20 keywords, 1.000 SP/keyword',
@@ -71,8 +69,6 @@ const tiers = [
     cta: 'Nâng cấp Ultra',
     highlight: false,
     icon: Crown,
-    color: 'from-purple-500 to-indigo-600',
-    borderColor: 'border-purple-300',
     features: [
       'Unlimited tìm kiếm + keywords + SP',
       'Tất cả tính năng Pro',
@@ -122,177 +118,178 @@ export default function PartnerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-canvas">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-white to-purple-50">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5" />
-        <div className="relative container mx-auto px-4 py-20 md:py-32">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <Star className="w-4 h-4" />
-              Chương trình Đối tác VunVen
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-              Trở thành{' '}
-              <span className="bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
-                Đối tác
-              </span>{' '}
-              <img src="/vunven.svg" alt="Vun Vén" className="inline-block h-10 md:h-14 align-middle" />
-            </h1>
-            <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-              Công cụ affiliate mạnh mẽ: Landing pages, API chuyển đổi link, Creative feed tự động.
-              Tăng thu nhập affiliate với bộ công cụ chuyên nghiệp.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={handleGetStarted}
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-orange-200 transition-all duration-300 hover:-translate-y-0.5"
-              >
-                Bắt đầu ngay
-                <ArrowRight className="w-5 h-5" />
-              </button>
-              <Link
-                href="#pricing"
-                className="inline-flex items-center justify-center gap-2 bg-white text-gray-700 px-8 py-4 rounded-xl font-semibold text-lg border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-300"
-              >
-                Xem bảng giá
-              </Link>
-            </div>
-            <div className="flex items-center justify-center gap-6 mt-8 text-sm text-gray-500">
-              <div className="flex items-center gap-1.5">
-                <Shield className="w-4 h-4 text-green-500" />
-                Miễn phí bắt đầu
+      <section className="border-b border-hairline">
+        <div className="mx-auto max-w-[1280px] px-4 py-16 tablet:py-24">
+          <FadeInView>
+            <div className="max-w-3xl mx-auto text-center">
+              <div className="inline-flex items-center gap-2 bg-surface-soft text-[var(--vv-primary)] px-4 py-2 rounded-full text-body-sm font-medium mb-6">
+                <Star className="w-4 h-4" />
+                Chương trình Đối tác VunVen
               </div>
-              <div className="flex items-center gap-1.5">
-                <BarChart3 className="w-4 h-4 text-blue-500" />
-                Thống kê realtime
+              <h1 className="text-display-xl text-ink mb-4">
+                Trở thành{' '}
+                <span className="text-[var(--vv-primary)]">Đối tác</span>{' '}
+                <img src="/vunven.svg" alt="Vun Vén" className="inline-block h-8 tablet:h-10 align-middle" />
+              </h1>
+              <p className="text-body-md text-vv-textMuted mb-8 max-w-2xl mx-auto">
+                Công cụ affiliate mạnh mẽ: Landing pages, API chuyển đổi link, Creative feed tự động.
+                Tăng thu nhập affiliate với bộ công cụ chuyên nghiệp.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button variant="pill" size="md" onClick={handleGetStarted}>
+                  Bắt đầu ngay
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+                <Link href="#pricing">
+                  <Button variant="secondary" size="md">
+                    Xem bảng giá
+                  </Button>
+                </Link>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Link2 className="w-4 h-4 text-purple-500" />
-                API mạnh mẽ
+              <div className="flex items-center justify-center gap-6 mt-8 text-body-sm text-vv-textMuted">
+                <div className="flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-[var(--vv-success)]" />
+                  Miễn phí bắt đầu
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <BarChart3 className="w-4 h-4 text-legal-link" />
+                  Thống kê realtime
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Link2 className="w-4 h-4 text-vv-textMuted" />
+                  API mạnh mẽ
+                </div>
               </div>
             </div>
-          </div>
+          </FadeInView>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Công cụ affiliate toàn diện
-            </h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Mọi thứ bạn cần để phát triển kênh affiliate, từ landing page đến API chuyển đổi link.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((feature) => (
-              <div
-                key={feature.title}
-                className="group p-6 rounded-2xl border border-gray-100 hover:border-orange-200 hover:shadow-lg transition-all duration-300 bg-white"
-              >
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <feature.icon className="w-6 h-6 text-orange-600" />
+      <section className="py-16 tablet:py-20 border-b border-hairline">
+        <div className="mx-auto max-w-[1280px] px-4">
+          <FadeInView>
+            <div className="text-center mb-12">
+              <h2 className="text-display-md text-ink mb-3">
+                Công cụ affiliate toàn diện
+              </h2>
+              <p className="text-body-md text-vv-textMuted max-w-2xl mx-auto">
+                Mọi thứ bạn cần để phát triển kênh affiliate, từ landing page đến API chuyển đổi link.
+              </p>
+            </div>
+          </FadeInView>
+          <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-4">
+            {features.map((feature, i) => (
+              <FadeInView key={feature.title} delay={i * 0.08}>
+                <div className="p-6 rounded-md border border-hairline bg-canvas hover:shadow-card transition-shadow">
+                  <div className="w-12 h-12 rounded-full bg-surface-soft flex items-center justify-center mb-4">
+                    <feature.icon className="w-5 h-5 text-ink" />
+                  </div>
+                  <h3 className="text-title-md text-ink mb-2">{feature.title}</h3>
+                  <p className="text-body-sm text-vv-textMuted leading-relaxed">{feature.description}</p>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
-              </div>
+              </FadeInView>
             ))}
           </div>
         </div>
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 bg-gradient-to-b from-gray-50 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Bảng giá đơn giản, minh bạch
-            </h2>
-            <p className="text-gray-600 text-lg">
-              Chọn gói phù hợp với nhu cầu của bạn. Nâng cấp hoặc hạ cấp bất cứ lúc nào.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {tiers.map((tier) => (
-              <div
-                key={tier.name}
-                className={`relative rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 ${
-                  tier.highlight
-                    ? 'bg-white border-2 border-orange-400 shadow-xl shadow-orange-100'
-                    : 'bg-white border border-gray-200 hover:shadow-lg'
-                }`}
-              >
-                {tier.highlight && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-1 rounded-full text-sm font-medium">
-                    Phổ biến nhất
-                  </div>
-                )}
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${tier.color} flex items-center justify-center mb-4`}>
-                  <tier.icon className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900">{tier.name}</h3>
-                <p className="text-gray-500 mt-1 text-sm">{tier.description}</p>
-                <div className="mt-4 mb-6">
-                  {tier.price === 0 ? (
-                    <div className="text-3xl font-bold text-gray-900">Miễn phí</div>
-                  ) : (
-                    <div>
-                      <span className="text-3xl font-bold text-gray-900">
-                        {tier.price.toLocaleString('vi-VN')}đ
-                      </span>
-                      <span className="text-gray-500 text-sm">/tháng</span>
-                    </div>
-                  )}
-                </div>
-                <button
-                  onClick={handleGetStarted}
-                  className={`w-full py-3 rounded-xl font-semibold transition-all duration-300 ${
+      <section id="pricing" className="py-16 tablet:py-20 border-b border-hairline bg-surface-soft">
+        <div className="mx-auto max-w-[1280px] px-4">
+          <FadeInView>
+            <div className="text-center mb-12">
+              <h2 className="text-display-md text-ink mb-3">
+                Bảng giá đơn giản, minh bạch
+              </h2>
+              <p className="text-body-md text-vv-textMuted">
+                Chọn gói phù hợp với nhu cầu của bạn. Nâng cấp hoặc hạ cấp bất cứ lúc nào.
+              </p>
+            </div>
+          </FadeInView>
+          <div className="grid grid-cols-1 tablet:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {tiers.map((tier, i) => (
+              <FadeInView key={tier.name} delay={i * 0.1}>
+                <div
+                  className={`relative rounded-md p-6 tablet:p-8 bg-canvas ${
                     tier.highlight
-                      ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:shadow-orange-200'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'border-2 border-[var(--vv-primary)] shadow-card'
+                      : 'border border-hairline hover:shadow-card transition-shadow'
                   }`}
                 >
-                  {tier.cta}
-                </button>
-                <div className="mt-6 space-y-3">
-                  {tier.features.map((feature) => (
-                    <div key={feature} className="flex items-start gap-2">
-                      <Check className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-sm text-gray-700">{feature}</span>
+                  {tier.highlight && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--vv-primary)] text-on-primary px-4 py-1 rounded-full text-badge font-semibold">
+                      Phổ biến nhất
                     </div>
-                  ))}
-                  {tier.limitations.map((limitation) => (
-                    <div key={limitation} className="flex items-start gap-2 opacity-50">
-                      <Check className="w-5 h-5 text-gray-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-sm text-gray-400 line-through">{limitation}</span>
-                    </div>
-                  ))}
+                  )}
+                  <div className="w-10 h-10 rounded-full bg-surface-soft flex items-center justify-center mb-4">
+                    <tier.icon className="w-5 h-5 text-ink" />
+                  </div>
+                  <h3 className="text-display-sm text-ink">{tier.name}</h3>
+                  <p className="text-body-sm text-vv-textMuted mt-1">{tier.description}</p>
+                  <div className="mt-4 mb-6">
+                    {tier.price === 0 ? (
+                      <div className="text-display-md text-ink">Miễn phí</div>
+                    ) : (
+                      <div>
+                        <span className="text-display-md text-ink">
+                          {tier.price.toLocaleString('vi-VN')}đ
+                        </span>
+                        <span className="text-body-sm text-vv-textMuted">/tháng</span>
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    variant={tier.highlight ? 'pill' : 'outline'}
+                    size="md"
+                    className="w-full"
+                    onClick={handleGetStarted}
+                  >
+                    {tier.cta}
+                  </Button>
+                  <div className="mt-6 space-y-3">
+                    {tier.features.map((feature) => (
+                      <div key={feature} className="flex items-start gap-2">
+                        <Check className="w-4 h-4 text-[var(--vv-success)] flex-shrink-0 mt-0.5" />
+                        <span className="text-body-sm text-ink">{feature}</span>
+                      </div>
+                    ))}
+                    {tier.limitations.map((limitation) => (
+                      <div key={limitation} className="flex items-start gap-2 opacity-50">
+                        <Check className="w-4 h-4 text-hairline flex-shrink-0 mt-0.5" />
+                        <span className="text-body-sm text-vv-textMuted line-through">{limitation}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </FadeInView>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-orange-500 to-red-500">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Sẵn sàng tăng thu nhập affiliate?
-          </h2>
-          <p className="text-orange-100 text-lg mb-8 max-w-xl mx-auto">
-            Đăng ký miễn phí và bắt đầu sử dụng ngay. Không cần thẻ tín dụng.
-          </p>
-          <button
-            onClick={handleGetStarted}
-            className="inline-flex items-center gap-2 bg-white text-orange-600 px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
-          >
-            Đăng ký ngay
-            <ArrowRight className="w-5 h-5" />
-          </button>
+      {/* CTA Section — single hot moment */}
+      <section className="py-16 tablet:py-20 bg-[var(--vv-primary)]">
+        <div className="mx-auto max-w-[1280px] px-4 text-center">
+          <FadeInView>
+            <h2 className="text-display-md text-on-primary mb-3">
+              Sẵn sàng tăng thu nhập affiliate?
+            </h2>
+            <p className="text-body-md text-on-primary/80 mb-8 max-w-xl mx-auto">
+              Đăng ký miễn phí và bắt đầu sử dụng ngay. Không cần thẻ tín dụng.
+            </p>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleGetStarted}
+              className="border-on-primary text-ink bg-canvas hover:bg-surface-soft"
+            >
+              Đăng ký ngay
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          </FadeInView>
         </div>
       </section>
     </div>

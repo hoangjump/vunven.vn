@@ -1,0 +1,106 @@
+/* ============================================================
+   VunVen Design Tokens — Airbnb-style adaptation
+   Single source of truth for design primitives.
+   See .kiro/specs/airbnb-style-redesign/design.md
+   ============================================================ */
+
+:root {
+  /* ---- Brand & Accent ---- */
+  --vv-primary: #f47b20;          /* VunVen Orange — single brand voltage */
+  --vv-primary-active: #d9600e;
+  --vv-primary-disabled: #fcd9b8;
+  --vv-on-primary: #ffffff;
+
+  /* ---- Text ---- */
+  --vv-ink: #222222;
+  --vv-body: #3f3f3f;
+  --vv-text-muted: #6a6a6a;
+  --vv-text-muted-soft: #929292;
+
+  /* ---- Surface ---- */
+  --vv-canvas: #ffffff;
+  --vv-surface-soft: #f7f7f7;
+  --vv-surface-strong: #f2f2f2;
+  --vv-surface-card: #ffffff;
+
+  /* ---- Hairlines & Borders ---- */
+  --vv-hairline: #dddddd;
+  --vv-hairline-soft: #ebebeb;
+  --vv-border-strong: #c1c1c1;
+
+  /* ---- Semantic ---- */
+  --vv-error: #c13515;
+  --vv-error-hover: #b32505;
+  --vv-success: #2f8f61;
+  --vv-warning: #d9a441;
+  --vv-legal-link: #428bff;
+
+  /* ---- Scrim ---- */
+  --vv-scrim: rgba(0, 0, 0, 0.5);
+
+  /* ---- Elevation (single tier) ---- */
+  --vv-shadow-card:
+    rgba(0, 0, 0, 0.02) 0 0 0 1px,
+    rgba(0, 0, 0, 0.04) 0 2px 6px 0,
+    rgba(0, 0, 0, 0.1)  0 4px 8px 0;
+
+  /* ---- Rounded ---- */
+  --vv-rounded-xs: 4px;
+  --vv-rounded-sm: 8px;
+  --vv-rounded-md: 14px;
+  --vv-rounded-lg: 20px;
+  --vv-rounded-xl: 32px;
+  --vv-rounded-full: 9999px;
+
+  /* ---- Spacing ---- */
+  --vv-space-xxs: 2px;
+  --vv-space-xs: 4px;
+  --vv-space-sm: 8px;
+  --vv-space-md: 12px;
+  --vv-space-base: 16px;
+  --vv-space-lg: 24px;
+  --vv-space-xl: 32px;
+  --vv-space-xxl: 48px;
+  --vv-space-section: 64px;
+
+  /* ---- Legacy aliases (Phase 5 cleanup) ---- */
+  --vv-orange: var(--vv-primary);
+  --vv-orange-hover: var(--vv-primary-active);
+  --vv-soil: var(--vv-ink);
+  --vv-brown: var(--vv-body);
+  --vv-muted: var(--vv-text-muted);
+  --vv-paper: var(--vv-canvas);
+  --vv-cream: var(--vv-canvas);
+  --vv-rice: var(--vv-canvas);
+  --vv-border: var(--vv-hairline);
+  --vv-sprout: var(--vv-success);
+  --vv-sprout-soft: #e8f4ed;
+
+  --vv-shadow: rgba(34, 34, 34, 0.10);
+  --vv-shadow-soft: rgba(34, 34, 34, 0.06);
+  --vv-shadow-warm: rgba(34, 34, 34, 0.06);
+
+  /* ---- shadcn HSL compatibility ---- */
+  --background: 0 0% 100%;        /* canvas in HSL */
+  --foreground: 0 0% 13%;         /* ink in HSL */
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 13%;
+  --primary: 25 91% 54%;          /* vv-orange in HSL */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96%;          /* surface-soft */
+  --secondary-foreground: 0 0% 13%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 42%;   /* text-muted */
+  --accent: 0 0% 95%;             /* surface-strong */
+  --accent-foreground: 0 0% 13%;
+  --destructive: 10 63% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 87%;             /* hairline */
+  --input: 0 0% 87%;
+  --ring: 25 91% 54%;
+  --radius: 0.5rem;
+}
+
+/* No dark mode by design — Airbnb-style decision (parity with Airbnb public web) */

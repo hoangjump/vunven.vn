@@ -22,8 +22,8 @@ export default function AnimatedButton({
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         className={cn(
-          'relative overflow-hidden rounded-xl px-6 py-3 font-semibold text-white',
-          'bg-gradient-to-r from-orange-500 to-amber-500',
+          'relative overflow-hidden rounded-sm px-6 py-3 font-semibold text-on-primary',
+          'bg-vv-orange',
           'before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite]',
           'before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent',
           className
@@ -42,9 +42,9 @@ export default function AnimatedButton({
         whileTap={{ scale: 0.95 }}
         animate={{
           boxShadow: [
-            '0 0 0 0 rgba(249, 115, 22, 0.4)',
-            '0 0 0 10px rgba(249, 115, 22, 0)',
-            '0 0 0 0 rgba(249, 115, 22, 0)',
+            '0 0 0 0 var(--vv-primary-pulse, rgba(244, 123, 32, 0.4))',
+            '0 0 0 10px var(--vv-primary-pulse-end, rgba(244, 123, 32, 0))',
+            '0 0 0 0 var(--vv-primary-pulse-end, rgba(244, 123, 32, 0))',
           ],
         }}
         transition={{
@@ -53,8 +53,8 @@ export default function AnimatedButton({
           repeatDelay: 1,
         }}
         className={cn(
-          'rounded-xl px-6 py-3 font-semibold text-white',
-          'bg-gradient-to-r from-orange-500 to-amber-500',
+          'rounded-sm px-6 py-3 font-semibold text-on-primary',
+          'bg-vv-orange',
           className
         )}
         {...props}
@@ -73,9 +73,9 @@ export default function AnimatedButton({
         }}
         whileTap={{ y: 0, scale: 0.95 }}
         className={cn(
-          'rounded-xl px-6 py-3 font-semibold text-white shadow-lg',
-          'bg-gradient-to-r from-orange-500 to-amber-500',
-          'hover:shadow-xl hover:shadow-orange-500/30',
+          'rounded-sm px-6 py-3 font-semibold text-on-primary shadow-card',
+          'bg-vv-orange',
+          'hover:shadow-card',
           'transition-shadow',
           className
         )}
@@ -91,8 +91,8 @@ export default function AnimatedButton({
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       className={cn(
-        'rounded-xl px-6 py-3 font-semibold text-white',
-        'bg-gradient-to-r from-orange-500 to-amber-500',
+        'rounded-sm px-6 py-3 font-semibold text-on-primary',
+        'bg-vv-orange',
         className
       )}
       {...props}

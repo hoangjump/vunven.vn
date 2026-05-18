@@ -207,7 +207,7 @@ export default async function MerchantDetailPage({
       <MerchantDetailClient />
 
       {/* Internal Linking — Related Blog Posts */}
-      <div className="container mx-auto px-4 max-w-4xl pb-12">
+      <div className="container mx-auto px-4 max-w-[1280px] pb-12">
         <RelatedBlogPosts title="Mẹo mua sắm tiết kiệm" limit={3} />
       </div>
     </>

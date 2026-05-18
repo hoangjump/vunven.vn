@@ -11,8 +11,8 @@ export default function SettingsPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-[50vh] items-center justify-center bg-gray-50 text-sm text-gray-500">
-      <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
+    <div className="flex min-h-[50vh] items-center justify-center bg-canvas text-body-sm text-vv-textMuted">
+      <div className="rounded-md border border-hairline bg-canvas px-4 py-3 shadow-card">
         Đang chuyển về trang hồ sơ...
       </div>
     </div>

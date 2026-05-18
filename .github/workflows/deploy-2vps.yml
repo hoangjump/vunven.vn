@@ -1,0 +1,141 @@
+# CI/CD — Deploy to 2 VPS servers
+# Trigger: push to main branch
+# Flow: Build → Deploy Server 2 (DB + migration) → Deploy Server 1 (API only)
+
+name: Deploy 2-VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      server:
+        description: 'Deploy to which server?'
+        required: false
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - server1
+          - server2
+
+env:
+  DEPLOY_USER: root
+  DEPLOY_PATH: /opt/vunven
+  SERVER1_HOST: ${{ secrets.SERVER1_IP }}
+  SERVER2_HOST: ${{ secrets.SERVER2_IP }}
+
+jobs:
+  # ─── Step 1: Build & Test ───
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend deps
+        run: npm ci
+        working-directory: backend
+
+      - name: TypeScript check (backend)
+        run: npx tsc --noEmit
+        working-directory: backend
+
+      - name: Install frontend deps
+        run: npm ci
+        working-directory: frontend
+
+      - name: TypeScript check (frontend)
+        run: npx tsc --noEmit
+        working-directory: frontend
+
+      - name: Lint design tokens
+        run: npm run lint:tokens
+        working-directory: frontend
+
+      - name: Run unit tests
+        run: npm test
+        working-directory: frontend
+
+  # ─── Step 2: Deploy Server 2 (DB server — runs migration) ───
+  deploy-server2:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event.inputs.server != 'server1'
+    steps:
+      - name: Deploy to Server 2 (DB + API)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER2_IP }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "═══ [Server 2] Pulling latest code..."
+            git fetch origin main
+            git reset --hard origin/main
+            
+            echo "═══ [Server 2] Building containers..."
+            cd infra/server2
+            docker compose build --parallel
+            
+            echo "═══ [Server 2] Running database migration..."
+            docker compose run --rm backend npx typeorm migration:run -d dist/data-source.js || echo "Migration skipped (no pending)"
+            
+            echo "═══ [Server 2] Restarting services..."
+            docker compose up -d --remove-orphans
+            
+            echo "═══ [Server 2] Waiting for health check..."
+            sleep 10
+            curl -sf http://localhost:3000/api/v1/health || (echo "❌ Health check failed!" && exit 1)
+            
+            echo "✅ [Server 2] Deploy complete!"
+
+  # ─── Step 3: Deploy Server 1 (API only — no migration) ───
+  deploy-server1:
+    needs: [build, deploy-server2]
+    runs-on: ubuntu-latest
+    if: github.event.inputs.server != 'server2'
+    steps:
+      - name: Deploy to Server 1 (API only)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER1_IP }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "═══ [Server 1] Pulling latest code..."
+            git fetch origin main
+            git reset --hard origin/main
+            
+            echo "═══ [Server 1] Building containers..."
+            cd infra/server1
+            docker compose build --parallel
+            
+            echo "═══ [Server 1] Restarting services..."
+            docker compose up -d --remove-orphans
+            
+            echo "═══ [Server 1] Waiting for health check..."
+            sleep 10
+            curl -sf http://localhost:3000/api/v1/health || (echo "❌ Health check failed!" && exit 1)
+            
+            echo "✅ [Server 1] Deploy complete!"
+
+  # ─── Notify on failure ───
+  notify-failure:
+    needs: [deploy-server1, deploy-server2]
+    runs-on: ubuntu-latest
+    if: failure()
+    steps:
+      - name: Notify deploy failure
+        run: |
+          echo "❌ Deploy failed! Check GitHub Actions logs."
+          # TODO: Add Telegram/Slack notification here

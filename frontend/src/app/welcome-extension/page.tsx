@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/lib/store';
 import api from '@/lib/api';
@@ -17,7 +16,8 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react';
-import FadeIn from '@/components/animata/effects/fade-in';
+import { FadeInView } from '@/components/ui/fade-in-view';
+import { Coins, ShoppingCart, Zap } from 'lucide-react';
 
 interface ExtensionStatus {
   installed: boolean;
@@ -289,239 +289,220 @@ export default function WelcomeExtensionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50">
-      <div className="container mx-auto px-4 py-12">
-        <FadeIn direction="down" duration={0.5}>
-          <div className="max-w-md mx-auto">
-            {/* Header */}
-            <div className="text-center mb-8">
-              <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <Chrome className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Thiết lập Vun Vén Extension
-              </h1>
-              <p className="text-gray-600 mt-2">
-                Chỉ vài bước để bắt đầu nhận hạt gạo thưởng
-              </p>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* ─── Hero Band ─── */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section text-center">
+          <FadeInView direction="down">
+            <div className="w-20 h-20 bg-vv-orange rounded-md flex items-center justify-center mx-auto mb-4 shadow-card">
+              <Chrome className="w-10 h-10 text-on-primary" />
             </div>
+            <h1 className="text-display-xl text-ink">
+              Thiết lập Vun Vén Extension
+            </h1>
+            <p className="text-body-md text-vv-textMuted mt-4 max-w-2xl mx-auto">
+              Chỉ vài bước để bắt đầu nhận hạt gạo thưởng tự động khi mua sắm online.
+            </p>
+            <div className="mt-8">
+              <Button variant="pill" size="pill" onClick={handleInstallExtension}>
+                <Chrome className="w-4 h-4" />
+                Cài đặt Extension
+              </Button>
+            </div>
+          </FadeInView>
+        </div>
+      </section>
+
+      {/* ─── 3-col Benefit Grid ─── */}
+      <section className="border-b border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section">
+          <FadeInView direction="up" delay={0.1}>
+            <div className="grid grid-cols-1 gap-6 tablet:grid-cols-3">
+              {[
+                { icon: Chrome, title: 'Cài extension miễn phí', desc: 'Thêm vào Chrome chỉ 1 click. Hoạt động trên Shopee, Lazada, TikTok Shop.' },
+                { icon: ShoppingCart, title: 'Mua sắm bình thường', desc: 'Extension tự động tạo link affiliate khi bạn xem sản phẩm.' },
+                { icon: Coins, title: 'Nhận hạt gạo thưởng', desc: 'Hạt gạo được cộng tự động sau khi đơn hàng hoàn tất.' },
+              ].map((b) => (
+                <div key={b.title} className="rounded-md border border-hairline bg-canvas p-6 shadow-card">
+                  <b.icon className="h-6 w-6 text-vv-orange" />
+                  <h3 className="mt-3 text-title-md text-ink">{b.title}</h3>
+                  <p className="mt-2 text-body-md text-vv-textMuted">{b.desc}</p>
+                </div>
+              ))}
+            </div>
+          </FadeInView>
+        </div>
+      </section>
+
+      {/* ─── Setup Card ─── */}
+      <section className="mx-auto max-w-[1280px] px-4 py-section">
+        <FadeInView direction="up" delay={0.2}>
+          <div className="max-w-md mx-auto">
 
             {/* Status Card */}
-            <Card className="shadow-lg">
-              <CardContent className="p-6">
-                {/* Checking state */}
-                {step === 'checking' && (
-                  <div className="text-center py-8">
-                    <Loader2 className="w-12 h-12 text-orange-500 animate-spin mx-auto mb-4" />
-                    <p className="text-gray-600">Đang kiểm tra...</p>
-                  </div>
-                )}
+            <div className="rounded-md border border-hairline bg-canvas shadow-card p-6">
+              {/* Checking state */}
+              {step === 'checking' && (
+                <div className="text-center py-8">
+                  <Loader2 className="w-12 h-12 text-vv-orange animate-spin mx-auto mb-4" />
+                  <p className="text-body-md text-vv-textMuted">Đang kiểm tra...</p>
+                </div>
+              )}
 
-                {/* No extension installed */}
-                {step === 'no-extension' && (
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                      <XCircle className="w-8 h-8 text-yellow-500 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-yellow-800">Extension chưa được cài đặt</p>
-                        <p className="text-sm text-yellow-700">Vui lòng cài đặt extension để tiếp tục</p>
-                      </div>
+              {/* No extension installed */}
+              {step === 'no-extension' && (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <XCircle className="w-8 h-8 text-vv-warning flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Extension chưa được cài đặt</p>
+                      <p className="text-body-sm text-vv-textMuted">Vui lòng cài đặt extension để tiếp tục</p>
                     </div>
-                    
-                    <Button 
-                      onClick={handleInstallExtension}
-                      className="w-full bg-orange-500 hover:bg-orange-600"
-                    >
-                      <Chrome className="w-5 h-5 mr-2" />
-                      Cài đặt Extension
-                      <ExternalLink className="w-4 h-4 ml-2" />
+                  </div>
+                  <Button variant="primary" size="md" onClick={handleInstallExtension} className="w-full">
+                    <Chrome className="w-5 h-5 mr-2" />
+                    Cài đặt Extension
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                  <Button variant="outline" size="md" onClick={handleRefresh} className="w-full">
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Đã cài xong, kiểm tra lại
+                  </Button>
+                </div>
+              )}
+
+              {/* No login */}
+              {step === 'no-login' && (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <CheckCircle2 className="w-8 h-8 text-vv-success flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Extension đã cài đặt</p>
+                      <p className="text-body-sm text-vv-textMuted">Phiên bản {extensionStatus.version || '1.0'}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <User className="w-8 h-8 text-vv-warning flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Chưa đăng nhập</p>
+                      <p className="text-body-sm text-vv-textMuted">Đăng nhập để tự động kết nối extension</p>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <Button variant="primary" size="md" onClick={handleGoToLogin} className="w-full">
+                      Đăng nhập
+                      <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
-                    
-                    <Button 
-                      onClick={handleRefresh}
-                      variant="outline"
-                      className="w-full"
+                    <Button variant="outline" size="md" onClick={handleGoToRegister} className="w-full">
+                      Chưa có tài khoản? Đăng ký ngay
+                    </Button>
+                  </div>
+                  <div className="pt-4 border-t border-hairline-soft">
+                    <p className="text-body-sm text-vv-textMuted text-center">
+                      Bạn vẫn có thể dùng miễn phí 10 lần/ngày mà không cần đăng nhập
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Configuring */}
+              {step === 'configuring' && (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <CheckCircle2 className="w-8 h-8 text-vv-success flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Extension đã cài đặt</p>
+                      <p className="text-body-sm text-vv-textMuted">Phiên bản {extensionStatus.version || '1.0'}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <CheckCircle2 className="w-8 h-8 text-vv-success flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Đã đăng nhập</p>
+                      <p className="text-body-sm text-vv-textMuted">{user?.fullName || user?.email}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <Loader2 className="w-8 h-8 text-ink animate-spin flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Đang kết nối extension...</p>
+                      <p className="text-body-sm text-vv-textMuted">Vui lòng đợi trong giây lát</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Success */}
+              {step === 'success' && (
+                <div className="space-y-6">
+                  <div className="text-center py-4">
+                    <div className="w-16 h-16 bg-surface-soft rounded-full flex items-center justify-center mx-auto mb-4">
+                      <PartyPopper className="w-8 h-8 text-vv-success" />
+                    </div>
+                    <h2 className="text-display-sm text-ink mb-2">
+                      🎉 Thiết lập thành công!
+                    </h2>
+                    <p className="text-body-md text-vv-textMuted">
+                      Extension đã sẵn sàng để sử dụng
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {[
+                      'Extension đã cài đặt',
+                      'Tài khoản đã kết nối',
+                      'Sẵn sàng nhận hạt gạo thưởng',
+                    ].map((label) => (
+                      <div key={label} className="flex items-center gap-3 p-3 bg-surface-soft rounded-md border border-hairline">
+                        <CheckCircle2 className="w-5 h-5 text-vv-success" />
+                        <span className="text-body-md text-ink">{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="space-y-3 pt-4">
+                    <Button variant="primary" size="md" onClick={() => window.open('https://shopee.vn', '_blank')} className="w-full">
+                      Bắt đầu mua sắm
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                    <Button variant="outline" size="md" onClick={handleGoToProfile} className="w-full">
+                      Xem tài khoản của tôi
+                    </Button>
+                    <button
+                      onClick={handleReconfigure}
+                      className="text-body-sm text-vv-textMuted hover:text-ink underline mx-auto block"
                     >
+                      Cài đặt lại extension
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Error */}
+              {step === 'error' && (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4 p-4 bg-surface-soft rounded-md border border-hairline">
+                    <XCircle className="w-8 h-8 text-vv-error flex-shrink-0" />
+                    <div>
+                      <p className="text-title-md text-ink">Có lỗi xảy ra</p>
+                      <p className="text-body-sm text-vv-textMuted">{error || 'Vui lòng thử lại'}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <Button variant="primary" size="md" onClick={handleReconfigure} className="w-full">
                       <RefreshCw className="w-4 h-4 mr-2" />
-                      Đã cài xong, kiểm tra lại
+                      Cài đặt lại
+                    </Button>
+                    <Button variant="outline" size="md" onClick={handleRefresh} className="w-full">
+                      Tải lại trang
                     </Button>
                   </div>
-                )}
-
-                {/* No login */}
-                {step === 'no-login' && (
-                  <div className="space-y-6">
-                    {/* Extension OK */}
-                    <div className="flex items-center gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
-                      <CheckCircle2 className="w-8 h-8 text-green-500 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-green-800">Extension đã cài đặt</p>
-                        <p className="text-sm text-green-700">Phiên bản {extensionStatus.version || '1.0'}</p>
-                      </div>
-                    </div>
-                    
-                    {/* Need login */}
-                    <div className="flex items-center gap-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                      <User className="w-8 h-8 text-yellow-500 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-yellow-800">Chưa đăng nhập</p>
-                        <p className="text-sm text-yellow-700">Đăng nhập để tự động kết nối extension</p>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <Button 
-                        onClick={handleGoToLogin}
-                        className="w-full bg-orange-500 hover:bg-orange-600"
-                      >
-                        Đăng nhập
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                      
-                      <Button 
-                        onClick={handleGoToRegister}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        Chưa có tài khoản? Đăng ký ngay
-                      </Button>
-                    </div>
-                    
-                    <div className="pt-4 border-t">
-                      <p className="text-sm text-gray-500 text-center">
-                        Bạn vẫn có thể dùng miễn phí 10 lần/ngày mà không cần đăng nhập
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Configuring */}
-                {step === 'configuring' && (
-                  <div className="space-y-6">
-                    {/* Extension OK */}
-                    <div className="flex items-center gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
-                      <CheckCircle2 className="w-8 h-8 text-green-500 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-green-800">Extension đã cài đặt</p>
-                        <p className="text-sm text-green-700">Phiên bản {extensionStatus.version || '1.0'}</p>
-                      </div>
-                    </div>
-                    
-                    {/* Login OK */}
-                    <div className="flex items-center gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
-                      <CheckCircle2 className="w-8 h-8 text-green-500 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-green-800">Đã đăng nhập</p>
-                        <p className="text-sm text-green-700">{user?.fullName || user?.email}</p>
-                      </div>
-                    </div>
-                    
-                    {/* Configuring */}
-                    <div className="flex items-center gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                      <Loader2 className="w-8 h-8 text-blue-500 animate-spin flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-blue-800">Đang kết nối extension...</p>
-                        <p className="text-sm text-blue-700">Vui lòng đợi trong giây lát</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Success */}
-                {step === 'success' && (
-                  <div className="space-y-6">
-                    <div className="text-center py-4">
-                      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <PartyPopper className="w-8 h-8 text-green-600" />
-                      </div>
-                      <h2 className="text-xl font-bold text-gray-900 mb-2">
-                        🎉 Thiết lập thành công!
-                      </h2>
-                      <p className="text-gray-600">
-                        Extension đã sẵn sàng để sử dụng
-                      </p>
-                    </div>
-                    
-                    {/* All checks passed */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                        <CheckCircle2 className="w-5 h-5 text-green-500" />
-                        <span className="text-green-800">Extension đã cài đặt</span>
-                      </div>
-                      <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                        <CheckCircle2 className="w-5 h-5 text-green-500" />
-                        <span className="text-green-800">Tài khoản đã kết nối</span>
-                      </div>
-                      <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                        <CheckCircle2 className="w-5 h-5 text-green-500" />
-                        <span className="text-green-800">Sẵn sàng nhận hạt gạo thưởng</span>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-3 pt-4">
-                      <Button 
-                        onClick={() => window.open('https://shopee.vn', '_blank')}
-                        className="w-full bg-orange-500 hover:bg-orange-600"
-                      >
-                        Bắt đầu mua sắm
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                      
-                      <Button 
-                        onClick={handleGoToProfile}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        Xem tài khoản của tôi
-                      </Button>
-                      
-                      <button 
-                        onClick={handleReconfigure}
-                        className="text-sm text-gray-500 hover:text-gray-700 underline mx-auto block"
-                      >
-                        Cài đặt lại extension
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Error */}
-                {step === 'error' && (
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-4 p-4 bg-red-50 rounded-lg border border-red-200">
-                      <XCircle className="w-8 h-8 text-red-500 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-red-800">Có lỗi xảy ra</p>
-                        <p className="text-sm text-red-700">{error || 'Vui lòng thử lại'}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <Button 
-                        onClick={handleReconfigure}
-                        className="w-full"
-                      >
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                        Cài đặt lại
-                      </Button>
-                      
-                      <Button 
-                        onClick={handleRefresh}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        Tải lại trang
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+              )}
+            </div>
 
             {/* Tips */}
-            <div className="mt-6 p-4 bg-white rounded-lg border shadow-sm">
-              <h3 className="font-medium text-gray-900 mb-2">💡 Mẹo sử dụng</h3>
-              <ul className="text-sm text-gray-600 space-y-1">
+            <div className="mt-6 rounded-md border border-hairline bg-canvas shadow-card p-4">
+              <h3 className="text-title-md text-ink mb-2">💡 Mẹo sử dụng</h3>
+              <ul className="text-body-sm text-vv-textMuted space-y-1">
                 <li>• Vào Shopee, Lazada, TikTok Shop để bắt đầu</li>
                 <li>• Extension sẽ tự động hiện widget hạt gạo thưởng</li>
                 <li>• Quét mã QR trên widget để nhận link nhận hạt gạo</li>
@@ -529,8 +510,29 @@ export default function WelcomeExtensionPage() {
               </ul>
             </div>
           </div>
-        </FadeIn>
-      </div>
+        </FadeInView>
+      </section>
+
+      {/* ─── Editorial Band (Bottom CTA) ─── */}
+      <section className="border-t border-hairline-soft">
+        <div className="mx-auto max-w-[1280px] px-4 py-section text-center">
+          <FadeInView direction="up" delay={0.3}>
+            <h2 className="text-display-md text-ink">Bắt đầu kiếm hạt gạo ngay</h2>
+            <p className="mt-3 text-body-md text-vv-textMuted max-w-xl mx-auto">
+              Cài extension, đăng nhập, và mua sắm bình thường. Hạt gạo sẽ tự động được cộng vào tài khoản.
+            </p>
+            <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
+              <Button variant="pill" size="pill" onClick={() => window.open('https://shopee.vn', '_blank')}>
+                <Zap className="w-4 h-4" />
+                Mua sắm ngay
+              </Button>
+              <Button asChild variant="outline" size="pill">
+                <a href="/merchants">Xem cửa hàng</a>
+              </Button>
+            </div>
+          </FadeInView>
+        </div>
+      </section>
     </div>
   );
 }

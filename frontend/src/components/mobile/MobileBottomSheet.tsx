@@ -71,7 +71,7 @@ export function MobileBottomSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-scrim backdrop-blur-sm"
             onClick={onClose}
           />
 
@@ -98,7 +98,7 @@ export function MobileBottomSheet({
               }
             }}
             className={cn(
-              "fixed bottom-0 left-0 right-0 z-[101] bg-white rounded-t-3xl shadow-2xl overflow-hidden",
+              "fixed bottom-0 left-0 right-0 z-[101] bg-canvas rounded-t-3xl shadow-card overflow-hidden",
               "flex flex-col",
               className
             )}
@@ -109,24 +109,24 @@ export function MobileBottomSheet({
           >
             {/* Handle & Header */}
             <div 
-              className="flex-shrink-0 pt-2 pb-2 px-4 border-b border-gray-100"
+              className="flex-shrink-0 pt-2 pb-2 px-4 border-b border-hairline"
               style={{ touchAction: 'none' }}
             >
               {showHandle && (
                 <div className="flex justify-center mb-2">
-                  <div className="w-10 h-1 bg-gray-300 rounded-full" />
+                  <div className="w-10 h-1 bg-border-strong rounded-full" />
                 </div>
               )}
               
               {title && (
                 <div className="flex items-center justify-between py-2">
-                  <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+                  <h2 className="text-lg font-semibold text-ink">{title}</h2>
                   <button
                     onClick={onClose}
-                    className="p-2 -mr-2 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                    className="p-2 -mr-2 rounded-full hover:bg-surface-soft active:bg-surface-strong transition-colors"
                     style={{ minWidth: '44px', minHeight: '44px' }}
                   >
-                    <X className="w-5 h-5 text-gray-500" />
+                    <X className="w-5 h-5 text-vv-textMuted" />
                   </button>
                 </div>
               )}

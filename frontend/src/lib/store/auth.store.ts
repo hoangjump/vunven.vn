@@ -21,6 +21,12 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
 
+  // Auth modal state
+  authModalOpen: boolean;
+  authModalMode: 'login' | 'register';
+  openAuthModal: (mode?: 'login' | 'register') => void;
+  closeAuthModal: () => void;
+
   // Actions
   login: (email: string, password: string, turnstileToken?: string) => Promise<void>;
   loginWithGoogle: (idToken: string, referralCode?: string) => Promise<void>;
@@ -55,6 +61,12 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       isAuthenticated: false,
       isLoading: true, // Start as true — resolved after hydration
+
+      // Auth modal
+      authModalOpen: false,
+      authModalMode: 'login',
+      openAuthModal: (mode = 'login') => set({ authModalOpen: true, authModalMode: mode }),
+      closeAuthModal: () => set({ authModalOpen: false }),
 
       login: async (email: string, password: string, turnstileToken?: string) => {
         set({ isLoading: true });

@@ -157,15 +157,20 @@ export interface AccessTradeCampaignLinkGenerateResponse {
  * Merchant Service
  */
 export const merchantService = {
-  getMerchants: async (params?: { 
-    featured?: boolean; 
-    limit?: number; 
+  getMerchants: async (params?: {
+    featured?: boolean;
+    limit?: number;
     sortBy?: string;
     category?: string;
     search?: string;
   }) => {
     try {
-      const response = await api.get('/merchants', { params });
+      if (params?.featured) {
+        const response = await api.get('/merchants/featured', { params: { limit: params.limit } });
+        return response.data;
+      }
+      const { featured: _f, ...rest } = params ?? {};
+      const response = await api.get('/merchants', { params: rest });
       return response.data;
     } catch (error) {
       console.error('Failed to fetch merchants:', error);
